@@ -1,8 +1,22 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:testdb
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: password
+    url: jdbc:postgresql://localhost:5432/isdox
+    username: TO_BE_ADDED_LOCALLY
+    password: TO_BE_ADDED_LOCALLY
+    driver-class-name: org.postgresql.Driver
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+
+storage:
+  s3:
+    endpoint: http://localhost:9000
+    access-key: TO_BE_ADDED_LOCALLY
+    secret-key: TO_BE_ADDED_LOCALLY
+    bucket: isdox-documents
+    region: us-east-1
