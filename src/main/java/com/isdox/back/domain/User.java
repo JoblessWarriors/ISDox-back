@@ -8,10 +8,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -41,6 +38,7 @@ public class User {
     @JsonIgnore
     @NotBlank
     @Column(nullable = false)
+    @ToString.Exclude
     private String passwordHash;
 
     @NotBlank
@@ -74,6 +72,8 @@ public class User {
         joinColumns = @JoinColumn(name = "user_id"),
         inverseJoinColumns = @JoinColumn(name = "department_id")
     )
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Set<Department> departments;
 
     @Builder.Default

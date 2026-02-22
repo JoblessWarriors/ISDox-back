@@ -28,7 +28,7 @@ public class Department {
 
     @NotBlank
     @Size(max = 5)
-    @Column(nullable = false, length = 5)
+    @Column(unique = true, nullable = false, length = 5)
     private String code;
 
     @Column(columnDefinition = "TEXT")
