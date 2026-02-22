@@ -8,7 +8,5 @@ public class IsDoxBackApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(IsDoxBackApplication.class, args);
-
 	}
-
 }
