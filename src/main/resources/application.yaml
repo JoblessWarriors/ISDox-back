@@ -2,6 +2,10 @@ spring:
   application:
     name: ISDox-back
 
+app:
+  cors:
+    allowed-origins: "http://localhost:4200"
+
 security:
   jwt:
     secret-key: TO_BE_ADDED_LOCALLY
