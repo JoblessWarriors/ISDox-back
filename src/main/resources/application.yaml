@@ -1,3 +1,8 @@
 spring:
   application:
     name: ISDox-back
+
+security:
+  jwt:
+    secret-key: TO_BE_ADDED_LOCALLY
+    expiration-time: 3600000
