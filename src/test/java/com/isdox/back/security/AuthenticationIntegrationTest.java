@@ -99,8 +99,9 @@ class AuthenticationIntegrationTest {
     }
 
     @Test
-    void shouldFailToAccessProtectedEndpointWithoutToken() throws Exception {
-        mockMvc.perform(get("/api/v1/any-protected-endpoint"))
-                .andExpect(status().isForbidden());
+    void shouldReturnUnauthorizedOnInvalidToken() throws Exception {
+        mockMvc.perform(get("/api/v1/any-protected-endpoint")
+                        .header("Authorization", "Bearer invalid.token.value"))
+                .andExpect(status().isUnauthorized());
     }
 }
