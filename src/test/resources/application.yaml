@@ -1,0 +1,8 @@
+security:
+  jwt:
+    secret-key: "VGhpcyBpcyBhIHZlcnkgbG9uZyBkdW1teSBzZWNyZXQga2V5IGZvciB0ZXN0aW5nIHB1cnBvc2VzIDEyMzQ1"
+    expiration-time: 3600000
+
+app:
+  cors:
+    allowed-origins: "http://localhost:4200"
