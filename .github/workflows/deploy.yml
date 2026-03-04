@@ -67,7 +67,9 @@ jobs:
       - name: Deploy to Azure Container Apps
         uses: azure/container-apps-deploy-action@v2
         with:
-          # Please update these parameters to match your existing ACA resource names in Azure:
+          registryUrl: ${{ secrets.ACR_LOGIN_SERVER }}
+          registryUsername: ${{ secrets.ACR_USERNAME }}
+          registryPassword: ${{ secrets.ACR_PASSWORD }}
           containerAppName: isdox-${{ env.ENV_NAME }}-api
           resourceGroup: isdox-rg
           imageToDeploy: ${{ secrets.ACR_LOGIN_SERVER }}/isdox-back:${{ env.ENV_NAME }}-${{ github.sha }}
