@@ -73,7 +73,7 @@ jobs:
           containerAppName: isdox-${{ env.ENV_NAME }}-api
           resourceGroup: isdox-rg
           imageToDeploy: ${{ secrets.ACR_LOGIN_SERVER }}/isdox-back:${{ env.ENV_NAME }}-${{ github.sha }}
-          environmentVariables: |
+          environmentVariables: >
             SPRING_PROFILES_ACTIVE=${{ env.ENV_NAME }}
             DB_URL=jdbc:postgresql://${{ env.DB_HOST }}:5432/isdox?sslmode=require
             DB_USER=${{ env.DB_USER }}
