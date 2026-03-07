@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -81,6 +82,10 @@ public class User {
     private boolean isActive = true;
 
     private LocalDateTime anonymizedAt;
+
+    @CreatedBy
+    @Column(updatable = false)
+    private UUID createdBy;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
