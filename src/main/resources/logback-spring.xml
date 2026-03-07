@@ -17,13 +17,13 @@
     </appender>
 
     <!-- Use JSON format in production, narrative text locally/dev -->
-    <springProfile name="prod">
+    <springProfile name="dev, prod">
         <root level="INFO">
             <appender-ref ref="JSON_CONSOLE"/>
         </root>
     </springProfile>
 
-    <springProfile name="!prod">
+    <springProfile name="!prod &amp; !prod">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
         </root>
