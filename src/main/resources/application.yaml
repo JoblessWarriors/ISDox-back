@@ -1,6 +1,9 @@
 spring:
   application:
     name: ISDox-back
+  threads:
+    virtual:
+      enabled: true
   jpa:
     hibernate:
       ddl-auto: validate
