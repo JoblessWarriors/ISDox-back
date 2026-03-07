@@ -10,9 +10,6 @@ spring:
         format_sql: false
     show-sql: false
     open-in-view: false
-  threads:
-    virtual:
-      enabled: true
 
 storage:
   s3:
