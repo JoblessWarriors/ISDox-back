@@ -24,7 +24,7 @@ storage:
 
 app:
   cors:
-    allowed-origins: "http://localhost:4200,https://dev.isdox.com"
+    allowed-origins: "http://localhost:4200,https://isdox-dev.web.app/,https://isdox-prod.web.app/"
 
 logging:
   level:
