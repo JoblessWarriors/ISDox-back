@@ -3,6 +3,7 @@ package com.isdox.back.domain;
 import com.isdox.back.domain.enums.DossierStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -44,6 +45,10 @@ public class Dossier {
     @OneToMany(mappedBy = "dossier", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Document> documents = new ArrayList<>();
+
+    @CreatedBy
+    @Column(updatable = false)
+    private UUID createdBy;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
