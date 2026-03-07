@@ -27,6 +27,11 @@ management:
         enabled: true
       show-details: always
 
+clients:
+  ai-service:
+    paths:
+      process-document: /api/v1/process
+
 logging:
   level:
     com.isdox.back: INFO
