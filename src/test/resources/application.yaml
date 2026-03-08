@@ -6,3 +6,6 @@ security:
 app:
   cors:
     allowed-origins: "http://localhost:4200"
+  avatar:
+    allowed-content-types: image/jpeg,image/png,image/webp
+    max-file-size: 5242880

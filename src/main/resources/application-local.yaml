@@ -16,8 +16,10 @@ storage:
     endpoint: http://localhost:9000
     access-key: ${MINIO_ACCESS_KEY}
     secret-key: ${MINIO_SECRET_KEY}
-    bucket: isdox-documents
+    docs-bucket: isdox-docs
     region: us-east-1
+    avatar-bucket: isdox-avatars
+    avatar-public-url: http://localhost:9000/isdox-avatars
 
 app:
   cors:

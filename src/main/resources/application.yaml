@@ -35,6 +35,11 @@ clients:
     paths:
       process-document: /api/v1/process
 
+app:
+  avatar:
+    allowed-content-types: image/jpeg,image/png,image/webp
+    max-file-size: 5242880 # 5MB
+
 logging:
   level:
     com.isdox.back: INFO

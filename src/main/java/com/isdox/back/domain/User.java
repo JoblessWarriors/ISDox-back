@@ -52,6 +52,9 @@ public class User {
     @Column(nullable = false, length = 100)
     private String lastName;
 
+    @Column(name = "profile_image_url")
+    private String profileImageUrl;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
