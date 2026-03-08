@@ -33,6 +33,8 @@ public abstract class BaseIntegrationTest {
         registry.add("storage.s3.access-key", () -> "minioadmin");
         registry.add("storage.s3.secret-key", () -> "minioadmin");
         registry.add("storage.s3.region", () -> "us-east-1");
-        registry.add("storage.s3.bucket", () -> "isdox-documents");
+        registry.add("storage.s3.docs-bucket", () -> "isdox-documents");
+        registry.add("storage.s3.avatar-bucket", () -> "isdox-avatars");
+        registry.add("storage.s3.avatar-public-url", () -> "http://" + minio.getHost() + ":" + minio.getMappedPort(9000) + "/isdox-avatars");
     }
 }

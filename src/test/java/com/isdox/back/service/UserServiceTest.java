@@ -1,0 +1,97 @@
+package com.isdox.back.service;
+
+import com.isdox.back.config.AvatarConfig;
+import com.isdox.back.config.StorageConfig;
+import com.isdox.back.domain.User;
+import com.isdox.back.exception.BusinessValidationException;
+import com.isdox.back.exception.UserNotFoundException;
+import com.isdox.back.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class UserServiceTest {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private StorageService storageService;
+
+    @Mock
+    private StorageConfig storageConfig;
+
+    @Mock
+    private AvatarConfig avatarConfig;
+
+    @InjectMocks
+    private UserService userService;
+
+    private User testUser;
+    private UUID userId;
+
+    @BeforeEach
+    void setUp() {
+        userId = UUID.randomUUID();
+        testUser = new User();
+        testUser.setId(userId);
+    }
+
+    @Test
+    void uploadAvatar_shouldThrowException_whenUserNotFound() {
+        MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", "test data".getBytes());
+
+        when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg"));
+        when(avatarConfig.getMaxFileSize()).thenReturn(5242880L);
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+                .isInstanceOf(UserNotFoundException.class)
+                .hasMessageContaining("User not found with id: " + userId);
+    }
+
+    @Test
+    void uploadAvatar_shouldThrowException_whenFileIsEmpty() {
+        MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", new byte[0]);
+
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+                .isInstanceOf(BusinessValidationException.class)
+                .hasMessageContaining("Image file cannot be empty");
+    }
+
+    @Test
+    void uploadAvatar_shouldThrowException_whenFileTypeIsInvalid() {
+        MockMultipartFile file = new MockMultipartFile("file", "test.pdf", "application/pdf", "test data".getBytes());
+
+        when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg", "image/png"));
+
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+                .isInstanceOf(BusinessValidationException.class)
+                .hasMessageContaining("Invalid file type.");
+    }
+
+    @Test
+    void uploadAvatar_shouldThrowException_whenFileIsTooLarge() {
+        byte[] largeData = new byte[6 * 1024 * 1024]; // 6MB
+        MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", largeData);
+
+        when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg"));
+        when(avatarConfig.getMaxFileSize()).thenReturn(5242880L);
+
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+                .isInstanceOf(BusinessValidationException.class)
+                .hasMessageContaining("File size exceeds maximum limit");
+    }
+}
