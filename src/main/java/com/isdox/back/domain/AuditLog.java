@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.TenantId;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -51,6 +52,14 @@ public class AuditLog {
     private String changes;
 
     private String ipAddress;
+
+    @TenantId
+    @Column(name = "institution_id")
+    private UUID institutionId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "institution_id", insertable = false, updatable = false)
+    private Institution institution;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

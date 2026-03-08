@@ -25,7 +25,7 @@ public class UserController {
 
     @Operation(summary = "Upload User Avatar", description = "Uploads an avatar image (JPEG, PNG, WebP) for the specified user.")
     @PostMapping(value = "/{id}/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("isAuthenticated() and (authentication.principal.user.id == #id or hasRole('ADMIN'))")
+    @PreAuthorize("isAuthenticated() and (authentication.principal.user.id == #id or hasAnyRole('INSTITUTION_ADMIN', 'SUPER_ADMIN'))")
     public ResponseEntity<AvatarResponseDTO> uploadAvatar(
             @Parameter(description = "ID of the user") @PathVariable UUID id,
             @Parameter(description = "Avatar image file", content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)) 

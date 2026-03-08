@@ -19,6 +19,9 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.io.IOException;
 
+import static com.isdox.back.security.TenantContext.clearTenant;
+import static com.isdox.back.security.TenantContext.setTenantId;
+
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -61,12 +64,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+
+                    if (userDetails instanceof SecurityUser securityUser) {
+                        if (securityUser.getUser().getInstitution() != null) {
+                            setTenantId(securityUser.getUser().getInstitution().getId());
+                        }
+                    }
                 }
             }
 
             filterChain.doFilter(request, response);
         } catch (Exception exception) {
             handlerExceptionResolver.resolveException(request, response, null, exception);
+        } finally {
+            clearTenant();
         }
     }
 }

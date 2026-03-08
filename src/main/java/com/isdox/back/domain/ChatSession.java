@@ -2,6 +2,7 @@ package com.isdox.back.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.TenantId;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -27,6 +28,14 @@ public class ChatSession {
     private User user;
 
     private String title;
+
+    @TenantId
+    @Column(name = "institution_id")
+    private UUID institutionId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "institution_id", insertable = false, updatable = false)
+    private Institution institution;
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
