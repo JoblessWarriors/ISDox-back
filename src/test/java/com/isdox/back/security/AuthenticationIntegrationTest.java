@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Set;
 
+import static com.isdox.back.security.TenantContext.SYSTEM_TENANT_ID;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -50,6 +51,7 @@ class AuthenticationIntegrationTest extends BaseIntegrationTest {
                 .identityType(IdentityType.CI)
                 .identityNumber("1234567890123")
                 .roles(Set.of(UserRole.OPERATOR))
+                .institutionId(SYSTEM_TENANT_ID)
                 .isActive(true)
                 .build();
         userRepository.save(user);
@@ -74,6 +76,7 @@ class AuthenticationIntegrationTest extends BaseIntegrationTest {
                 .identityType(IdentityType.CI)
                 .identityNumber("1234567890123")
                 .roles(Set.of(UserRole.OPERATOR))
+                .institutionId(SYSTEM_TENANT_ID)
                 .isActive(true)
                 .build();
         userRepository.save(user);

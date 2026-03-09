@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
+import static com.isdox.back.security.TenantContext.clearTenant;
+import static com.isdox.back.security.TenantContext.setTenantId;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -18,20 +21,29 @@ public class AuditLogService {
     private final AuditLogRepository auditLogRepository;
 
     @Async
-    public void logAction(UUID actorId, String actorName, AuditAction action, String entityType, String entityId, String changes, String ipAddress) {
-        log.debug("Asynchronously logging action: {} by user: {} on entity: {} ({})", action, actorId, entityType, entityId);
+    public void logAction(UUID institutionId, UUID actorId, String actorName, AuditAction action, String entityType, String entityId, String changes, String ipAddress) {
+        log.debug("Asynchronously logging action: {} by user: {} for institution: {} on entity: {} ({})", action, actorId, institutionId, entityType, entityId);
         
-        AuditLog auditLog = AuditLog.builder()
-                .actorId(actorId)
-                .actorName(actorName != null ? actorName : "Unknown")
-                .action(action)
-                .entityType(entityType)
-                .entityId(entityId)
-                .changes(changes)
-                .ipAddress(ipAddress)
-                .build();
-                
-        auditLogRepository.save(auditLog);
-        log.debug("AuditLog saved successfully");
+        if (institutionId != null) {
+            setTenantId(institutionId);
+        }
+
+        try {
+            AuditLog auditLog = AuditLog.builder()
+                    .institutionId(institutionId)
+                    .actorId(actorId)
+                    .actorName(actorName != null ? actorName : "Unknown")
+                    .action(action)
+                    .entityType(entityType)
+                    .entityId(entityId)
+                    .changes(changes)
+                    .ipAddress(ipAddress)
+                    .build();
+                    
+            auditLogRepository.save(auditLog);
+            log.debug("AuditLog saved successfully");
+        } finally {
+            clearTenant();
+        }
     }
 }

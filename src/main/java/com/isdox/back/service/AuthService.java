@@ -38,6 +38,7 @@ public class AuthService {
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("userId", user.getId());
         extraClaims.put("roles", user.getRoles());
+        extraClaims.put("tenantId", user.getInstitutionId());
 
         String jwtToken = jwtService.generateToken(extraClaims, securityUser);
 

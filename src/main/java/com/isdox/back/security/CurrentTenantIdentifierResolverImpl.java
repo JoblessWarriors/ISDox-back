@@ -2,15 +2,16 @@ package com.isdox.back.security;
 
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.UUID;
 
+import static com.isdox.back.security.TenantContext.SYSTEM_TENANT_ID;
 import static com.isdox.back.security.TenantContext.getTenantId;
 
 @Component
 public class CurrentTenantIdentifierResolverImpl implements CurrentTenantIdentifierResolver<UUID> {
-
-    public static final UUID SYSTEM_TENANT_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     @Override
     public UUID resolveCurrentTenantIdentifier() {
@@ -18,7 +19,20 @@ public class CurrentTenantIdentifierResolverImpl implements CurrentTenantIdentif
         if (tenantId != null) {
             return tenantId;
         }
-        return SYSTEM_TENANT_ID;
+
+        if (RequestContextHolder.getRequestAttributes() == null) {
+            return SYSTEM_TENANT_ID;
+        }
+
+
+        ServletRequestAttributes attr = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        String authHeader = attr.getRequest().getHeader("Authorization");
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return SYSTEM_TENANT_ID;
+        }
+        
+        throw new IllegalStateException("Tenant context is missing for the authenticated request. " +
+                "The JWT must contain a 'tenantId' claim.");
     }
 
     @Override
