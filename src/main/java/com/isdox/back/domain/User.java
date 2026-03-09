@@ -1,5 +1,7 @@
 package com.isdox.back.domain;
 
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
@@ -91,6 +93,8 @@ public class User {
     @Column(name = "institution_id")
     private UUID institutionId;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "institution_id", insertable = false, updatable = false)
     private Institution institution;

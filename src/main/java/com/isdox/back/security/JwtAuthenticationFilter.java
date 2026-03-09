@@ -45,7 +45,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     setTenantId(tenantId);
                     log.debug("Tenant ID extracted from JWT and set in context: {}", tenantId);
                 } else {
-                    setTenantId(SYSTEM_TENANT_ID);
+                    setTenantId(ANONYMOUS_TENANT_ID);
                 }
 
                 final String userEmail = jwtService.extractUsername(jwt);
@@ -65,7 +65,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     }
                 }
             } else {
-                setTenantId(SYSTEM_TENANT_ID);
+                setTenantId(ANONYMOUS_TENANT_ID);
             }
 
             filterChain.doFilter(request, response);

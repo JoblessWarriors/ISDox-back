@@ -1,5 +1,7 @@
 package com.isdox.back.domain;
 
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -28,6 +30,8 @@ public class DocumentType {
     @Min(1)
     private Integer retentionYears;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "default_department_id")
     private Department defaultDepartment;

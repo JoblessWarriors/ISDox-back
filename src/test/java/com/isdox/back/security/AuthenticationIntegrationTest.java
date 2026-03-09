@@ -7,6 +7,7 @@ import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.TokenRequest;
 import com.isdox.back.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Set;
 
-import static com.isdox.back.security.TenantContext.SYSTEM_TENANT_ID;
+import static com.isdox.back.security.TenantContext.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -38,11 +39,21 @@ class AuthenticationIntegrationTest extends BaseIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        setTenantId(testInstitution.getId());
         userRepository.deleteAll();
+        clearTenant();
+    }
+
+    @AfterEach
+    void tearDown() {
+        setTenantId(testInstitution.getId());
+        userRepository.deleteAll();
+        clearTenant();
     }
 
     @Test
     void shouldReturnTokenOnValidCredentials() throws Exception {
+        setTenantId(testInstitution.getId());
         User user = User.builder()
                 .email("test@example.com")
                 .passwordHash(passwordEncoder.encode("password123"))
@@ -51,10 +62,11 @@ class AuthenticationIntegrationTest extends BaseIntegrationTest {
                 .identityType(IdentityType.CI)
                 .identityNumber("1234567890123")
                 .roles(Set.of(UserRole.OPERATOR))
-                .institutionId(SYSTEM_TENANT_ID)
+                .institutionId(testInstitution.getId())
                 .isActive(true)
                 .build();
         userRepository.save(user);
+        clearTenant();
 
         TokenRequest request = new TokenRequest("test@example.com", "password123");
 
@@ -68,20 +80,22 @@ class AuthenticationIntegrationTest extends BaseIntegrationTest {
 
     @Test
     void shouldReturnUnauthorizedOnInvalidCredentials() throws Exception {
+        setTenantId(testInstitution.getId());
         User user = User.builder()
-                .email("test@example.com")
+                .email("test.invalid@example.com")
                 .passwordHash(passwordEncoder.encode("password123"))
                 .firstName("John")
                 .lastName("Doe")
                 .identityType(IdentityType.CI)
-                .identityNumber("1234567890123")
+                .identityNumber("0987654321098")
                 .roles(Set.of(UserRole.OPERATOR))
-                .institutionId(SYSTEM_TENANT_ID)
+                .institutionId(testInstitution.getId())
                 .isActive(true)
                 .build();
         userRepository.save(user);
+        clearTenant();
 
-        TokenRequest request = new TokenRequest("test@example.com", "wrongpassword");
+        TokenRequest request = new TokenRequest("test.invalid@example.com", "wrongpassword");
 
         mockMvc.perform(post("/api/v1/tokens")
                         .contentType(MediaType.APPLICATION_JSON)

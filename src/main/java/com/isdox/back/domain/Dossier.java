@@ -1,5 +1,7 @@
 package com.isdox.back.domain;
 
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
 import com.isdox.back.domain.enums.DossierStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -32,10 +34,14 @@ public class Dossier {
     @Builder.Default
     private DossierStatus status = DossierStatus.DRAFT;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id")
     private Department department;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_specialist_id")
     private User assignedSpecialist;
@@ -51,6 +57,8 @@ public class Dossier {
     @Column(name = "institution_id")
     private UUID institutionId;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "institution_id", insertable = false, updatable = false)
     private Institution institution;

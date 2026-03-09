@@ -28,14 +28,12 @@ public class MdcLoggingFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
         try {
-            // Generate or extract Request ID
             String requestId = request.getHeader("X-Request-ID");
             if (requestId == null || requestId.isBlank()) {
                 requestId = UUID.randomUUID().toString();
             }
             MDC.put(REQUEST_ID, requestId);
 
-            // User ID & Roles
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             if (authentication != null && authentication.getPrincipal() instanceof SecurityUser securityUser) {
                 MDC.put(USER_ID, securityUser.getUser().getId().toString());

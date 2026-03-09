@@ -10,7 +10,6 @@ import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.TokenRequest;
 import com.isdox.back.repository.DossierRepository;
-import com.isdox.back.repository.InstitutionRepository;
 import com.isdox.back.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Set;
 
+import static com.isdox.back.security.TenantContext.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,9 +37,6 @@ class MultitenancyIntegrationTest extends BaseIntegrationTest {
     private DossierRepository dossierRepository;
 
     @Autowired
-    private InstitutionRepository institutionRepository;
-
-    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -50,11 +47,14 @@ class MultitenancyIntegrationTest extends BaseIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        dossierRepository.deleteAll();
-        userRepository.deleteAll();
-        // Delete all institutions EXCEPT the system one to avoid breaking other tests
+        institutionRepository.findAll().forEach(inst -> {
+            setTenantId(inst.getId());
+            dossierRepository.deleteAll();
+            userRepository.deleteAll();
+        });
+
         institutionRepository.findAll().stream()
-                .filter(inst -> !inst.getId().equals(TenantContext.SYSTEM_TENANT_ID))
+                .filter(inst -> !inst.getId().equals(testInstitution.getId()) && !inst.getId().equals(ANONYMOUS_TENANT_ID))
                 .forEach(inst -> institutionRepository.delete(inst));
 
         institutionA = institutionRepository.save(Institution.builder()
@@ -69,7 +69,7 @@ class MultitenancyIntegrationTest extends BaseIntegrationTest {
                 .isActive(true)
                 .build());
 
-        TenantContext.setTenantId(institutionA.getId());
+        setTenantId(institutionA.getId());
         userRepository.save(User.builder()
                 .email("userA@test.com")
                 .passwordHash(passwordEncoder.encode("password"))
@@ -81,9 +81,9 @@ class MultitenancyIntegrationTest extends BaseIntegrationTest {
                 .institutionId(institutionA.getId())
                 .isActive(true)
                 .build());
-        TenantContext.clearTenant();
+        clearTenant();
 
-        TenantContext.setTenantId(institutionB.getId());
+        setTenantId(institutionB.getId());
         userRepository.save(User.builder()
                 .email("userB@test.com")
                 .passwordHash(passwordEncoder.encode("password"))
@@ -95,36 +95,36 @@ class MultitenancyIntegrationTest extends BaseIntegrationTest {
                 .institutionId(institutionB.getId())
                 .isActive(true)
                 .build());
-        TenantContext.clearTenant();
+        clearTenant();
     }
 
     @Test
     void shouldStrictlyIsolateDataBetweenTenants() throws Exception {
         authenticate("userA@test.com", "password");
 
-        TenantContext.setTenantId(institutionA.getId());
+        setTenantId(institutionA.getId());
         Dossier dossierA = dossierRepository.save(Dossier.builder()
                 .status(DossierStatus.DRAFT)
                 .build());
-        TenantContext.clearTenant();
+        clearTenant();
 
         authenticate("userB@test.com", "password");
 
-        TenantContext.setTenantId(institutionB.getId());
+        setTenantId(institutionB.getId());
         Dossier dossierB = dossierRepository.save(Dossier.builder()
                 .status(DossierStatus.DRAFT)
                 .build());
-        TenantContext.clearTenant();
+        clearTenant();
 
-        TenantContext.setTenantId(institutionA.getId());
+        setTenantId(institutionA.getId());
         assertThat(dossierRepository.findAll()).hasSize(1);
         assertThat(dossierRepository.findAll().getFirst().getId()).isEqualTo(dossierA.getId());
-        TenantContext.clearTenant();
+        clearTenant();
 
-        TenantContext.setTenantId(institutionB.getId());
+        setTenantId(institutionB.getId());
         assertThat(dossierRepository.findAll()).hasSize(1);
         assertThat(dossierRepository.findAll().getFirst().getId()).isEqualTo(dossierB.getId());
-        TenantContext.clearTenant();
+        clearTenant();
     }
 
     private void authenticate(String email, String password) throws Exception {

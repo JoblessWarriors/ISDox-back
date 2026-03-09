@@ -18,3 +18,4 @@ CREATE INDEX idx_audit_logs_institution_entity ON audit_logs(institution_id, ent
 
 CREATE INDEX idx_chat_sessions_institution_user ON chat_sessions(institution_id, user_id);
 CREATE INDEX idx_chat_messages_institution_session ON chat_messages(institution_id, session_id);
+

@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public class TenantContext {
 
-    public static final UUID SYSTEM_TENANT_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+    public static final UUID ANONYMOUS_TENANT_ID = UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff");
 
     private static final ThreadLocal<UUID> currentTenant = new ThreadLocal<>();
 
