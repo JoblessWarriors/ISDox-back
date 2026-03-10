@@ -10,6 +10,7 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        tenant_identifier_resolver: com.isdox.back.security.CurrentTenantIdentifierResolverImpl
   flyway:
     enabled: true
     baseline-on-migrate: true

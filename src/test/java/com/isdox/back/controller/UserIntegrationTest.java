@@ -31,6 +31,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.isdox.back.security.TenantContext.clearTenant;
+import static com.isdox.back.security.TenantContext.setTenantId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -60,6 +62,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
             s3Client.createBucket(CreateBucketRequest.builder().bucket("isdox-avatars").build());
         }
 
+        setTenantId(testInstitution.getId());
         userRepository.deleteAll();
 
         testUser = User.builder()
@@ -71,21 +74,27 @@ class UserIntegrationTest extends BaseIntegrationTest {
                 .identityNumber("ID-12345678")
                 .isActive(true)
                 .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
                 .build();
-        
+
         testUser = userRepository.save(testUser);
-        
+
         Map<String, Object> extraClaims = new HashMap<>();
         extraClaims.put("userId", testUser.getId());
         extraClaims.put("roles", testUser.getRoles() != null ? testUser.getRoles() : Set.of());
-        
+        extraClaims.put("tenantId", testUser.getInstitutionId());
+
         SecurityUser securityUser = new SecurityUser(testUser, Collections.emptyList());
         jwtToken = jwtService.generateToken(extraClaims, securityUser);
+
+        clearTenant();
     }
 
     @AfterEach
     void tearDown() {
+        setTenantId(testInstitution.getId());
         userRepository.deleteAll();
+        clearTenant();
     }
 
     private byte[] createValidJpeg() throws Exception {
@@ -108,7 +117,9 @@ class UserIntegrationTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.profileImageUrl").exists())
                 .andExpect(jsonPath("$.profileImageUrl").value(org.hamcrest.Matchers.containsString("isdox-avatars/" + testUser.getId() + ".jpg")));
 
+        setTenantId(testInstitution.getId());
         User updatedUser = userRepository.findById(testUser.getId()).orElseThrow();
+        clearTenant();
         assertThat(updatedUser.getProfileImageUrl()).isNotNull();
         assertThat(updatedUser.getProfileImageUrl()).contains("isdox-avatars/" + testUser.getId() + ".jpg");
     }
@@ -146,3 +157,4 @@ class UserIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 }
+

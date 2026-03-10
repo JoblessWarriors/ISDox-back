@@ -1,8 +1,11 @@
 package com.isdox.back.domain;
 
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
 import com.isdox.back.domain.enums.DossierStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.TenantId;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -31,10 +34,14 @@ public class Dossier {
     @Builder.Default
     private DossierStatus status = DossierStatus.DRAFT;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id")
     private Department department;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_specialist_id")
     private User assignedSpecialist;
@@ -45,6 +52,16 @@ public class Dossier {
     @OneToMany(mappedBy = "dossier", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Document> documents = new ArrayList<>();
+
+    @TenantId
+    @Column(name = "institution_id")
+    private UUID institutionId;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "institution_id", insertable = false, updatable = false)
+    private Institution institution;
 
     @CreatedBy
     @Column(updatable = false)

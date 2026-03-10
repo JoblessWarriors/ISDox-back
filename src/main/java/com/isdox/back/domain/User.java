@@ -1,5 +1,7 @@
 package com.isdox.back.domain;
 
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
@@ -9,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import org.hibernate.annotations.TenantId;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -85,6 +88,16 @@ public class User {
     private boolean isActive = true;
 
     private LocalDateTime anonymizedAt;
+
+    @TenantId
+    @Column(name = "institution_id")
+    private UUID institutionId;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "institution_id", insertable = false, updatable = false)
+    private Institution institution;
 
     @CreatedBy
     @Column(updatable = false)

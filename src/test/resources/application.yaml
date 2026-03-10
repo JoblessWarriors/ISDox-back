@@ -1,3 +1,9 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        tenant_identifier_resolver: com.isdox.back.security.CurrentTenantIdentifierResolverImpl
+
 security:
   jwt:
     secret-key: "VGhpcyBpcyBhIHZlcnkgbG9uZyBkdW1teSBzZWNyZXQga2V5IGZvciB0ZXN0aW5nIHB1cnBvc2VzIDEyMzQ1"
