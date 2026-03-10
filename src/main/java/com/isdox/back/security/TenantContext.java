@@ -1,8 +1,12 @@
 package com.isdox.back.security;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.UUID;
 
-public class TenantContext {
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class TenantContext {
 
     public static final UUID ANONYMOUS_TENANT_ID = UUID.fromString("ffffffff-ffff-ffff-ffff-ffffffffffff");
 
