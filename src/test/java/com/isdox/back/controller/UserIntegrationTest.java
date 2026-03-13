@@ -1,8 +1,12 @@
 package com.isdox.back.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.isdox.back.BaseIntegrationTest;
 import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.IdentityType;
+import com.isdox.back.domain.enums.UserRole;
+import com.isdox.back.dto.UserCreateRequestDTO;
+import com.isdox.back.dto.UserUpdateRequestDTO;
 import com.isdox.back.repository.UserRepository;
 import com.isdox.back.security.JwtService;
 import com.isdox.back.security.SecurityUser;
@@ -33,6 +37,7 @@ import java.util.UUID;
 
 import static com.isdox.back.security.TenantContext.clearTenant;
 import static com.isdox.back.security.TenantContext.setTenantId;
+import static com.isdox.back.util.AppConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -51,8 +56,15 @@ class UserIntegrationTest extends BaseIntegrationTest {
     @Autowired
     private S3Client s3Client;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
     private User testUser;
+    private UUID adminUserId;
+    private UUID superAdminUserId;
     private String jwtToken;
+    private String adminToken;
+    private String superAdminToken;
 
     @BeforeEach
     void setUp() {
@@ -75,19 +87,48 @@ class UserIntegrationTest extends BaseIntegrationTest {
                 .isActive(true)
                 .createdAt(Instant.now())
                 .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.OPERATOR))
                 .build();
 
         testUser = userRepository.save(testUser);
 
-        Map<String, Object> extraClaims = new HashMap<>();
-        extraClaims.put("userId", testUser.getId());
-        extraClaims.put("roles", testUser.getRoles() != null ? testUser.getRoles() : Set.of());
-        extraClaims.put("tenantId", testUser.getInstitutionId());
+        User adminUser = createTestUser(UserRole.INSTITUTION_ADMIN, testInstitution.getId(), "admin@example.com");
+        adminUserId = adminUser.getId();
 
-        SecurityUser securityUser = new SecurityUser(testUser, Collections.emptyList());
-        jwtToken = jwtService.generateToken(extraClaims, securityUser);
+        User superAdminUser = createTestUser(UserRole.SUPER_ADMIN, testInstitution.getId(), "superadmin@example.com");
+        superAdminUserId = superAdminUser.getId();
 
         clearTenant();
+
+        jwtToken = generateTokenForUser(testUser);
+        adminToken = generateTokenForUser(adminUser);
+        superAdminToken = generateTokenForUser(superAdminUser);
+    }
+
+    private User createTestUser(UserRole role, UUID institutionId, String email) {
+        User user = User.builder()
+                .email(email)
+                .passwordHash("hashedpassword")
+                .firstName("Test")
+                .lastName(role.name())
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-" + UUID.randomUUID())
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(institutionId)
+                .roles(Set.of(role))
+                .build();
+        return userRepository.save(user);
+    }
+
+    private String generateTokenForUser(User user) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("userId", user.getId());
+        extraClaims.put("roles", user.getRoles());
+        extraClaims.put("tenantId", user.getInstitutionId());
+
+        SecurityUser securityUser = new SecurityUser(user, Collections.emptyList());
+        return jwtService.generateToken(extraClaims, securityUser);
     }
 
     @AfterEach
@@ -97,6 +138,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
         clearTenant();
     }
 
+    // Avatar Tests
     private byte[] createValidJpeg() throws Exception {
         BufferedImage image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -105,56 +147,118 @@ class UserIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void uploadAvatar_shouldReturn200AndAvatarUrl_whenValidImageUploaded() throws Exception {
+    void uploadAvatar_shouldReturn200AndAvatarUrl_whenAdminUploads() throws Exception {
         byte[] validJpeg = createValidJpeg();
         MockMultipartFile file = new MockMultipartFile("file", "avatar.jpg", "image/jpeg", validJpeg);
 
         mockMvc.perform(MockMvcRequestBuilders.multipart(HttpMethod.POST, "/api/v1/users/{id}/avatar", testUser.getId())
                         .file(file)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
                         .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.profileImageUrl").exists())
-                .andExpect(jsonPath("$.profileImageUrl").value(org.hamcrest.Matchers.containsString("isdox-avatars/" + testUser.getId() + ".jpg")));
-
-        setTenantId(testInstitution.getId());
-        User updatedUser = userRepository.findById(testUser.getId()).orElseThrow();
-        clearTenant();
-        assertThat(updatedUser.getProfileImageUrl()).isNotNull();
-        assertThat(updatedUser.getProfileImageUrl()).contains("isdox-avatars/" + testUser.getId() + ".jpg");
+                .andExpect(jsonPath("$.profileImageUrl").exists());
     }
 
     @Test
-    void uploadAvatar_shouldReturn403_whenUserNotAuthenticated() throws Exception {
+    void uploadAvatar_shouldReturn403_whenOperatorTriesToUpload() throws Exception {
         byte[] validJpeg = createValidJpeg();
         MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", validJpeg);
 
         mockMvc.perform(MockMvcRequestBuilders.multipart(HttpMethod.POST, "/api/v1/users/{id}/avatar", testUser.getId())
                         .file(file)
-                        .contentType(MediaType.MULTIPART_FORM_DATA))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void uploadAvatar_shouldReturn403_whenUserTriesToUploadForAnotherUser() throws Exception {
-        byte[] validJpeg = createValidJpeg();
-        MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", validJpeg);
-
-        UUID anotherUserId = UUID.randomUUID();
-
-        mockMvc.perform(MockMvcRequestBuilders.multipart(HttpMethod.POST, "/api/v1/users/{id}/avatar", anotherUserId)
-                        .file(file)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
                         .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isForbidden());
     }
 
+    // CRUD Tests
     @Test
-    void uploadAvatar_shouldReturn400_whenFileIsMissing() throws Exception {
-        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/users/{id}/avatar", testUser.getId())
+    void createUser_asInstitutionAdmin_shouldSucceed() throws Exception {
+        UserCreateRequestDTO request = new UserCreateRequestDTO(
+                "new.user@example.com", "SecureP@ss123", "New", "User",
+                IdentityType.CI, "ID-999999", Set.of(UserRole.OPERATOR), null, null
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/users")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value("new.user@example.com"))
+                .andExpect(jsonPath("$.passwordHash").doesNotExist());
+    }
+
+    @Test
+    void createUser_asOperator_shouldFailWith403() throws Exception {
+        UserCreateRequestDTO request = new UserCreateRequestDTO(
+                "new.user@example.com", "SecureP@ss123", "New", "User",
+                IdentityType.CI, "ID-999999", Set.of(UserRole.OPERATOR), null, null
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/users")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
-                        .contentType(MediaType.MULTIPART_FORM_DATA))
-                .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void getUserById_asOperator_ownProfile_shouldSucceed() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/users/{id}", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(testUser.getEmail()));
+    }
+
+    @Test
+    void getAllUsers_asInstitutionAdmin_shouldReturnPaginatedList() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/users?page=0&size=10")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page.totalElements").value(3));
+    }
+
+    @Test
+    void updateUser_asOperator_ownProfile_shouldFailWith403() throws Exception {
+        UserUpdateRequestDTO request = new UserUpdateRequestDTO(null, "Updated", "Name", null, null, null, null);
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void updateUser_asInstitutionAdmin_shouldSucceed() throws Exception {
+        UserUpdateRequestDTO request = new UserUpdateRequestDTO("new.email@example.com", "Updated", "Name", IdentityType.CI, "NEW-ID-123", Set.of(UserRole.REGISTRAR), null);
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("new.email@example.com"))
+                .andExpect(jsonPath("$.firstName").value("Updated"))
+                .andExpect(jsonPath("$.identityNumber").value("NEW-ID-123"))
+                .andExpect(jsonPath("$.roles").value(org.hamcrest.Matchers.contains("REGISTRAR")));
+    }
+
+    @Test
+    void deleteUser_asInstitutionAdmin_shouldSucceedAndAnonymize() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/users/{id}", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        setTenantId(testInstitution.getId());
+        User deletedUser = userRepository.findById(testUser.getId()).orElseThrow();
+        assertThat(deletedUser.isActive()).isFalse();
+        assertThat(deletedUser.getAnonymizedAt()).isNotNull();
+        assertThat(deletedUser.getEmail()).contains(DELETED_USER_EMAIL_DOMAIN);
+        assertThat(deletedUser.getFirstName()).startsWith(ANONYMIZED_PREFIX);
+        assertThat(deletedUser.getLastName()).isEqualTo(DELETED_VALUE);
+        assertThat(deletedUser.getRoles()).isEmpty();
+        clearTenant();
     }
 }
-

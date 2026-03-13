@@ -4,6 +4,8 @@ public enum AuditAction {
     LOGIN,
     VIEW,
     REGISTER,
+    CREATE,
+    UPDATE,
     DELETE,
     SCAN,
     ARCHIVE

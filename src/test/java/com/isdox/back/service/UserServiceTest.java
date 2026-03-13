@@ -5,7 +5,11 @@ import com.isdox.back.config.StorageConfig;
 import com.isdox.back.domain.User;
 import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.UserNotFoundException;
+import com.isdox.back.repository.DepartmentRepository;
 import com.isdox.back.repository.UserRepository;
+import com.isdox.back.security.SecurityUser;
+import com.isdox.back.security.SystemTenantExecutionService;
+import com.isdox.back.security.UserAccessValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,7 +17,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +34,9 @@ class UserServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private DepartmentRepository departmentRepository;
+
+    @Mock
     private StorageService storageService;
 
     @Mock
@@ -36,17 +45,34 @@ class UserServiceTest {
     @Mock
     private AvatarConfig avatarConfig;
 
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private AuditLogService auditLogService;
+
+    @Mock
+    private UserAccessValidator userAccessValidator;
+
+    @Mock
+    private SystemTenantExecutionService systemTenantExecutionService;
+
     @InjectMocks
     private UserService userService;
 
     private User testUser;
     private UUID userId;
+    private SecurityUser currentUser;
 
     @BeforeEach
     void setUp() {
         userId = UUID.randomUUID();
         testUser = new User();
         testUser.setId(userId);
+        testUser.setEmail("test@example.com");
+        testUser.setPasswordHash("hash");
+        testUser.setRoles(Collections.emptySet());
+        currentUser = new SecurityUser(testUser, Collections.emptyList());
     }
 
     @Test
@@ -57,7 +83,7 @@ class UserServiceTest {
         when(avatarConfig.getMaxFileSize()).thenReturn(5242880L);
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
                 .isInstanceOf(UserNotFoundException.class)
                 .hasMessageContaining("User not found with id: " + userId);
     }
@@ -66,7 +92,7 @@ class UserServiceTest {
     void uploadAvatar_shouldThrowException_whenFileIsEmpty() {
         MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", new byte[0]);
 
-        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
                 .isInstanceOf(BusinessValidationException.class)
                 .hasMessageContaining("Image file cannot be empty");
     }
@@ -77,7 +103,7 @@ class UserServiceTest {
 
         when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg", "image/png"));
 
-        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
                 .isInstanceOf(BusinessValidationException.class)
                 .hasMessageContaining("Invalid file type.");
     }
@@ -90,7 +116,7 @@ class UserServiceTest {
         when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg"));
         when(avatarConfig.getMaxFileSize()).thenReturn(5242880L);
 
-        assertThatThrownBy(() -> userService.uploadAvatar(userId, file))
+        assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
                 .isInstanceOf(BusinessValidationException.class)
                 .hasMessageContaining("File size exceeds maximum limit");
     }
