@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.UUID;
 
 import static com.isdox.back.security.TenantContext.clearTenant;
+import static com.isdox.back.security.TenantContext.getTenantId;
 import static com.isdox.back.security.TenantContext.setTenantId;
 
 @Service
@@ -23,6 +24,8 @@ public class AuditLogService {
     @Async
     public void logAction(UUID institutionId, UUID actorId, String actorName, AuditAction action, String entityType, String entityId, String changes, String ipAddress) {
         log.debug("Asynchronously logging action: {} by user: {} for institution: {} on entity: {} ({})", action, actorId, institutionId, entityType, entityId);
+        
+        UUID originalTenantId = getTenantId();
         
         if (institutionId != null) {
             setTenantId(institutionId);
@@ -43,7 +46,12 @@ public class AuditLogService {
             auditLogRepository.save(auditLog);
             log.debug("AuditLog saved successfully");
         } finally {
-            clearTenant();
+            if (originalTenantId != null) {
+                setTenantId(originalTenantId);
+            } else {
+                clearTenant();
+            }
         }
     }
 }
+
