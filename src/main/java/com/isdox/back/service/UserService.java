@@ -100,7 +100,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponseDTO getUserById(UUID id, SecurityUser currentUser) {
         log.info("Fetching user details for ID: {}", id);
-        
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
         return executeWithTenantContext(isSuperAdmin, () -> {
@@ -124,7 +124,7 @@ public class UserService {
         try {
             if (isSuperAdmin) {
                 setRootTenant(true);
-                return systemTenantExecutionService.executeAsRootReadOnly(() -> 
+                return systemTenantExecutionService.executeAsRootReadOnly(() ->
                         userRepository.findAll(spec, pageable).map(UserConverter::toUserResponseDTO)
                 );
             } else {
@@ -140,11 +140,11 @@ public class UserService {
     @Transactional
     public UserResponseDTO updateUser(UUID id, UserUpdateRequestDTO request, SecurityUser currentUser) {
         log.info("Updating user: {}", id);
-        
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
         User user = findUserById(id, isSuperAdmin);
-        
+
         userAccessValidator.validateUpdateAccess(user, request, currentUser);
 
         if (request.email() != null && !request.email().equals(user.getEmail())) {
@@ -155,7 +155,7 @@ public class UserService {
         if (request.firstName() != null) user.setFirstName(request.firstName());
         if (request.lastName() != null) user.setLastName(request.lastName());
         if (request.identityType() != null) user.setIdentityType(request.identityType());
-        
+
         if (request.identityNumber() != null && !request.identityNumber().equals(user.getIdentityNumber())) {
             userValidator.validateIdentityNumberUniqueness(request.identityNumber());
             user.setIdentityNumber(request.identityNumber());
@@ -171,12 +171,12 @@ public class UserService {
                         request.departmentIds(), user.getInstitutionId(), isSuperAdmin);
                 user.setDepartments(departments);
             }
-            
+
             User savedUser = userRepository.saveAndFlush(user);
-    
+
             log.info("User {} successfully updated by {}", id, currentUser.getUser().getId());
             auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.UPDATE, "User", savedUser.getId().toString(), "Updated user details", null);
-    
+
             return toUserResponseDTO(savedUser);
         });
     }
@@ -184,18 +184,18 @@ public class UserService {
     @Transactional
     public void deleteUser(UUID id, SecurityUser currentUser) {
         log.info("Soft deleting and anonymizing user: {}", id);
-        
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
         User user = findUserById(id, isSuperAdmin);
-        
+
         userAccessValidator.validateDeleteAccess(user, currentUser);
 
         user.anonymize(DELETED_USER_EMAIL_DOMAIN, ANONYMIZED_PREFIX, DELETED_VALUE);
 
         executeWithTenantContext(isSuperAdmin, () -> {
             userRepository.saveAndFlush(user);
-    
+
             log.info("User {} soft deleted and anonymized by {}", id, currentUser.getUser().getId());
             auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.DELETE, "User", user.getId().toString(), "Soft deleted and anonymized user", null);
             return null;
@@ -207,11 +207,11 @@ public class UserService {
         log.info("Starting avatar upload for user: {}", userId);
 
         imageProcessingService.validateImage(file);
-        
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
         User user = findUserById(userId, isSuperAdmin);
-        
+
         userAccessValidator.validateUpdateAccess(user, null, currentUser);
 
         try {
@@ -222,7 +222,7 @@ public class UserService {
 
             String avatarUrl = storageConfig.getAvatarPublicUrl() + URL_SEPARATOR + filename;
             user.setProfileImageUrl(avatarUrl);
-            
+
             executeWithTenantContext(isSuperAdmin, () -> {
                 userRepository.saveAndFlush(user);
                 return null;

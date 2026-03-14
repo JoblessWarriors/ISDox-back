@@ -26,7 +26,7 @@ public class AuditLogService {
         log.debug("Asynchronously logging action: {} by user: {} for institution: {} on entity: {} ({})", action, actorId, institutionId, entityType, entityId);
         
         UUID originalTenantId = getTenantId();
-        
+
         if (institutionId != null) {
             setTenantId(institutionId);
         }
@@ -54,4 +54,3 @@ public class AuditLogService {
         }
     }
 }
-
