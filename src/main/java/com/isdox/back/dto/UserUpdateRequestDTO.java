@@ -33,6 +33,9 @@ public record UserUpdateRequestDTO(
         Set<UserRole> roles,
         
         @Schema(description = "Set of department IDs the user belongs to (Requires admin privileges)")
-        Set<UUID> departmentIds
+        Set<UUID> departmentIds,
+
+        @Schema(description = "Institution ID to assign the user to (required for SUPER_ADMIN only, otherwise inferred from the creator's context)")
+        UUID institutionId
 ) {
 }

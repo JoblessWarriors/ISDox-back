@@ -67,20 +67,15 @@ public class UserAccessValidator {
             return;
         }
 
-        if (isInstitutionAdmin) {
-            if (!targetUser.getInstitutionId().equals(currentUser.getUser().getInstitutionId())) {
-                throw new UnauthorizedActionException("You cannot modify users outside your institution");
-            }
-            if (targetUser.getRoles().contains(UserRole.SUPER_ADMIN)) {
-                throw new UnauthorizedActionException("You cannot modify Super Admins");
-            }
-            if (request != null && request.roles() != null && request.roles().contains(UserRole.SUPER_ADMIN)) {
-                throw new UnauthorizedActionException("You cannot grant Super Admin role");
-            }
-            return;
+        if (!targetUser.getInstitutionId().equals(currentUser.getUser().getInstitutionId())) {
+            throw new UnauthorizedActionException("You cannot modify users outside your institution");
         }
-
-        throw new UnauthorizedActionException("You are not authorized to update this user");
+        if (targetUser.getRoles().contains(UserRole.SUPER_ADMIN)) {
+            throw new UnauthorizedActionException("You cannot modify Super Admins");
+        }
+        if (request != null && request.roles() != null && request.roles().contains(UserRole.SUPER_ADMIN)) {
+            throw new UnauthorizedActionException("You cannot grant Super Admin role");
+        }
     }
 
     public void validateDeleteAccess(User targetUser, SecurityUser currentUser) {

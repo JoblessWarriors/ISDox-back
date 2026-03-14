@@ -3,7 +3,7 @@ package com.isdox.back.service;
 import com.isdox.back.domain.User;
 import com.isdox.back.dto.TokenRequest;
 import com.isdox.back.dto.TokenResponse;
-import com.isdox.back.security.JwtService;
+import com.isdox.back.security.jwt.JwtService;
 import com.isdox.back.security.SecurityUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,14 +35,19 @@ public class AuthService {
         SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
         User user = securityUser.getUser();
 
-        Map<String, Object> extraClaims = new HashMap<>();
-        extraClaims.put("userId", user.getId());
-        extraClaims.put("roles", user.getRoles());
-        extraClaims.put("tenantId", user.getInstitutionId());
+        Map<String, Object> extraClaims = buildJwtClaims(user);
 
         String jwtToken = jwtService.generateToken(extraClaims, securityUser);
 
         log.info("Successfully authenticated user: {} with roles: {}", user.getId(), user.getRoles());
         return new TokenResponse(jwtToken, jwtService.getExpirationTime());
+    }
+
+    private Map<String, Object> buildJwtClaims(User user) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("userId", user.getId());
+        extraClaims.put("roles", user.getRoles());
+        extraClaims.put("tenantId", user.getInstitutionId());
+        return extraClaims;
     }
 }

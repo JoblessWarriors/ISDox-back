@@ -1,4 +1,4 @@
-package com.isdox.back.security;
+package com.isdox.back.security.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

@@ -1,13 +1,13 @@
-package com.isdox.back.security;
+package com.isdox.back.security.tenant;
 
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static com.isdox.back.security.TenantContext.ANONYMOUS_TENANT_ID;
-import static com.isdox.back.security.TenantContext.getTenantId;
-import static com.isdox.back.security.TenantContext.isRootTenant;
+import static com.isdox.back.security.tenant.TenantContext.ANONYMOUS_TENANT_ID;
+import static com.isdox.back.security.tenant.TenantContext.getTenantId;
+import static com.isdox.back.security.tenant.TenantContext.isRootTenant;
 
 @Component
 public class CurrentTenantIdentifierResolverImpl implements CurrentTenantIdentifierResolver<UUID> {

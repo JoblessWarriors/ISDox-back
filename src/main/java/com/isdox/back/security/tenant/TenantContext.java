@@ -1,4 +1,4 @@
-package com.isdox.back.security;
+package com.isdox.back.security.tenant;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

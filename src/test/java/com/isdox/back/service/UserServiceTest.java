@@ -1,6 +1,5 @@
 package com.isdox.back.service;
 
-import com.isdox.back.config.AvatarConfig;
 import com.isdox.back.config.StorageConfig;
 import com.isdox.back.domain.User;
 import com.isdox.back.exception.BusinessValidationException;
@@ -8,8 +7,9 @@ import com.isdox.back.exception.UserNotFoundException;
 import com.isdox.back.repository.DepartmentRepository;
 import com.isdox.back.repository.UserRepository;
 import com.isdox.back.security.SecurityUser;
-import com.isdox.back.security.SystemTenantExecutionService;
+import com.isdox.back.security.tenant.SystemTenantExecutionService;
 import com.isdox.back.security.UserAccessValidator;
+import com.isdox.back.service.validator.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,7 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Collections;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -43,7 +42,10 @@ class UserServiceTest {
     private StorageConfig storageConfig;
 
     @Mock
-    private AvatarConfig avatarConfig;
+    private ImageProcessingService imageProcessingService;
+
+    @Mock
+    private UserValidator userValidator;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -60,14 +62,13 @@ class UserServiceTest {
     @InjectMocks
     private UserService userService;
 
-    private User testUser;
     private UUID userId;
     private SecurityUser currentUser;
 
     @BeforeEach
     void setUp() {
         userId = UUID.randomUUID();
-        testUser = new User();
+        User testUser = new User();
         testUser.setId(userId);
         testUser.setEmail("test@example.com");
         testUser.setPasswordHash("hash");
@@ -79,8 +80,6 @@ class UserServiceTest {
     void uploadAvatar_shouldThrowException_whenUserNotFound() {
         MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", "test data".getBytes());
 
-        when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg"));
-        when(avatarConfig.getMaxFileSize()).thenReturn(5242880L);
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
@@ -91,6 +90,7 @@ class UserServiceTest {
     @Test
     void uploadAvatar_shouldThrowException_whenFileIsEmpty() {
         MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", new byte[0]);
+        doThrow(new BusinessValidationException("Image file cannot be empty")).when(imageProcessingService).validateImage(file);
 
         assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
                 .isInstanceOf(BusinessValidationException.class)
@@ -100,8 +100,7 @@ class UserServiceTest {
     @Test
     void uploadAvatar_shouldThrowException_whenFileTypeIsInvalid() {
         MockMultipartFile file = new MockMultipartFile("file", "test.pdf", "application/pdf", "test data".getBytes());
-
-        when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg", "image/png"));
+        doThrow(new BusinessValidationException("Invalid file type.")).when(imageProcessingService).validateImage(file);
 
         assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
                 .isInstanceOf(BusinessValidationException.class)
@@ -112,12 +111,11 @@ class UserServiceTest {
     void uploadAvatar_shouldThrowException_whenFileIsTooLarge() {
         byte[] largeData = new byte[6 * 1024 * 1024]; // 6MB
         MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", largeData);
-
-        when(avatarConfig.getAllowedContentTypes()).thenReturn(Set.of("image/jpeg"));
-        when(avatarConfig.getMaxFileSize()).thenReturn(5242880L);
+        doThrow(new BusinessValidationException("File size exceeds maximum limit")).when(imageProcessingService).validateImage(file);
 
         assertThatThrownBy(() -> userService.uploadAvatar(userId, file, currentUser))
                 .isInstanceOf(BusinessValidationException.class)
                 .hasMessageContaining("File size exceeds maximum limit");
     }
 }
+
