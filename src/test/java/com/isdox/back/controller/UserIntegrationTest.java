@@ -221,7 +221,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
 
     @Test
     void updateUser_asOperator_ownProfile_shouldFailWith403() throws Exception {
-        UserUpdateRequestDTO request = new UserUpdateRequestDTO(null, "Updated", "Name", null, null, null, null, null);
+        UserUpdateRequestDTO request = new UserUpdateRequestDTO(null, "Updated", "Name", null, null, null, null);
 
         mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}", testUser.getId())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
@@ -232,7 +232,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
 
     @Test
     void updateUser_asInstitutionAdmin_shouldSucceed() throws Exception {
-        UserUpdateRequestDTO request = new UserUpdateRequestDTO("new.email@example.com", "Updated", "Name", IdentityType.CI, "NEW-ID-123", Set.of(UserRole.REGISTRAR), null, null);
+        UserUpdateRequestDTO request = new UserUpdateRequestDTO("new.email@example.com", "Updated", "Name", IdentityType.CI, "NEW-ID-123", Set.of(UserRole.REGISTRAR), null);
 
         mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}", testUser.getId())
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
