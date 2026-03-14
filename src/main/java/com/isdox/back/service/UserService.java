@@ -1,6 +1,5 @@
 package com.isdox.back.service;
 
-import com.isdox.back.config.AvatarConfig;
 import com.isdox.back.config.StorageConfig;
 import com.isdox.back.converter.UserConverter;
 import com.isdox.back.domain.Department;
@@ -14,14 +13,13 @@ import com.isdox.back.dto.UserUpdateRequestDTO;
 import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.UnauthorizedActionException;
 import com.isdox.back.exception.UserNotFoundException;
-import com.isdox.back.repository.DepartmentRepository;
 import com.isdox.back.repository.UserRepository;
 import com.isdox.back.security.SecurityUser;
-import com.isdox.back.security.SystemTenantExecutionService;
+import com.isdox.back.security.tenant.SystemTenantExecutionService;
 import com.isdox.back.security.UserAccessValidator;
+import com.isdox.back.service.validator.UserValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.coobird.thumbnailator.Thumbnails;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -30,17 +28,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static com.isdox.back.converter.UserConverter.toUserResponseDTO;
-import static com.isdox.back.security.TenantContext.clearRootTenant;
-import static com.isdox.back.security.TenantContext.setRootTenant;
+import static com.isdox.back.security.tenant.TenantContext.*;
 import static com.isdox.back.util.AppConstants.*;
 
 @Service
@@ -49,14 +44,14 @@ import static com.isdox.back.util.AppConstants.*;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final DepartmentRepository departmentRepository;
     private final StorageService storageService;
     private final StorageConfig storageConfig;
-    private final AvatarConfig avatarConfig;
     private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
     private final UserAccessValidator userAccessValidator;
     private final SystemTenantExecutionService systemTenantExecutionService;
+    private final UserValidator userValidator;
+    private final ImageProcessingService imageProcessingService;
 
     @Transactional
     public UserResponseDTO createUser(UserCreateRequestDTO request, SecurityUser currentUser) {
@@ -64,47 +59,25 @@ public class UserService {
 
         userAccessValidator.validateCreationAccess(request, currentUser);
 
-        UUID targetInstitutionId = request.institutionId();
-        if (targetInstitutionId == null) {
-            targetInstitutionId = currentUser.getUser().getInstitutionId();
+        UUID resolvedInstitutionId = request.institutionId();
+        if (resolvedInstitutionId == null) {
+            resolvedInstitutionId = currentUser.getUser().getInstitutionId();
         }
+        final UUID targetInstitutionId = resolvedInstitutionId;
 
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
-        try {
-            if (isSuperAdmin) {
-                setRootTenant(true);
-            }
+        return executeWithTenantContext(isSuperAdmin, () -> {
+            userValidator.validateEmailUniqueness(request.email());
+            userValidator.validateIdentityNumberUniqueness(request.identityNumber());
 
-            if (userRepository.findByEmailGlobal(request.email()).isPresent()) {
-                throw new BusinessValidationException("Email already in use");
-            }
+            Set<Department> departments = userValidator.validateAndFetchDepartments(
+                    request.departmentIds(), targetInstitutionId, isSuperAdmin);
 
-            if (userRepository.findByIdentityNumberGlobal(request.identityNumber()).isPresent()) {
-                throw new BusinessValidationException("Identity number already in use");
-            }
-
-            Set<Department> departments = null;
-            if (request.departmentIds() != null && !request.departmentIds().isEmpty()) {
-                Collection<Department> fetchedDepartments = isSuperAdmin ?
-                        departmentRepository.findAllByIdGlobal(request.departmentIds()) : 
-                        departmentRepository.findAllById(request.departmentIds());
-                        
-                departments = new HashSet<>(fetchedDepartments);
-                if (departments.size() != request.departmentIds().size()) {
-                    throw new BusinessValidationException("One or more departments not found");
-                }
-                
-                final UUID finalTargetInstitutionId = targetInstitutionId;
-                boolean allMatch = departments.stream().allMatch(d -> d.getInstitutionId().equals(finalTargetInstitutionId));
-                if (!allMatch) {
-                    throw new BusinessValidationException("Cannot assign departments from a different institution");
-                }
-            }
-
+            // TODO: In the future, generate a random password here and send it to the user via email.
             User user = User.builder()
                     .email(request.email())
-                    .passwordHash(passwordEncoder.encode(request.password()))
+                    .passwordHash(passwordEncoder.encode("parola123"))
                     .firstName(request.firstName())
                     .lastName(request.lastName())
                     .identityType(request.identityType())
@@ -121,24 +94,20 @@ public class UserService {
             auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.CREATE, "User", user.getId().toString(), "Created user", null);
 
             return toUserResponseDTO(user);
-        } finally {
-            if (isSuperAdmin) {
-                clearRootTenant();
-            }
-        }
+        });
     }
 
     @Transactional(readOnly = true)
     public UserResponseDTO getUserById(UUID id, SecurityUser currentUser) {
         log.info("Fetching user details for ID: {}", id);
-        
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
-        User user = findUserById(id, isSuperAdmin);
-
-        userAccessValidator.validateReadAccess(user, currentUser);
-
-        return toUserResponseDTO(user);
+        return executeWithTenantContext(isSuperAdmin, () -> {
+            User user = findUserById(id, isSuperAdmin);
+            userAccessValidator.validateReadAccess(user, currentUser);
+            return toUserResponseDTO(user);
+        });
     }
 
     @Transactional(readOnly = true)
@@ -155,7 +124,7 @@ public class UserService {
         try {
             if (isSuperAdmin) {
                 setRootTenant(true);
-                return systemTenantExecutionService.executeAsRootReadOnly(() -> 
+                return systemTenantExecutionService.executeAsRootReadOnly(() ->
                         userRepository.findAll(spec, pageable).map(UserConverter::toUserResponseDTO)
                 );
             } else {
@@ -171,29 +140,24 @@ public class UserService {
     @Transactional
     public UserResponseDTO updateUser(UUID id, UserUpdateRequestDTO request, SecurityUser currentUser) {
         log.info("Updating user: {}", id);
-        
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
         User user = findUserById(id, isSuperAdmin);
-        
+
         userAccessValidator.validateUpdateAccess(user, request, currentUser);
 
         if (request.email() != null && !request.email().equals(user.getEmail())) {
-            if (userRepository.findByEmailGlobal(request.email()).isPresent()) {
-                throw new BusinessValidationException("Email already in use");
-            }
+            userValidator.validateEmailUniqueness(request.email());
             user.setEmail(request.email());
         }
 
         if (request.firstName() != null) user.setFirstName(request.firstName());
         if (request.lastName() != null) user.setLastName(request.lastName());
-
         if (request.identityType() != null) user.setIdentityType(request.identityType());
-        
+
         if (request.identityNumber() != null && !request.identityNumber().equals(user.getIdentityNumber())) {
-            if (userRepository.findByIdentityNumberGlobal(request.identityNumber()).isPresent()) {
-                throw new BusinessValidationException("Identity number already in use");
-            }
+            userValidator.validateIdentityNumberUniqueness(request.identityNumber());
             user.setIdentityNumber(request.identityNumber());
         }
 
@@ -201,112 +165,68 @@ public class UserService {
             user.setRoles(new HashSet<>(request.roles()));
         }
 
-        try {
-            if (isSuperAdmin) {
-                setRootTenant(true);
-            }
-            
+        return executeWithTenantContext(isSuperAdmin, () -> {
             if (request.departmentIds() != null) {
-                if (request.departmentIds().isEmpty()) {
-                    user.setDepartments(new HashSet<>());
-                } else {
-                    Collection<Department> departments = isSuperAdmin ?
-                            departmentRepository.findAllByIdGlobal(request.departmentIds()) :
-                            departmentRepository.findAllById(request.departmentIds());
-                            
-                    if (departments.size() != request.departmentIds().size()) {
-                        throw new BusinessValidationException("One or more departments not found");
-                    }
-                    User finalUser = user;
-                    boolean allMatch = departments.stream().allMatch(d -> d.getInstitutionId().equals(finalUser.getInstitutionId()));
-                    if (!allMatch) {
-                        throw new BusinessValidationException("Cannot assign departments from a different institution");
-                    }
-                    user.setDepartments(new HashSet<>(departments));
-                }
+                Set<Department> departments = userValidator.validateAndFetchDepartments(
+                        request.departmentIds(), user.getInstitutionId(), isSuperAdmin);
+                user.setDepartments(departments);
             }
-            
-            user = userRepository.saveAndFlush(user);
-    
+
+            User savedUser = userRepository.saveAndFlush(user);
+
             log.info("User {} successfully updated by {}", id, currentUser.getUser().getId());
-            auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.UPDATE, "User", user.getId().toString(), "Updated user details", null);
-    
-            return toUserResponseDTO(user);
-        } finally {
-            if (isSuperAdmin) {
-                clearRootTenant();
-            }
-        }
+            auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.UPDATE, "User", savedUser.getId().toString(), "Updated user details", null);
+
+            return toUserResponseDTO(savedUser);
+        });
     }
 
     @Transactional
     public void deleteUser(UUID id, SecurityUser currentUser) {
         log.info("Soft deleting and anonymizing user: {}", id);
-        
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
         User user = findUserById(id, isSuperAdmin);
-        
+
         userAccessValidator.validateDeleteAccess(user, currentUser);
 
-        user.setActive(false);
-        user.setAnonymizedAt(LocalDateTime.now());
-        
-        user.setEmail(id.toString() + DELETED_USER_EMAIL_DOMAIN);
-        user.setFirstName(ANONYMIZED_PREFIX + id.toString().substring(0, 8));
-        user.setLastName(DELETED_VALUE);
-        user.setIdentityNumber(ANONYMIZED_PREFIX + UUID.randomUUID().toString().substring(0, 8));
-        user.setPasswordHash("DELETED_" + UUID.randomUUID());
-        user.setProfileImageUrl(null);
-        user.setDepartments(new HashSet<>());
-        user.setRoles(new HashSet<>());
+        user.anonymize(DELETED_USER_EMAIL_DOMAIN, ANONYMIZED_PREFIX, DELETED_VALUE);
 
-        try {
-            if (isSuperAdmin) {
-                setRootTenant(true);
-            }
+        executeWithTenantContext(isSuperAdmin, () -> {
             userRepository.saveAndFlush(user);
-    
+
             log.info("User {} soft deleted and anonymized by {}", id, currentUser.getUser().getId());
             auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.DELETE, "User", user.getId().toString(), "Soft deleted and anonymized user", null);
-        } finally {
-            if (isSuperAdmin) {
-                clearRootTenant();
-            }
-        }
+            return null;
+        });
     }
 
     @Transactional
     public AvatarResponseDTO uploadAvatar(UUID userId, MultipartFile file, SecurityUser currentUser) {
         log.info("Starting avatar upload for user: {}", userId);
 
-        validateImage(file);
-        
+        imageProcessingService.validateImage(file);
+
         boolean isSuperAdmin = currentUser.getUser().getRoles().contains(UserRole.SUPER_ADMIN);
 
         User user = findUserById(userId, isSuperAdmin);
-        
+
         userAccessValidator.validateUpdateAccess(user, null, currentUser);
 
         try {
-            byte[] processedImage = processImage(file);
+            byte[] processedImage = imageProcessingService.processImageAsThumbnail(file);
             String filename = userId + FILE_EXTENSION_JPG;
 
             storageService.uploadPublicAvatar(filename, processedImage, IMAGE_JPEG_VALUE);
 
             String avatarUrl = storageConfig.getAvatarPublicUrl() + URL_SEPARATOR + filename;
             user.setProfileImageUrl(avatarUrl);
-            
-            try {
-                if (isSuperAdmin) {
-                    setRootTenant(true);
-                }
+
+            executeWithTenantContext(isSuperAdmin, () -> {
                 userRepository.saveAndFlush(user);
-            } finally {
-                if (isSuperAdmin) {
-                    clearRootTenant();
-                }
-            }
+                return null;
+            });
 
             log.info("Successfully updated avatar for user: {}", userId);
 
@@ -328,29 +248,19 @@ public class UserService {
         }
     }
 
-    private void validateImage(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new BusinessValidationException("Image file cannot be empty");
+    private <T> T executeWithTenantContext(boolean isSuperAdmin, Supplier<T> action) {
+        if (isSuperAdmin) {
+            boolean wasRoot = isRootTenant();
+            try {
+                setRootTenant(true);
+                return action.get();
+            } finally {
+                if (!wasRoot) {
+                    clearRootTenant();
+                }
+            }
+        } else {
+            return action.get();
         }
-
-        if (file.getContentType() == null || !avatarConfig.getAllowedContentTypes().contains(file.getContentType())) {
-            throw new BusinessValidationException("Invalid file type.");
-        }
-
-        if (file.getSize() > avatarConfig.getMaxFileSize()) {
-            throw new BusinessValidationException("File size exceeds maximum limit");
-        }
-    }
-
-    private byte[] processImage(MultipartFile file) throws IOException {
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-
-        Thumbnails.of(file.getInputStream())
-                .size(256, 256)
-                .outputFormat("jpg")
-                .outputQuality(0.8)
-                .toOutputStream(outputStream);
-
-        return outputStream.toByteArray();
     }
 }

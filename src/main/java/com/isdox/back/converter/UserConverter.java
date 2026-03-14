@@ -1,6 +1,5 @@
 package com.isdox.back.converter;
 
-import com.isdox.back.domain.Department;
 import com.isdox.back.domain.User;
 import com.isdox.back.dto.DepartmentResponseDTO;
 import com.isdox.back.dto.UserResponseDTO;
@@ -21,7 +20,7 @@ public final class UserConverter {
 
         Set<DepartmentResponseDTO> departments = user.getDepartments() != null ?
                 user.getDepartments().stream()
-                        .map(UserConverter::toDepartmentResponseDTO)
+                        .map(DepartmentConverter::toDepartmentResponseDTO)
                         .collect(Collectors.toSet()) :
                 Collections.emptySet();
 
@@ -39,18 +38,6 @@ public final class UserConverter {
                 user.getInstitutionId(),
                 user.getCreatedBy(),
                 user.getCreatedAt()
-        );
-    }
-    
-    private static DepartmentResponseDTO toDepartmentResponseDTO(Department department) {
-        if (department == null) {
-            return null;
-        }
-        return new DepartmentResponseDTO(
-                department.getId(),
-                department.getName(),
-                department.getCode(),
-                department.getDescription()
         );
     }
 }

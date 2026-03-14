@@ -1,4 +1,4 @@
-package com.isdox.back.security;
+package com.isdox.back.security.tenant;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;

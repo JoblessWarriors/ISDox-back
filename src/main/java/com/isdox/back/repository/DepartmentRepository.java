@@ -7,11 +7,10 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface DepartmentRepository extends JpaRepository<Department, UUID> {
-    @Query(value = "SELECT * FROM departments WHERE id IN :ids", nativeQuery = true)
+    @Query(value = "SELECT * FROM departments WHERE id IN (:ids)", nativeQuery = true)
     List<Department> findAllByIdGlobal(@Param("ids") Iterable<UUID> ids);
 }

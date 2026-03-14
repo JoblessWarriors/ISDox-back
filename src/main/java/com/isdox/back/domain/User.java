@@ -106,4 +106,21 @@ public class User {
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
+
+    public void anonymize(String deletedEmailDomain, String anonymizedPrefix, String deletedValue) {
+        this.isActive = false;
+        this.anonymizedAt = LocalDateTime.now();
+        this.email = this.id.toString() + deletedEmailDomain;
+        this.firstName = anonymizedPrefix + this.id.toString().substring(0, 8);
+        this.lastName = deletedValue;
+        this.identityNumber = anonymizedPrefix + UUID.randomUUID().toString().substring(0, 8);
+        this.passwordHash = "DELETED_" + UUID.randomUUID();
+        this.profileImageUrl = null;
+        if (this.departments != null) {
+            this.departments.clear();
+        }
+        if (this.roles != null) {
+            this.roles.clear();
+        }
+    }
 }

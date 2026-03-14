@@ -1,4 +1,4 @@
-package com.isdox.back.security;
+package com.isdox.back.security.jwt;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,7 +18,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.util.UUID;
 
-import static com.isdox.back.security.TenantContext.*;
+import static com.isdox.back.security.tenant.TenantContext.*;
 
 @Component
 @RequiredArgsConstructor

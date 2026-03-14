@@ -18,11 +18,6 @@ public record UserCreateRequestDTO(
         @Schema(description = "User's email address", example = "john.doe@example.com")
         String email,
 
-        @NotBlank(message = "Password is required")
-        @Size(min = 8, message = "Password must be at least 8 characters long")
-        @Schema(description = "User's password", example = "SecureP@ss123")
-        String password,
-
         @NotBlank(message = "First name is required")
         @Size(max = 100)
         @Schema(description = "User's first name", example = "John")
@@ -41,6 +36,7 @@ public record UserCreateRequestDTO(
         @Schema(description = "Identity document number", example = "1234567890123")
         String identityNumber,
 
+        @NotNull(message = "Role is required")
         @Schema(description = "Set of roles assigned to the user")
         Set<UserRole> roles,
 

@@ -8,7 +8,7 @@ import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.UserCreateRequestDTO;
 import com.isdox.back.dto.UserUpdateRequestDTO;
 import com.isdox.back.repository.UserRepository;
-import com.isdox.back.security.JwtService;
+import com.isdox.back.security.jwt.JwtService;
 import com.isdox.back.security.SecurityUser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,8 +35,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.isdox.back.security.TenantContext.clearTenant;
-import static com.isdox.back.security.TenantContext.setTenantId;
+import static com.isdox.back.security.tenant.TenantContext.clearTenant;
+import static com.isdox.back.security.tenant.TenantContext.setTenantId;
 import static com.isdox.back.util.AppConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -175,7 +175,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
     @Test
     void createUser_asInstitutionAdmin_shouldSucceed() throws Exception {
         UserCreateRequestDTO request = new UserCreateRequestDTO(
-                "new.user@example.com", "SecureP@ss123", "New", "User",
+                "new.user@example.com", "New", "User",
                 IdentityType.CI, "ID-999999", Set.of(UserRole.OPERATOR), null, null
         );
 
@@ -191,7 +191,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
     @Test
     void createUser_asOperator_shouldFailWith403() throws Exception {
         UserCreateRequestDTO request = new UserCreateRequestDTO(
-                "new.user@example.com", "SecureP@ss123", "New", "User",
+                "new.user@example.com", "New", "User",
                 IdentityType.CI, "ID-999999", Set.of(UserRole.OPERATOR), null, null
         );
 

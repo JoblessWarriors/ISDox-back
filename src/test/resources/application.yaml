@@ -2,7 +2,7 @@ spring:
   jpa:
     properties:
       hibernate:
-        tenant_identifier_resolver: com.isdox.back.security.CurrentTenantIdentifierResolverImpl
+        tenant_identifier_resolver: com.isdox.back.security.tenant.CurrentTenantIdentifierResolverImpl
 
 security:
   jwt:

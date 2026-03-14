@@ -13,7 +13,7 @@ import java.util.UUID;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificationExecutor<User> {
     @Query(value = "SELECT * FROM app_users WHERE email = :email", nativeQuery = true)
-    Optional<User> findByEmailGlobal(String email);
+    Optional<User> findByEmailGlobal(@Param("email") String email);
 
     @Query(value = "SELECT * FROM app_users WHERE identity_number = :identityNumber", nativeQuery = true)
     Optional<User> findByIdentityNumberGlobal(@Param("identityNumber") String identityNumber);
@@ -21,4 +21,3 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
     @Query(value = "SELECT * FROM app_users WHERE id = :id", nativeQuery = true)
     Optional<User> findByIdGlobal(@Param("id") UUID id);
 }
-

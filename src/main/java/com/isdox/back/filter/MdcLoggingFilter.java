@@ -1,4 +1,4 @@
-package com.isdox.back.security;
+package com.isdox.back.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
+import com.isdox.back.security.SecurityUser;
 
 import java.io.IOException;
 import java.util.UUID;

@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
-import static com.isdox.back.security.TenantContext.clearTenant;
-import static com.isdox.back.security.TenantContext.getTenantId;
-import static com.isdox.back.security.TenantContext.setTenantId;
+import static com.isdox.back.security.tenant.TenantContext.clearTenant;
+import static com.isdox.back.security.tenant.TenantContext.getTenantId;
+import static com.isdox.back.security.tenant.TenantContext.setTenantId;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +26,7 @@ public class AuditLogService {
         log.debug("Asynchronously logging action: {} by user: {} for institution: {} on entity: {} ({})", action, actorId, institutionId, entityType, entityId);
         
         UUID originalTenantId = getTenantId();
-        
+
         if (institutionId != null) {
             setTenantId(institutionId);
         }
@@ -54,4 +54,3 @@ public class AuditLogService {
         }
     }
 }
-
