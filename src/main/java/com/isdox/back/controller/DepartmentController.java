@@ -45,8 +45,9 @@ public class DepartmentController {
     @Operation(summary = "Create a new department", description = "Creates a new department within the user's institution. Requires SUPER_ADMIN or INSTITUTION_ADMIN roles.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Department successfully created", content = @Content(schema = @Schema(implementation = DepartmentResponseDTO.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid request or validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "403", description = "Access denied", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            @ApiResponse(responseCode = "400", description = "Malformed request or validation error (e.g. missing fields)", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "422", description = "Business validation error (e.g. duplicate name or code)", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'INSTITUTION_ADMIN')")
@@ -84,9 +85,10 @@ public class DepartmentController {
     @Operation(summary = "Update an existing department", description = "Updates department details. Requires SUPER_ADMIN or INSTITUTION_ADMIN roles.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Department successfully updated", content = @Content(schema = @Schema(implementation = DepartmentResponseDTO.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid request or validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Malformed request or validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Access denied", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Department not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            @ApiResponse(responseCode = "404", description = "Department not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "422", description = "Business validation error (e.g. duplicate name or code)", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'INSTITUTION_ADMIN')")
@@ -102,9 +104,9 @@ public class DepartmentController {
     @Operation(summary = "Delete a department", description = "Deletes a department if there are no linked users or dossiers. Requires SUPER_ADMIN or INSTITUTION_ADMIN roles.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Department successfully deleted"),
-            @ApiResponse(responseCode = "400", description = "Validation error (e.g. linked entities exist)", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "403", description = "Access denied", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Department not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            @ApiResponse(responseCode = "404", description = "Department not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "422", description = "Business validation error (e.g. linked entities exist)", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'INSTITUTION_ADMIN')")

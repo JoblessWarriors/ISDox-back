@@ -14,7 +14,10 @@ import org.hibernate.annotations.TenantId;
 import java.util.UUID;
 
 @Entity
-@Table(name = "departments")
+@Table(name = "departments", uniqueConstraints = {
+        @UniqueConstraint(name = "uq_departments_institution_name", columnNames = {"institution_id", "name"}),
+        @UniqueConstraint(name = "uq_departments_institution_code", columnNames = {"institution_id", "code"})
+})
 @Data
 @Builder
 @NoArgsConstructor
@@ -26,12 +29,12 @@ public class Department {
     private UUID id;
 
     @NotBlank
-    @Column(unique = true, nullable = false)
+    @Column(nullable = false)
     private String name;
 
     @NotBlank
     @Size(max = 5)
-    @Column(unique = true, nullable = false, length = 5)
+    @Column(nullable = false, length = 5)
     private String code;
 
     @Column(columnDefinition = "TEXT")
