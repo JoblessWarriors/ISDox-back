@@ -20,4 +20,6 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
 
     @Query(value = "SELECT * FROM app_users WHERE id = :id", nativeQuery = true)
     Optional<User> findByIdGlobal(@Param("id") UUID id);
+
+    boolean existsByDepartmentsId(UUID departmentId);
 }

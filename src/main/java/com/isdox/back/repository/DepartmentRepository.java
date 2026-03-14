@@ -13,4 +13,7 @@ import java.util.UUID;
 public interface DepartmentRepository extends JpaRepository<Department, UUID> {
     @Query(value = "SELECT * FROM departments WHERE id IN (:ids)", nativeQuery = true)
     List<Department> findAllByIdGlobal(@Param("ids") Iterable<UUID> ids);
+
+    boolean existsByName(String name);
+    boolean existsByCode(String code);
 }
