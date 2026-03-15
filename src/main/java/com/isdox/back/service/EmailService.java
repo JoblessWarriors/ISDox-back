@@ -33,7 +33,7 @@ public class EmailService {
     private final String fromAddress;
 
     public EmailService(@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection") JavaMailSender mailSender,
-                        @Value("${spring.mail.username:noreply@isdox.com}") String fromAddress) {
+                        @Value("${app.mail.from-address}") String fromAddress) {
         this.mailSender = mailSender;
         this.fromAddress = fromAddress;
     }
