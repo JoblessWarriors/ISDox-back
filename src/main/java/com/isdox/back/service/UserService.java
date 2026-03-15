@@ -34,6 +34,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.springframework.context.ApplicationEventPublisher;
+import com.isdox.back.event.UserCreatedEvent;
 
 import static com.isdox.back.converter.UserConverter.toUserResponseDTO;
 import static com.isdox.back.security.tenant.TenantContext.*;
@@ -54,7 +56,7 @@ public class UserService {
     private final UserValidator userValidator;
     private final ImageProcessingService imageProcessingService;
     private final PasswordGeneratorService passwordGeneratorService;
-    private final EmailService emailService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public UserResponseDTO createUser(UserCreateRequestDTO request, SecurityUser currentUser) {
@@ -94,7 +96,7 @@ public class UserService {
 
             user = userRepository.saveAndFlush(user);
 
-            emailService.sendWelcomeEmail(user.getEmail(), generatedPassword);
+            eventPublisher.publishEvent(new UserCreatedEvent(user.getEmail(), generatedPassword));
 
             log.info("User {} created successfully by {}", user.getId(), currentUser.getUser().getId());
             auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.CREATE, "User", user.getId().toString(), "Created user", null);
