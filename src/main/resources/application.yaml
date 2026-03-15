@@ -37,6 +37,8 @@ clients:
       process-document: /api/v1/process
 
 app:
+  mail:
+    from-address: ${MAIL_FROM_ADDRESS}
   avatar:
     allowed-content-types: image/jpeg,image/png,image/webp
     max-file-size: 5242880 # 5MB
