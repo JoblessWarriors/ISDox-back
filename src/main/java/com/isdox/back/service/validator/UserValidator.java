@@ -5,6 +5,7 @@ import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.repository.DepartmentRepository;
 import com.isdox.back.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -18,6 +19,7 @@ public class UserValidator {
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public void validateEmailUniqueness(String email) {
         if (userRepository.findByEmailGlobal(email).isPresent()) {
@@ -52,5 +54,15 @@ public class UserValidator {
         }
 
         return departments;
+    }
+
+    public void validatePasswordChange(String oldPassword, String newPassword, String confirmedPassword, String currentHash) {
+        if (!passwordEncoder.matches(oldPassword, currentHash)) {
+            throw new BusinessValidationException("Incorrect old password.");
+        }
+
+        if (!newPassword.equals(confirmedPassword)) {
+            throw new BusinessValidationException("New password and confirmed password do not match.");
+        }
     }
 }

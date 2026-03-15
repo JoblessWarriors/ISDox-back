@@ -5,6 +5,7 @@ import com.isdox.back.BaseIntegrationTest;
 import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
+import com.isdox.back.dto.UserChangePasswordRequestDTO;
 import com.isdox.back.dto.UserCreateRequestDTO;
 import com.isdox.back.dto.UserUpdateRequestDTO;
 import com.isdox.back.repository.UserRepository;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -59,6 +61,9 @@ class UserIntegrationTest extends BaseIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     private User testUser;
     private UUID adminUserId;
     private UUID superAdminUserId;
@@ -81,7 +86,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
                 .email("test.avatar@example.com")
                 .firstName("Test")
                 .lastName("Avatar")
-                .passwordHash("hashedpassword")
+                .passwordHash(passwordEncoder.encode("OldP@ss123!"))
                 .identityType(IdentityType.CI)
                 .identityNumber("ID-12345678")
                 .isActive(true)
@@ -108,7 +113,7 @@ class UserIntegrationTest extends BaseIntegrationTest {
     private User createTestUser(UserRole role, UUID institutionId, String email) {
         User user = User.builder()
                 .email(email)
-                .passwordHash("hashedpassword")
+                .passwordHash(passwordEncoder.encode("OldP@ss123!"))
                 .firstName("Test")
                 .lastName(role.name())
                 .identityType(IdentityType.CI)
@@ -260,5 +265,77 @@ class UserIntegrationTest extends BaseIntegrationTest {
         assertThat(deletedUser.getLastName()).isEqualTo(DELETED_VALUE);
         assertThat(deletedUser.getRoles()).isEmpty();
         clearTenant();
+    }
+
+    @Test
+    void changePassword_shouldSucceed() throws Exception {
+        UserChangePasswordRequestDTO request = new UserChangePasswordRequestDTO(
+                "OldP@ss123!", "NewP@ssword123!", "NewP@ssword123!"
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}/password", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
+
+        setTenantId(testInstitution.getId());
+        User updatedUser = userRepository.findById(testUser.getId()).orElseThrow();
+        assertThat(passwordEncoder.matches("NewP@ssword123!", updatedUser.getPasswordHash())).isTrue();
+        clearTenant();
+    }
+
+    @Test
+    void changePassword_shouldFailWith403_whenChangingAnotherUserPassword() throws Exception {
+        UserChangePasswordRequestDTO request = new UserChangePasswordRequestDTO(
+                "OldP@ss123!", "NewP@ssword123!", "NewP@ssword123!"
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}/password", adminUserId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void changePassword_shouldFailWith422_whenOldPasswordIncorrect() throws Exception {
+        UserChangePasswordRequestDTO request = new UserChangePasswordRequestDTO(
+                "WrongP@ss123!", "NewP@ssword123!", "NewP@ssword123!"
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}/password", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("Incorrect old password."));
+    }
+
+    @Test
+    void changePassword_shouldFailWith422_whenNewPasswordsDoNotMatch() throws Exception {
+        UserChangePasswordRequestDTO request = new UserChangePasswordRequestDTO(
+                "OldP@ss123!", "NewP@ssword123!", "DifferentP@ss123!"
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}/password", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("New password and confirmed password do not match."));
+    }
+
+    @Test
+    void changePassword_shouldFailWith400_whenNewPasswordIsWeak() throws Exception {
+        UserChangePasswordRequestDTO request = new UserChangePasswordRequestDTO(
+                "OldP@ss123!", "weakpw", "weakpw"
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/users/{id}/password", testUser.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 }
