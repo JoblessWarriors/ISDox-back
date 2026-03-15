@@ -7,6 +7,7 @@ import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.AuditAction;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.AvatarResponseDTO;
+import com.isdox.back.dto.UserChangePasswordRequestDTO;
 import com.isdox.back.dto.UserCreateRequestDTO;
 import com.isdox.back.dto.UserResponseDTO;
 import com.isdox.back.dto.UserUpdateRequestDTO;
@@ -52,6 +53,8 @@ public class UserService {
     private final SystemTenantExecutionService systemTenantExecutionService;
     private final UserValidator userValidator;
     private final ImageProcessingService imageProcessingService;
+    private final PasswordGeneratorService passwordGeneratorService;
+    private final EmailService emailService;
 
     @Transactional
     public UserResponseDTO createUser(UserCreateRequestDTO request, SecurityUser currentUser) {
@@ -74,10 +77,11 @@ public class UserService {
             Set<Department> departments = userValidator.validateAndFetchDepartments(
                     request.departmentIds(), targetInstitutionId, isSuperAdmin);
 
-            // TODO: In the future, generate a random password here and send it to the user via email.
+            String generatedPassword = passwordGeneratorService.generate();
+
             User user = User.builder()
                     .email(request.email())
-                    .passwordHash(passwordEncoder.encode("parola123"))
+                    .passwordHash(passwordEncoder.encode(generatedPassword))
                     .firstName(request.firstName())
                     .lastName(request.lastName())
                     .identityType(request.identityType())
@@ -90,11 +94,34 @@ public class UserService {
 
             user = userRepository.saveAndFlush(user);
 
+            emailService.sendWelcomeEmail(user.getEmail(), generatedPassword);
+
             log.info("User {} created successfully by {}", user.getId(), currentUser.getUser().getId());
             auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.CREATE, "User", user.getId().toString(), "Created user", null);
 
             return toUserResponseDTO(user);
         });
+    }
+
+    @Transactional
+    public void changePassword(UUID id, UserChangePasswordRequestDTO request, SecurityUser currentUser) {
+        log.info("Starting password change for user: {}", id);
+
+        if (!currentUser.getUser().getId().equals(id)) {
+            throw new UnauthorizedActionException("You can only change your own password.");
+        }
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
+
+        userValidator.validatePasswordChange(request.oldPassword(), request.newPassword(), request.confirmedPassword(), user.getPasswordHash());
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+
+        userRepository.saveAndFlush(user);
+        
+        log.info("Password successfully changed for user: {}", id);
+        auditLogService.logAction(currentUser.getUser().getInstitutionId(), currentUser.getUser().getId(), currentUser.getUsername(), AuditAction.UPDATE, "User", user.getId().toString(), "Changed password", null);
     }
 
     @Transactional(readOnly = true)
