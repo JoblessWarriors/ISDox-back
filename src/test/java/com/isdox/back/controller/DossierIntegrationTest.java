@@ -1,0 +1,162 @@
+package com.isdox.back.controller;
+
+import com.isdox.back.BaseIntegrationTest;
+import com.isdox.back.domain.Dossier;
+import com.isdox.back.domain.User;
+import com.isdox.back.domain.enums.DossierStatus;
+import com.isdox.back.domain.enums.IdentityType;
+import com.isdox.back.domain.enums.UserRole;
+import com.isdox.back.repository.DossierRepository;
+import com.isdox.back.repository.UserRepository;
+import com.isdox.back.security.SecurityUser;
+import com.isdox.back.security.jwt.JwtService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+import java.time.Instant;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+import static com.isdox.back.security.tenant.TenantContext.clearTenant;
+import static com.isdox.back.security.tenant.TenantContext.setTenantId;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+class DossierIntegrationTest extends BaseIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private DossierRepository dossierRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    private User operatorUser;
+    private String operatorToken;
+
+    @BeforeEach
+    void setUp() {
+        setTenantId(testInstitution.getId());
+        dossierRepository.deleteAll();
+        userRepository.deleteAll();
+
+        operatorUser = User.builder()
+                .email("operator.dossier@example.com")
+                .firstName("Test")
+                .lastName("Operator")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-DOSSIER-1")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.OPERATOR))
+                .build();
+
+        operatorUser = userRepository.save(operatorUser);
+        clearTenant();
+
+        operatorToken = generateTokenForUser(operatorUser);
+    }
+
+    private String generateTokenForUser(User user) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("userId", user.getId());
+        extraClaims.put("roles", user.getRoles());
+        extraClaims.put("tenantId", user.getInstitutionId());
+
+        SecurityUser securityUser = new SecurityUser(user, Collections.emptyList());
+        return jwtService.generateToken(extraClaims, securityUser);
+    }
+
+    @AfterEach
+    void tearDown() {
+        setTenantId(testInstitution.getId());
+        dossierRepository.deleteAll();
+        userRepository.deleteAll();
+        clearTenant();
+    }
+
+    @Test
+    void createDraftDossier_shouldSucceedAndReturnDraftStatus() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/dossiers")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken)
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.status").value(DossierStatus.DRAFT.name()))
+                .andExpect(jsonPath("$.createdBy").value(operatorUser.getId().toString()));
+
+        setTenantId(testInstitution.getId());
+        assertThat(dossierRepository.findAll()).hasSize(1);
+        Dossier savedDossier = dossierRepository.findAll().getFirst();
+        assertThat(savedDossier.getStatus()).isEqualTo(DossierStatus.DRAFT);
+        assertThat(savedDossier.getCreatedBy()).isEqualTo(operatorUser.getId());
+        assertThat(savedDossier.getInstitutionId()).isEqualTo(testInstitution.getId());
+        clearTenant();
+    }
+
+    @Test
+    void getDossiers_shouldReturnPaginatedListAndSupportFiltering() throws Exception {
+        // Create a test dossier
+        setTenantId(testInstitution.getId());
+        Dossier dossier1 = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossierRepository.save(dossier1);
+
+        Dossier dossier2 = Dossier.builder()
+                .status(DossierStatus.IN_WORK)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossierRepository.save(dossier2);
+        clearTenant();
+
+        // Get all without filters
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page.totalElements").value(2));
+
+        // Get with status filter
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers")
+                        .param("status", DossierStatus.DRAFT.name())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].status").value(DossierStatus.DRAFT.name()));
+                
+        // Get with createdBy filter
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers")
+                        .param("createdBy", operatorUser.getId().toString())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page.totalElements").value(2));
+    }
+}
