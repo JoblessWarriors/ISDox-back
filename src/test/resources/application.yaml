@@ -15,3 +15,5 @@ app:
   avatar:
     allowed-content-types: image/jpeg,image/png,image/webp
     max-file-size: 5242880
+  mail:
+    from-address: "noreply@isdox.com"
