@@ -1,7 +1,7 @@
 package com.isdox.back.converter;
 
 import com.isdox.back.domain.RegistryEntry;
-import com.isdox.back.dto.RegistryEntryResponseDTO;
+import com.isdox.back.dto.registry.RegistryEntryResponseDTO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

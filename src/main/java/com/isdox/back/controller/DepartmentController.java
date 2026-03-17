@@ -1,8 +1,8 @@
 package com.isdox.back.controller;
 
-import com.isdox.back.dto.DepartmentCreateRequestDTO;
-import com.isdox.back.dto.DepartmentResponseDTO;
-import com.isdox.back.dto.DepartmentUpdateRequestDTO;
+import com.isdox.back.dto.department.DepartmentCreateRequestDTO;
+import com.isdox.back.dto.department.DepartmentResponseDTO;
+import com.isdox.back.dto.department.DepartmentUpdateRequestDTO;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.service.DepartmentService;

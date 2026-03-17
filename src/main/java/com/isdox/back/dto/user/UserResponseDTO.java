@@ -1,4 +1,6 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.user;
+
+import com.isdox.back.dto.department.DepartmentResponseDTO;
 
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
@@ -50,3 +52,4 @@ public record UserResponseDTO(
         Instant createdAt
 ) {
 }
+

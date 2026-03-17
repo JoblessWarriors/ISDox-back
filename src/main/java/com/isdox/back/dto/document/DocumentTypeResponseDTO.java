@@ -1,4 +1,6 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.document;
+
+import com.isdox.back.dto.department.DepartmentResponseDTO;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -23,3 +25,4 @@ public record DocumentTypeResponseDTO(
         Set<String> requiredAttachmentTypes
 ) {
 }
+

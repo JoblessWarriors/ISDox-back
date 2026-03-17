@@ -1,4 +1,4 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.user;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -22,3 +22,4 @@ public record UserChangePasswordRequestDTO(
         String confirmedPassword
 ) {
 }
+

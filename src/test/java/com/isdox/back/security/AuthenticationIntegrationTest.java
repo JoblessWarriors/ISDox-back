@@ -5,7 +5,7 @@ import com.isdox.back.BaseIntegrationTest;
 import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
-import com.isdox.back.dto.TokenRequest;
+import com.isdox.back.dto.auth.TokenRequest;
 import com.isdox.back.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

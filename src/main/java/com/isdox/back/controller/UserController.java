@@ -2,11 +2,11 @@ package com.isdox.back.controller;
 
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
-import com.isdox.back.dto.AvatarResponseDTO;
-import com.isdox.back.dto.UserChangePasswordRequestDTO;
-import com.isdox.back.dto.UserCreateRequestDTO;
-import com.isdox.back.dto.UserResponseDTO;
-import com.isdox.back.dto.UserUpdateRequestDTO;
+import com.isdox.back.dto.user.AvatarResponseDTO;
+import com.isdox.back.dto.user.UserChangePasswordRequestDTO;
+import com.isdox.back.dto.user.UserCreateRequestDTO;
+import com.isdox.back.dto.user.UserResponseDTO;
+import com.isdox.back.dto.user.UserUpdateRequestDTO;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.repository.specification.UserSpecification;
 import com.isdox.back.security.SecurityUser;

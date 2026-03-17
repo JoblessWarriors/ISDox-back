@@ -1,8 +1,8 @@
 package com.isdox.back.service;
 
 import com.isdox.back.domain.User;
-import com.isdox.back.dto.TokenRequest;
-import com.isdox.back.dto.TokenResponse;
+import com.isdox.back.dto.auth.TokenRequest;
+import com.isdox.back.dto.auth.TokenResponse;
 import com.isdox.back.security.jwt.JwtService;
 import com.isdox.back.security.SecurityUser;
 import lombok.RequiredArgsConstructor;

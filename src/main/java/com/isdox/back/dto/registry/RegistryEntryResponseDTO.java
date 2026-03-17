@@ -1,4 +1,6 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.registry;
+
+import com.isdox.back.dto.user.UserResponseDTO;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -41,3 +43,4 @@ public record RegistryEntryResponseDTO(
         UserResponseDTO registeredBy
 ) {
 }
+
