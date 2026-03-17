@@ -1,4 +1,4 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.auth;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
@@ -14,3 +14,4 @@ public record TokenRequest(
     @NotBlank(message = "Password is required")
     String password
 ) {}
+

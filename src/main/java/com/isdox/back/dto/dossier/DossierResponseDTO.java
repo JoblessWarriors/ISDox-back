@@ -1,4 +1,9 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.dossier;
+
+import com.isdox.back.dto.department.DepartmentResponseDTO;
+import com.isdox.back.dto.document.DocumentResponseDTO;
+import com.isdox.back.dto.registry.RegistryEntryResponseDTO;
+import com.isdox.back.dto.user.UserResponseDTO;
 
 import com.isdox.back.domain.enums.DossierStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -34,3 +39,4 @@ public record DossierResponseDTO(
         Instant createdAt
 ) {
 }
+

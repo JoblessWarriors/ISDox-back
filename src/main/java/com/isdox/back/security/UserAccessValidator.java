@@ -2,8 +2,8 @@ package com.isdox.back.security;
 
 import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.UserRole;
-import com.isdox.back.dto.UserCreateRequestDTO;
-import com.isdox.back.dto.UserUpdateRequestDTO;
+import com.isdox.back.dto.user.UserCreateRequestDTO;
+import com.isdox.back.dto.user.UserUpdateRequestDTO;
 import com.isdox.back.exception.UnauthorizedActionException;
 import org.springframework.stereotype.Component;
 

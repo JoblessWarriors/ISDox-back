@@ -1,7 +1,7 @@
 package com.isdox.back.controller;
 
-import com.isdox.back.dto.TokenRequest;
-import com.isdox.back.dto.TokenResponse;
+import com.isdox.back.dto.auth.TokenRequest;
+import com.isdox.back.dto.auth.TokenResponse;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;

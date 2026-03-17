@@ -1,4 +1,4 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.department;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -19,3 +19,4 @@ public record DepartmentCreateRequestDTO(
         String description
 ) {
 }
+

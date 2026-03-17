@@ -1,8 +1,8 @@
 package com.isdox.back.converter;
 
 import com.isdox.back.domain.User;
-import com.isdox.back.dto.DepartmentResponseDTO;
-import com.isdox.back.dto.UserResponseDTO;
+import com.isdox.back.dto.department.DepartmentResponseDTO;
+import com.isdox.back.dto.user.UserResponseDTO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

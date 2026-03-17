@@ -3,7 +3,7 @@ package com.isdox.back.service;
 import com.isdox.back.converter.DossierConverter;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.enums.DossierStatus;
-import com.isdox.back.dto.DossierResponseDTO;
+import com.isdox.back.dto.dossier.DossierResponseDTO;
 import com.isdox.back.repository.DossierRepository;
 import com.isdox.back.repository.specification.DossierSpecification;
 import lombok.RequiredArgsConstructor;

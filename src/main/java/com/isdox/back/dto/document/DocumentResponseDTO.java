@@ -1,4 +1,6 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.document;
+
+import com.isdox.back.dto.user.UserResponseDTO;
 
 import com.isdox.back.domain.enums.DocumentRole;
 import com.isdox.back.domain.enums.FraudRiskLevel;
@@ -46,3 +48,4 @@ public record DocumentResponseDTO(
         UserResponseDTO uploader
 ) {
 }
+

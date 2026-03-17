@@ -5,6 +5,7 @@ import lombok.EqualsAndHashCode;
 import com.isdox.back.domain.enums.DossierStatus;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.TenantId;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -51,6 +52,7 @@ public class Dossier {
 
     @OneToMany(mappedBy = "dossier", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
+    @BatchSize(size = 50)
     private List<Document> documents = new ArrayList<>();
 
     @TenantId

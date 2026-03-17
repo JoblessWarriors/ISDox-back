@@ -1,4 +1,4 @@
-package com.isdox.back.dto;
+package com.isdox.back.dto.auth;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -8,3 +8,4 @@ public record TokenResponse(
     @Schema(description = "Token expiration time in milliseconds", example = "86400000")
     long expiresIn
 ) {}
+

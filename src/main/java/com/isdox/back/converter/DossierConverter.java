@@ -1,7 +1,7 @@
 package com.isdox.back.converter;
 
 import com.isdox.back.domain.Dossier;
-import com.isdox.back.dto.DossierResponseDTO;
+import com.isdox.back.dto.dossier.DossierResponseDTO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
