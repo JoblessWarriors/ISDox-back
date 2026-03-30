@@ -52,18 +52,4 @@ public class StorageService {
             throw new FileStorageException("Failed to upload document: " + file.getOriginalFilename(), e);
         }
     }
-
-    public void uploadDocumentBytes(String storagePath, byte[] content, String contentType) {
-        log.info("Uploading document bytes {} to bucket {}", storagePath, storageConfig.getDocsBucket());
-
-        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(storageConfig.getDocsBucket())
-                .key(storagePath)
-                .contentType(contentType)
-                .build();
-
-        s3Client.putObject(putObjectRequest, RequestBody.fromBytes(content));
-
-        log.info("Successfully uploaded document bytes {}", storagePath);
-    }
 }

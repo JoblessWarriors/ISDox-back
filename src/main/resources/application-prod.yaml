@@ -37,7 +37,13 @@ app:
     allowed-origins: "http://localhost:4200,https://isdox-dev.web.app/,https://isdox-prod.web.app/"
 
 clients:
-  ai-service:
+  ocr:
+    base-url: http://isdox-ocr-1774557973.westeurope.azurecontainer.io:8001
+    mock-enabled: false
+  extraction:
+    base-url: http://ai-service:8000
+    mock-enabled: true
+  classification:
     base-url: http://ai-service:8000
     mock-enabled: true
 

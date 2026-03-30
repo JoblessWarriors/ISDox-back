@@ -32,9 +32,20 @@ management:
       show-details: always
 
 clients:
-  ai-service:
-    paths:
-      process-document: /api/v1/process
+  ocr:
+    process-image-path: /ocr/process
+    process-document-path: /document/process
+    image-extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+      - bmp
+      - tiff
+  extraction:
+    process-path: /extraction/process
+  classification:
+    process-path: /classification/process
 
 app:
   mail:

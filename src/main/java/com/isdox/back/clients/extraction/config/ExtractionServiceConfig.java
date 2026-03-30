@@ -1,16 +1,14 @@
-package com.isdox.back.clients.ai.config;
+package com.isdox.back.clients.extraction.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.Map;
-
 @Configuration
-@ConfigurationProperties(prefix = "clients.ai-service")
+@ConfigurationProperties(prefix = "clients.extraction")
 @Data
-public class AiServiceClientConfig {
+public class ExtractionServiceConfig {
     private String baseUrl;
     private boolean mockEnabled;
-    private Map<String, String> paths;
+    private String processPath;
 }

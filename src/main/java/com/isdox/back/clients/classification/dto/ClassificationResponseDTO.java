@@ -1,5 +1,5 @@
 
-package com.isdox.back.clients.ai.dto;
+package com.isdox.back.clients.classification.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
