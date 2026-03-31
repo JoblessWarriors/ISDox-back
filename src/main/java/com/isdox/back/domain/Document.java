@@ -9,10 +9,12 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.TenantId;
+import org.hibernate.type.SqlTypes;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -60,12 +62,10 @@ public class Document {
     @Column(nullable = false)
     private boolean isIndexedForSearch = false;
 
-    @ElementCollection
-    @CollectionTable(name = "document_metadata", joinColumns = @JoinColumn(name = "document_id"))
-    @MapKeyColumn(name = "meta_key")
-    @Column(name = "meta_value")
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "metadata", columnDefinition = "jsonb")
     @Builder.Default
-    private Map<String, String> metadata = new HashMap<>();
+    private List<DocumentMetadataField> metadata = new ArrayList<>();
 
     @Min(1)
     private Integer pageCount;

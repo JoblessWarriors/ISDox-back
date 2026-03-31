@@ -1,12 +1,13 @@
 package com.isdox.back.dto.document;
 
+import com.isdox.back.domain.DocumentMetadataField;
 import com.isdox.back.dto.user.UserResponseDTO;
 
 import com.isdox.back.domain.enums.DocumentRole;
 import com.isdox.back.domain.enums.FraudRiskLevel;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 @Schema(description = "Data Transfer Object containing Document details")
@@ -32,8 +33,8 @@ public record DocumentResponseDTO(
         @Schema(description = "Whether the document has been indexed for search", example = "true")
         boolean isIndexedForSearch,
 
-        @Schema(description = "Metadata associated with the document")
-        Map<String, String> metadata,
+        @Schema(description = "Structured metadata associated with the document (key, value, bounding boxes)")
+        List<DocumentMetadataField> metadata,
 
         @Schema(description = "Number of pages in the document", example = "5")
         Integer pageCount,

@@ -1,4 +1,4 @@
-package com.isdox.back.clients.ai.dto;
+package com.isdox.back.clients.ocr.dto;
 
 import java.util.List;
 

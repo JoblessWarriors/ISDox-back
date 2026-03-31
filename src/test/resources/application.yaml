@@ -9,6 +9,28 @@ security:
     secret-key: "VGhpcyBpcyBhIHZlcnkgbG9uZyBkdW1teSBzZWNyZXQga2V5IGZvciB0ZXN0aW5nIHB1cnBvc2VzIDEyMzQ1"
     expiration-time: 3600000
 
+clients:
+  ocr:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    process-image-path: /ocr/process
+    process-document-path: /document/process
+    image-extensions:
+      - jpg
+      - jpeg
+      - png
+      - webp
+      - bmp
+      - tiff
+  extraction:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    process-path: /extraction/process
+  classification:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    process-path: /classification/process
+
 app:
   cors:
     allowed-origins: "http://localhost:4200"

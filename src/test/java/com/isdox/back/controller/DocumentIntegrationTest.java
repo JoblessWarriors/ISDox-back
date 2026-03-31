@@ -148,7 +148,7 @@ class DocumentIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.originalFilename").value("test-image.jpg"))
                 .andExpect(jsonPath("$.role").value("REQUEST"))
-                .andExpect(jsonPath("$.metadata.nume").value("HERBAI LILIANA - DANIELA"));
+                .andExpect(jsonPath("$.metadata[?(@.key=='nume')].value").value("HERBAI LILIANA - DANIELA"));
         
         setTenantId(testInstitution.getId());
         assertThat(documentRepository.findAll()).hasSize(1);

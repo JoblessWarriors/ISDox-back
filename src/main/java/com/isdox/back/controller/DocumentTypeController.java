@@ -29,7 +29,7 @@ public class DocumentTypeController {
             description = "Retrieves a list of all document types available for the current institution.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "List of document types successfully retrieved"),
-                    @ApiResponse(responseCode = "401", description = "Unauthorized access")
+                    @ApiResponse(responseCode = "403", description = "Forbidden - Unauthenticated or lack of permissions")
             }
     )
     @GetMapping

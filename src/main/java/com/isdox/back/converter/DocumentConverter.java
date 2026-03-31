@@ -5,7 +5,7 @@ import com.isdox.back.dto.document.DocumentResponseDTO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-import java.util.HashMap;
+import java.util.ArrayList;
 
 import static com.isdox.back.converter.DocumentTypeConverter.toDocumentTypeResponseDTO;
 import static com.isdox.back.converter.UserConverter.toUserResponseDTO;
@@ -26,7 +26,7 @@ public final class DocumentConverter {
                 document.getStoragePath(),
                 document.getExtractedText(),
                 document.isIndexedForSearch(),
-                document.getMetadata() != null ? new HashMap<>(document.getMetadata()) : null,
+                document.getMetadata() != null ? new ArrayList<>(document.getMetadata()) : null,
                 document.getPageCount(),
                 document.getFraudRiskLevel(),
                 document.getFraudReport(),

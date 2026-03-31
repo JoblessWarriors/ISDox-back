@@ -1,0 +1,348 @@
+{
+  "text": "Către,\nPrimarul Municipiului Timişoara\n:\nCERERE\nPENTRU EMITEREA AUTORIZATIEI DE CONSTRUIRE / DESFIINTARE\nSubsemnatul*)HERBAI LILIANA - DANIELA\nCNP21681217210010112cu domiciliul²/ sediul\nIn judetulTiHi'S\nmunicipiul/oraşul/comuna_HSA_satul\ncod poştal\nstrada BASARABA\nnr._32. bl.\nsectorul\n_, sc.__, et.__, ap.___, telefon/fax\ne-mail\nin calitate de/reprezentant al\nCUI\n~f\nIn conformitate cu prevederile Legii nr. 50/1991, privind autorizarea executări Jucrărilor de construcți,\nrepublicată, cu modificările şi completările ulterioare, solicit emiterea autorizațiel de construire/desfințare\npentru imobilul - teren şi/sau construcții - situat în județulTs\n, municipiul/oraşul/comuna\nTIHISOARAsatul\n_, sectorul\n-\n, cod postal\nstr. Arthur Rubinstein\nnr.25bl., sc., et., ap.\nCartea funciara . 404\nFişa bunului imobil\nsau nr. cadastral\nin vederea executării lucrărilor de *4):\nETAJARE CASA EXISTENTA DP+PTE\nREZULTAND CASA PT. HAX. 2FAMILi\nIN REGIM DE TNALTIME DO+P+ 2E\nIn valoare de\n*5):\nDocumentația tehnică - D.T. pentru autorizarea executării lucrárilor de construire (D.T.A.C. + D.T.O.E.),\nrespectiv desfințarea constructilor (D.T.A.D.) nr.)2.O\ndin2014\na fost elaborată\nde S. Fabricadeproiece .cu sediul in judetulitis\nmunicipiul/oraşul/comuna\nTiMISOARA\nsectorul/satul\n,str.Detro Maior\nnr.2bl._, sc.\ncod poştal\\et., ap._, respectiv de_RACiU SABIN\narhitect/conductor arhitect cu drept de\nsemnătură, inscris În Tabloul Național al Arhitecților cu nr.26\n, In conformitate cu prevederile\nLegii nr. 184/2001 privind organizarea şi exercitarea profesiei de arhitect, republicată, aflat in evidenta Flialei\nteritorialeRM\na Ordinului Arhitectitor din România. Proiectul de arhitectură din\ncadrul Documentației tehnice - D.T. (D.T.A.C. + D.T.O.E.) a fost luat în evidența Filialei teritoriale\nTTHIS\na Ordinului Arhitecților din România cu nr.\ndin",
+  "boxes": [
+    {
+      "text": "Către,",
+      "confidence": 0.9966022968292236,
+      "bbox": [[159, 80], [220, 84], [218, 110], [157, 106]]
+    },
+    {
+      "text": "Primarul Municipiului Timişoara",
+      "confidence": 0.993148148059845,
+      "bbox": [[232, 104], [480, 101], [481, 122], [232, 125]]
+    },
+    {
+      "text": ":",
+      "confidence": 0.685494601726532,
+      "bbox": [[376, 134], [382, 134], [382, 143], [376, 143]]
+    },
+    {
+      "text": "CERERE",
+      "confidence": 0.9983180165290833,
+      "bbox": [[337, 149], [423, 146], [424, 170], [338, 172]]
+    },
+    {
+      "text": "PENTRU EMITEREA AUTORIZATIEI DE CONSTRUIRE / DESFIINTARE",
+      "confidence": 0.9835594296455383,
+      "bbox": [[179, 179], [582, 172], [582, 193], [179, 200]]
+    },
+    {
+      "text": "Subsemnatul*)HERBAI LILIANA - DANIELA",
+      "confidence": 0.8446427583694458,
+      "bbox": [[87, 219], [603, 210], [603, 236], [87, 245]]
+    },
+    {
+      "text": "CNP21681217210010112cu domiciliul²/ sediul",
+      "confidence": 0.8127428889274597,
+      "bbox": [[51, 244], [472, 237], [472, 258], [52, 265]]
+    },
+    {
+      "text": "In judetulTiHi'S",
+      "confidence": 0.785410463809967,
+      "bbox": [[50, 267], [205, 262], [206, 282], [51, 288]]
+    },
+    {
+      "text": "municipiul/oraşul/comuna_HSA_satul",
+      "confidence": 0.9259202480316162,
+      "bbox": [[210, 262], [571, 255], [572, 277], [211, 285]]
+    },
+    {
+      "text": "cod poştal",
+      "confidence": 0.9313946962356567,
+      "bbox": [[153, 286], [243, 286], [243, 304], [153, 304]]
+    },
+    {
+      "text": "strada BASARABA",
+      "confidence": 0.9480772614479065,
+      "bbox": [[324, 283], [505, 277], [506, 298], [324, 303]]
+    },
+    {
+      "text": "nr._32. bl.",
+      "confidence": 0.8334442377090454,
+      "bbox": [[604, 278], [710, 278], [710, 298], [604, 298]]
+    },
+    {
+      "text": "sectorul",
+      "confidence": 0.9997966289520264,
+      "bbox": [[51, 288], [108, 288], [108, 306], [51, 306]]
+    },
+    {
+      "text": "_, sc.__, et.__, ap.___, telefon/fax",
+      "confidence": 0.848313570022583,
+      "bbox": [[68, 309], [334, 304], [335, 324], [68, 329]]
+    },
+    {
+      "text": "e-mail",
+      "confidence": 0.995658814907074,
+      "bbox": [[498, 302], [546, 299], [547, 321], [499, 323]]
+    },
+    {
+      "text": "in calitate de/reprezentant al",
+      "confidence": 0.9703431725502014,
+      "bbox": [[93, 330], [273, 327], [274, 344], [93, 348]]
+    },
+    {
+      "text": "CUI",
+      "confidence": 0.7649630904197693,
+      "bbox": [[49, 348], [87, 348], [87, 371], [49, 371]]
+    },
+    {
+      "text": "~f",
+      "confidence": 0.5123509168624878,
+      "bbox": [[117, 348], [139, 348], [139, 365], [117, 365]]
+    },
+    {
+      "text": "In conformitate cu prevederile Legii nr. 50/1991, privind autorizarea executări Jucrărilor de construcți,",
+      "confidence": 0.9790935516357422,
+      "bbox": [[87, 370], [708, 360], [709, 380], [87, 390]]
+    },
+    {
+      "text": "republicată, cu modificările şi completările ulterioare, solicit emiterea autorizațiel de construire/desfințare",
+      "confidence": 0.9742668867111206,
+      "bbox": [[51, 392], [710, 381], [711, 401], [52, 412]]
+    },
+    {
+      "text": "pentru imobilul - teren şi/sau construcții - situat în județulTs",
+      "confidence": 0.9314683079719543,
+      "bbox": [[51, 414], [484, 402], [485, 422], [51, 433]]
+    },
+    {
+      "text": ", municipiul/oraşul/comuna",
+      "confidence": 0.9506794810295105,
+      "bbox": [[547, 406], [710, 404], [711, 420], [547, 422]]
+    },
+    {
+      "text": "TIHISOARAsatul",
+      "confidence": 0.8924513459205627,
+      "bbox": [[57, 430], [274, 429], [274, 450], [57, 451]]
+    },
+    {
+      "text": "_, sectorul",
+      "confidence": 0.9291255474090576,
+      "bbox": [[407, 427], [476, 425], [477, 446], [408, 448]]
+    },
+    {
+      "text": "-",
+      "confidence": 0.9907867312431335,
+      "bbox": [[500, 429], [517, 429], [517, 441], [500, 441]]
+    },
+    {
+      "text": ", cod postal",
+      "confidence": 0.898310661315918,
+      "bbox": [[546, 426], [650, 425], [650, 443], [546, 444]]
+    },
+    {
+      "text": "str. Arthur Rubinstein",
+      "confidence": 0.8741405606269836,
+      "bbox": [[52, 453], [304, 448], [304, 468], [53, 474]]
+    },
+    {
+      "text": "nr.25bl., sc., et., ap.",
+      "confidence": 0.8069011569023132,
+      "bbox": [[376, 447], [703, 444], [703, 468], [376, 471]]
+    },
+    {
+      "text": "Cartea funciara . 404",
+      "confidence": 0.8569757342338562,
+      "bbox": [[51, 472], [324, 466], [325, 490], [52, 495]]
+    },
+    {
+      "text": "Fişa bunului imobil",
+      "confidence": 0.9820313453674316,
+      "bbox": [[90, 495], [213, 493], [213, 511], [90, 513]]
+    },
+    {
+      "text": "sau nr. cadastral",
+      "confidence": 0.9710507392883301,
+      "bbox": [[411, 490], [525, 488], [525, 506], [412, 508]]
+    },
+    {
+      "text": "in vederea executării lucrărilor de *4):",
+      "confidence": 0.9599517583847046,
+      "bbox": [[90, 515], [325, 511], [326, 530], [90, 535]]
+    },
+    {
+      "text": "ETAJARE CASA EXISTENTA DP+PTE",
+      "confidence": 0.8916366100311279,
+      "bbox": [[120, 533], [614, 525], [614, 548], [121, 556]]
+    },
+    {
+      "text": "REZULTAND CASA PT. HAX. 2FAMILi",
+      "confidence": 0.8850669860839844,
+      "bbox": [[128, 554], [605, 547], [605, 568], [129, 575]]
+    },
+    {
+      "text": "IN REGIM DE TNALTIME DO+P+ 2E",
+      "confidence": 0.8821573853492737,
+      "bbox": [[129, 575], [570, 568], [571, 591], [130, 598]]
+    },
+    {
+      "text": "In valoare de",
+      "confidence": 0.9300734996795654,
+      "bbox": [[89, 619], [180, 617], [181, 637], [89, 639]]
+    },
+    {
+      "text": "*5):",
+      "confidence": 0.9090754985809326,
+      "bbox": [[187, 618], [207, 618], [207, 639], [187, 639]]
+    },
+    {
+      "text": "Documentația tehnică - D.T. pentru autorizarea executării lucrárilor de construire (D.T.A.C. + D.T.O.E.),",
+      "confidence": 0.9703776836395264,
+      "bbox": [[91, 639], [711, 630], [712, 650], [91, 659]]
+    },
+    {
+      "text": "respectiv desfințarea constructilor (D.T.A.D.) nr.)2.O",
+      "confidence": 0.9010613560676575,
+      "bbox": [[53, 662], [424, 653], [425, 673], [54, 681]]
+    },
+    {
+      "text": "din2014",
+      "confidence": 0.9843290448188782,
+      "bbox": [[463, 655], [561, 652], [562, 672], [463, 674]]
+    },
+    {
+      "text": "a fost elaborată",
+      "confidence": 0.9686511754989624,
+      "bbox": [[617, 654], [712, 652], [713, 669], [617, 671]]
+    },
+    {
+      "text": "de S. Fabricadeproiece .cu sediul in judetulitis",
+      "confidence": 0.8190720677375793,
+      "bbox": [[53, 679], [592, 671], [592, 695], [54, 724]]
+    },
+    {
+      "text": "municipiul/oraşul/comuna",
+      "confidence": 0.9495450854301453,
+      "bbox": [[55, 704], [213, 700], [213, 719], [56, 724]]
+    },
+    {
+      "text": "TiMISOARA",
+      "confidence": 0.8078291416168213,
+      "bbox": [[233, 698], [382, 695], [382, 716], [233, 719]]
+    },
+    {
+      "text": "sectorul/satul",
+      "confidence": 0.9981681108474731,
+      "bbox": [[477, 697], [566, 696], [567, 714], [477, 715]]
+    },
+    {
+      "text": ",str.Detro Maior",
+      "confidence": 0.8592448234558105,
+      "bbox": [[214, 721], [377, 714], [378, 735], [215, 741]]
+    },
+    {
+      "text": "nr.2bl._, sc.",
+      "confidence": 0.7792803645133972,
+      "bbox": [[543, 714], [713, 714], [713, 734], [543, 734]]
+    },
+    {
+      "text": "cod poştal",
+      "confidence": 0.9578472971916199,
+      "bbox": [[55, 724], [127, 724], [127, 744], [55, 744]]
+    },
+    {
+      "text": "et., ap._, respectiv de_RACiU SABIN",
+      "confidence": 0.8359119296073914,
+      "bbox": [[82, 744], [459, 734], [459, 757], [82, 767]]
+    },
+    {
+      "text": "arhitect/conductor arhitect cu drept de",
+      "confidence": 0.9963788986206055,
+      "bbox": [[472, 736], [713, 734], [714, 754], [472, 756]]
+    },
+    {
+      "text": "semnătură, inscris În Tabloul Național al Arhitecților cu nr.26",
+      "confidence": 0.898389458656311,
+      "bbox": [[52, 766], [475, 755], [476, 777], [53, 789]]
+    },
+    {
+      "text": ", In conformitate cu prevederile",
+      "confidence": 0.9658014178276062,
+      "bbox": [[529, 759], [712, 757], [713, 774], [529, 776]]
+    },
+    {
+      "text": "Legii nr. 184/2001 privind organizarea şi exercitarea profesiei de arhitect, republicată, aflat in evidenta Flialei",
+      "confidence": 0.9722760319709778,
+      "bbox": [[55, 787], [714, 776], [715, 795], [55, 806]]
+    },
+    {
+      "text": "teritorialeRM",
+      "confidence": 0.9024593830108643,
+      "bbox": [[54, 807], [251, 803], [252, 823], [55, 827]]
+    },
+    {
+      "text": "a Ordinului Arhitectitor din România. Proiectul de arhitectură din",
+      "confidence": 0.9675719738006592,
+      "bbox": [[305, 804], [713, 797], [714, 814], [305, 821]]
+    },
+    {
+      "text": "cadrul Documentației tehnice - D.T. (D.T.A.C. + D.T.O.E.) a fost luat în evidența Filialei teritoriale",
+      "confidence": 0.9744590520858765,
+      "bbox": [[56, 829], [713, 818], [714, 836], [56, 847]]
+    },
+    {
+      "text": "TTHIS",
+      "confidence": 0.7400291562080383,
+      "bbox": [[66, 843], [151, 843], [151, 874], [66, 874]]
+    },
+    {
+      "text": "a Ordinului Arhitecților din România cu nr.",
+      "confidence": 0.9814533591270447,
+      "bbox": [[165, 847], [454, 843], [454, 862], [165, 866]]
+    },
+    {
+      "text": "din",
+      "confidence": 0.9994351863861084,
+      "bbox": [[531, 843], [560, 843], [560, 861], [531, 861]]
+    },
+    {
+      "text": ") Se completeazã, după caz:",
+      "confidence": 0.9126111268997192,
+      "bbox": [[57, 903], [183, 901], [184, 914], [57, 917]]
+    },
+    {
+      "text": "-prepedintele cansiliulul judetean;",
+      "confidence": 0.7985804677009583,
+      "bbox": [[94, 913], [238, 908], [238, 922], [94, 926]]
+    },
+    {
+      "text": "-primarul genoral sl municipafui Sucuresti",
+      "confidence": 0.7713434100151062,
+      "bbox": [[94, 921], [272, 917], [273, 930], [94, 934]]
+    },
+    {
+      "text": "primarul sectorulu",
+      "confidence": 0.7590447068214417,
+      "bbox": [[94, 930], [184, 928], [185, 942], [94, 944]]
+    },
+    {
+      "text": "...al municipiului. Bucuresti;",
+      "confidence": 0.7772772312164307,
+      "bbox": [[210, 928], [333, 925], [334, 939], [210, 942]]
+    },
+    {
+      "text": "- primarul municipiului",
+      "confidence": 0.7700818181037903,
+      "bbox": [[95, 939], [190, 937], [191, 951], [95, 953]]
+    },
+    {
+      "text": "- primarul oraşului;",
+      "confidence": 0.814625084400177,
+      "bbox": [[95, 949], [175, 946], [176, 960], [95, 963]]
+    },
+    {
+      "text": "- primarol comunel",
+      "confidence": 0.860541582107544,
+      "bbox": [[95, 959], [175, 957], [176, 969], [95, 972]]
+    }
+  ],
+  "metadata": {
+    "filename": "cerere.jpg",
+    "content_type": "image/jpeg",
+    "preprocessed": true,
+    "num_boxes": 67,
+    "lang": "ro"
+  },
+  "processing_time_ms": 60176.982402801514
+}
