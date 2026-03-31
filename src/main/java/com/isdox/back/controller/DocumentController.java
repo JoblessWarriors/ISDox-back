@@ -36,8 +36,9 @@ public class DocumentController {
             description = "Uploads a document to a specific DRAFT dossier, triggering AI processing and metadata extraction. All authenticated roles are allowed.",
             responses = {
                     @ApiResponse(responseCode = "201", description = "Document uploaded successfully", content = @Content(schema = @Schema(implementation = DocumentResponseDTO.class))),
-                    @ApiResponse(responseCode = "400", description = "Invalid input or dossier not in DRAFT status", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-                    @ApiResponse(responseCode = "404", description = "Dossier not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                    @ApiResponse(responseCode = "400", description = "Invalid input or malformed request", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Dossier not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error (e.g. dossier not in DRAFT status)", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

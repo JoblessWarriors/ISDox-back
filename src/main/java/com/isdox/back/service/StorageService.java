@@ -6,8 +6,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
@@ -23,15 +25,20 @@ public class StorageService {
     public void uploadPublicAvatar(String filename, byte[] content, String contentType) {
         log.info("Uploading avatar {} to bucket {}", filename, storageConfig.getAvatarBucket());
         
-        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(storageConfig.getAvatarBucket())
-                .key(filename)
-                .contentType(contentType)
-                .build();
+        try {
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                    .bucket(storageConfig.getAvatarBucket())
+                    .key(filename)
+                    .contentType(contentType)
+                    .build();
 
-        s3Client.putObject(putObjectRequest, RequestBody.fromBytes(content));
-        
-        log.info("Successfully uploaded avatar {}", filename);
+            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(content));
+            
+            log.info("Successfully uploaded avatar {}", filename);
+        } catch (SdkException e) {
+            log.error("AWS SDK error while uploading avatar {}", filename, e);
+            throw new FileStorageException("Failed to upload avatar: " + filename, e);
+        }
     }
 
     public void uploadDocument(String storagePath, MultipartFile file) {
@@ -49,7 +56,27 @@ public class StorageService {
             log.info("Successfully uploaded document {}", storagePath);
         } catch (IOException e) {
             log.error("Failed to read file input stream for document {}", storagePath, e);
+            throw new FileStorageException("Failed to read document file: " + file.getOriginalFilename(), e);
+        } catch (SdkException e) {
+            log.error("AWS SDK error while uploading document {}", storagePath, e);
             throw new FileStorageException("Failed to upload document: " + file.getOriginalFilename(), e);
+        }
+    }
+
+    public void deleteDocument(String storagePath) {
+        log.info("Deleting document {} from bucket {}", storagePath, storageConfig.getDocsBucket());
+        try {
+            DeleteObjectRequest deleteObjectRequest = DeleteObjectRequest.builder()
+                    .bucket(storageConfig.getDocsBucket())
+                    .key(storagePath)
+                    .build();
+
+            s3Client.deleteObject(deleteObjectRequest);
+            log.info("Successfully deleted document {}", storagePath);
+        } catch (SdkException e) {
+            log.error("AWS SDK error while deleting document {}", storagePath, e);
+        } catch (Exception e) {
+            log.error("Unexpected error while deleting document {}", storagePath, e);
         }
     }
 }

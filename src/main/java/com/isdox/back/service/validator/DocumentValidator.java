@@ -15,8 +15,12 @@ public class DocumentValidator {
     private final DocumentConfig documentConfig;
 
     public String validateAndGetFilename(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new BusinessValidationException("Document file cannot be empty");
+        }
+        
         String originalFilename = file.getOriginalFilename();
-        if (originalFilename == null) {
+        if (originalFilename == null || originalFilename.isBlank()) {
             throw new BusinessValidationException("File must have an original filename");
         }
         return originalFilename;

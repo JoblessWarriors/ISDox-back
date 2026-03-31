@@ -52,14 +52,20 @@ public class DocumentService {
         String storagePath = String.format(STORAGE_PATH_FORMAT, dossierId, UUID.randomUUID(), originalFilename);
         storageService.uploadDocument(storagePath, file);
 
-        DocumentProcessingResult aiResult = documentAnalyzerService.processDocumentAndExtractData(file);
+        try {
+            DocumentProcessingResult aiResult = documentAnalyzerService.processDocumentAndExtractData(file);
 
-        Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult);
+            Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult);
 
-        Document savedDocument = documentRepository.save(document);
-        log.info("Successfully uploaded and processed document: {}", savedDocument.getId());
+            Document savedDocument = documentRepository.save(document);
+            log.info("Successfully uploaded and processed document: {}", savedDocument.getId());
 
-        return toDocumentResponseDTO(savedDocument);
+            return toDocumentResponseDTO(savedDocument);
+        } catch (Exception e) {
+            log.error("AI processing or DB save failed for document {}, triggering cleanup of S3 object", originalFilename, e);
+            storageService.deleteDocument(storagePath);
+            throw e;
+        }
     }
 
     private User fetchUploader(UUID uploaderId) {

@@ -21,7 +21,7 @@ public class DocumentTypeService {
     public List<DocumentTypeResponseDTO> getAllDocumentTypes() {
         log.info("Fetching all document types for the current institution");
 
-        return documentTypeRepository.findAll().stream()
+        return documentTypeRepository.findAllWithDetails().stream()
                 .map(DocumentTypeConverter::toDocumentTypeResponseDTO)
                 .toList();
     }
