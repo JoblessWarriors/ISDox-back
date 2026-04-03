@@ -3,6 +3,7 @@ package com.isdox.back.controller;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
+import com.isdox.back.dto.dossier.DossierStatusUpdateDTO;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.repository.specification.DossierSpecification;
 import com.isdox.back.security.SecurityUser;
@@ -13,6 +14,8 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springdoc.core.annotations.ParameterObject;
@@ -92,5 +95,28 @@ public class DossierController {
         log.info("REST request to delete dossier: {}", id);
         dossierService.deleteDossier(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Update Dossier status",
+            description = "Updates the status of a dossier, e.g. from DRAFT to UNREGISTERED. Requires at least one attached document.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Status updated successfully"),
+                    @ApiResponse(responseCode = "400", description = "Invalid request", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error (e.g. no documents or invalid transition)", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Dossier not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<DossierResponseDTO> updateDossierStatus(
+            @Parameter(description = "ID of the dossier") @PathVariable UUID id,
+            @Valid @RequestBody DossierStatusUpdateDTO statusUpdateDTO,
+            @AuthenticationPrincipal SecurityUser currentUser,
+            HttpServletRequest request) {
+
+        log.info("REST request to update dossier {} status to {}", id, statusUpdateDTO.status());
+        DossierResponseDTO updatedDossier = dossierService.updateDossierStatus(id, statusUpdateDTO.status(), currentUser, request.getRemoteAddr());
+        return ResponseEntity.ok(updatedDossier);
     }
 }

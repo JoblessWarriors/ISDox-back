@@ -3,11 +3,14 @@ package com.isdox.back.service;
 import com.isdox.back.converter.DossierConverter;
 import com.isdox.back.domain.Document;
 import com.isdox.back.domain.Dossier;
+import com.isdox.back.domain.enums.AuditAction;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
+import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.DossierNotFoundException;
 import com.isdox.back.repository.DossierRepository;
 import com.isdox.back.repository.specification.DossierSpecification;
+import com.isdox.back.security.SecurityUser;
 import com.isdox.back.service.validator.DossierValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+import static com.isdox.back.converter.DossierConverter.toDossierResponseDTO;
 import static org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive;
 import static org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization;
 
@@ -30,28 +34,59 @@ public class DossierService {
     private final DossierRepository dossierRepository;
     private final DossierValidator dossierValidator;
     private final StorageService storageService;
+    private final AuditLogService auditLogService;
 
     @Transactional
     public DossierResponseDTO createDraftDossier() {
         log.info("Creating a new Draft Dossier");
-        
+
         Dossier newDossier = Dossier.builder()
                 .status(DossierStatus.DRAFT)
                 .build();
-                
+
         Dossier savedDossier = dossierRepository.save(newDossier);
         log.info("Successfully created Draft Dossier with ID: {}", savedDossier.getId());
-        
-        return DossierConverter.toDossierResponseDTO(savedDossier);
+
+        return toDossierResponseDTO(savedDossier);
     }
 
     @Transactional(readOnly = true)
     public Page<DossierResponseDTO> getDossiers(DossierSpecification spec, Pageable pageable) {
         log.info("Fetching dossiers with filters");
-        
+
         Page<Dossier> dossiers = dossierRepository.findAll(spec, pageable);
-        
+
         return dossiers.map(DossierConverter::toDossierResponseDTO);
+    }
+
+    @Transactional
+    public DossierResponseDTO updateDossierStatus(UUID id, DossierStatus newStatus, SecurityUser currentUser, String ipAddress) {
+        log.info("Updating status for dossier: {} to {}", id, newStatus);
+
+        Dossier dossier = dossierValidator.validateAndFetchDraft(id);
+
+        if (newStatus != DossierStatus.UNREGISTERED) {
+            throw new BusinessValidationException("Invalid status transition. Can only transition to UNREGISTERED.");
+        }
+
+        dossierValidator.validateHasDocuments(dossier);
+
+        dossier.setStatus(newStatus);
+        Dossier savedDossier = dossierRepository.save(dossier);
+
+        auditLogService.logAction(
+                dossier.getInstitutionId(),
+                currentUser.getUser().getId(),
+                currentUser.getUsername(),
+                AuditAction.UPDATE,
+                "Dossier",
+                dossier.getId().toString(),
+                "Status changed to " + newStatus,
+                ipAddress
+        );
+
+        log.info("Successfully updated status for dossier: {} to {}", id, newStatus);
+        return toDossierResponseDTO(savedDossier);
     }
 
     @Transactional
@@ -81,4 +116,6 @@ public class DossierService {
         }
 
         log.info("Successfully deleted dossier: {}", id);
-    }}
+    }
+}
+

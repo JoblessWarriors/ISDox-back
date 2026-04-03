@@ -29,4 +29,10 @@ public class DossierValidator {
             throw new BusinessValidationException("Action not allowed. Dossier is not in DRAFT status.");
         }
     }
+
+    public void validateHasDocuments(Dossier dossier) {
+        if (dossier.getDocuments() == null || dossier.getDocuments().isEmpty()) {
+            throw new BusinessValidationException("Action not allowed. Dossier must have at least one document attached.");
+        }
+    }
 }

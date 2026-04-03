@@ -198,4 +198,107 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier is not in DRAFT status.")));
     }
+
+    @Test
+    void updateDossierStatus_shouldSucceedWhenDraftWithDocuments() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+
+        com.isdox.back.domain.Document document = com.isdox.back.domain.Document.builder()
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .role(com.isdox.back.domain.enums.DocumentRole.EXTERNAL_ATTACHMENT)
+                .uploader(operatorUser)
+                .dossier(dossier)
+                .build();
+        dossier.getDocuments().add(document);
+
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String payload = "{\"status\": \"UNREGISTERED\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UNREGISTERED"));
+
+        setTenantId(testInstitution.getId());
+        Dossier updated = dossierRepository.findById(dossier.getId()).get();
+        assertThat(updated.getStatus()).isEqualTo(DossierStatus.UNREGISTERED);
+        clearTenant();
+    }
+
+    @Test
+    void updateDossierStatus_shouldFailWhenDraftWithoutDocuments() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String payload = "{\"status\": \"UNREGISTERED\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier must have at least one document attached.")));
+    }
+
+    @Test
+    void updateDossierStatus_shouldReturn400ForInvalidStatusEnum() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String payload = "{\"status\": \"INVALID_STATUS\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Malformed JSON request or invalid field value")));
+    }
+
+    @Test
+    void updateDossierStatus_shouldFailForInvalidStatusTransition() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String payload = "{\"status\": \"REGISTERED\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Invalid status transition. Can only transition to UNREGISTERED.")));
+    }
 }
