@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
@@ -29,6 +30,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 import static com.isdox.back.converter.DocumentConverter.toDocumentResponseDTO;
+import static org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive;
+import static org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization;
 
 @Service
 @RequiredArgsConstructor
@@ -99,10 +102,20 @@ public class DocumentService {
         log.info("Deleting document: {}", id);
 
         Document document = documentValidator.validateAndFetchDraftDocument(id);
+        String storagePath = document.getStoragePath();
 
         documentRepository.delete(document);
         
-        storageService.deleteDocumentAsync(document.getStoragePath());
+        if (isSynchronizationActive()) {
+            registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    storageService.deleteDocumentAsync(storagePath);
+                }
+            });
+        } else {
+            storageService.deleteDocumentAsync(storagePath);
+        }
         
         log.info("Successfully deleted document: {}", id);
     }
@@ -153,19 +166,19 @@ public class DocumentService {
         UUID currentTypeId = document.getType() != null ? document.getType().getId() : null;
         UUID newTypeId = dto.type() != null ? dto.type().id() : null;
 
+        boolean metadataUnchanged = dto.metadata() == null || Objects.equals(document.getMetadata(), dto.metadata());
+
         return Objects.equals(document.getExtractedText(), dto.extractedText()) &&
-               Objects.equals(document.getMetadata(), dto.metadata()) &&
+               metadataUnchanged &&
                Objects.equals(currentTypeId, newTypeId);
     }
 
     private void applyUpdatesToDocument(Document document, DocumentUpdateRequestDTO dto) {
         document.setExtractedText(dto.extractedText());
         
-        List<DocumentMetadataField> updatedMetadata = new ArrayList<>();
         if (dto.metadata() != null) {
-            updatedMetadata.addAll(dto.metadata());
+            document.setMetadata(new ArrayList<>(dto.metadata()));
         }
-        document.setMetadata(updatedMetadata);
 
         UUID currentTypeId = document.getType() != null ? document.getType().getId() : null;
         UUID newTypeId = dto.type() != null ? dto.type().id() : null;

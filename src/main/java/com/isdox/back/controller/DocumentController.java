@@ -2,6 +2,7 @@ package com.isdox.back.controller;
 
 import com.isdox.back.dto.document.DocumentResponseDTO;
 import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
+import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.service.DocumentService;
@@ -62,7 +63,8 @@ public class DocumentController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Document updated successfully", content = @Content(schema = @Schema(implementation = DocumentResponseDTO.class))),
                     @ApiResponse(responseCode = "400", description = "Invalid input or malformed request", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-                    @ApiResponse(responseCode = "404", description = "Document not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                    @ApiResponse(responseCode = "404", description = "Document not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error (e.g. dossier not in DRAFT status)", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
     @PutMapping("/documents/{id}")
@@ -72,6 +74,11 @@ public class DocumentController {
             @RequestBody DocumentUpdateRequestDTO dto) {
 
         log.info("REST request to update document: {}", id);
+
+        if (dto.id() != null && !id.equals(dto.id())) {
+            throw new BusinessValidationException("Document ID in the request body must match the ID in the URL path.");
+        }
+
         DocumentResponseDTO response = documentService.updateDocument(id, dto);
         return ResponseEntity.ok(response);
     }
@@ -81,7 +88,7 @@ public class DocumentController {
             description = "Deletes a document from a DRAFT dossier and cleans up storage.",
             responses = {
                     @ApiResponse(responseCode = "204", description = "Document deleted successfully"),
-                    @ApiResponse(responseCode = "400", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
                     @ApiResponse(responseCode = "404", description = "Document not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             }
     )

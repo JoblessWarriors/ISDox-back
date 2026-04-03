@@ -4,6 +4,7 @@ import com.isdox.back.config.StorageConfig;
 import com.isdox.back.exception.FileStorageException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.exception.SdkException;
@@ -13,7 +14,6 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
-import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -81,7 +81,8 @@ public class StorageService {
         }
     }
 
+    @Async("taskExecutor")
     public void deleteDocumentAsync(String storagePath) {
-        CompletableFuture.runAsync(() -> deleteDocument(storagePath));
+        deleteDocument(storagePath);
     }
 }

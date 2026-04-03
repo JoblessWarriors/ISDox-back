@@ -19,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 
+import static org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive;
+import static org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -57,7 +60,7 @@ public class DossierService {
 
         Dossier dossier = dossierRepository.findById(id)
                 .orElseThrow(() -> new DossierNotFoundException("Dossier not found with ID: " + id));
-        
+
         dossierValidator.validateDossierIsDraft(dossier);
 
         List<String> storagePaths = dossier.getDocuments().stream()
@@ -66,8 +69,16 @@ public class DossierService {
 
         dossierRepository.delete(dossier);
 
-        storagePaths.forEach(storageService::deleteDocumentAsync);
-        
+        if (isSynchronizationActive()) {
+            registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    storagePaths.forEach(storageService::deleteDocumentAsync);
+                }
+            });
+        } else {
+            storagePaths.forEach(storageService::deleteDocumentAsync);
+        }
+
         log.info("Successfully deleted dossier: {}", id);
-    }
-}
+    }}

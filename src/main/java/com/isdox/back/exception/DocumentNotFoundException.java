@@ -1,12 +1,9 @@
 package com.isdox.back.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
-
-@ResponseStatus(HttpStatus.NOT_FOUND)
-public class DocumentNotFoundException extends RuntimeException {
+public class DocumentNotFoundException extends ResourceNotFoundException {
 
     public DocumentNotFoundException(String message) {
         super(message);
     }
 }
+

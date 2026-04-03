@@ -80,7 +80,7 @@ public class DossierController {
             description = "Deletes a dossier in DRAFT status. Associated documents are deleted and storage is cleaned up.",
             responses = {
                     @ApiResponse(responseCode = "204", description = "Dossier deleted successfully"),
-                    @ApiResponse(responseCode = "400", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
                     @ApiResponse(responseCode = "404", description = "Dossier not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
