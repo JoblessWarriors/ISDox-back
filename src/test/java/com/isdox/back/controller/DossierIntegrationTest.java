@@ -159,4 +159,43 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.page.totalElements").value(2));
     }
+
+    @Test
+    void deleteDossier_shouldSucceedForDraftDossier() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/dossiers/{id}", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isNoContent());
+
+        setTenantId(testInstitution.getId());
+        assertThat(dossierRepository.findById(dossier.getId())).isEmpty();
+        clearTenant();
+    }
+
+    @Test
+    void deleteDossier_shouldFailForNonDraftDossier() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.REGISTERED)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/dossiers/{id}", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier is not in DRAFT status.")));
+    }
 }

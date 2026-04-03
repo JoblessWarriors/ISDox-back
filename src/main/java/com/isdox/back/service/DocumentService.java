@@ -1,10 +1,16 @@
 package com.isdox.back.service;
 
 import com.isdox.back.clients.extraction.dto.ExtractedMetadataFieldDTO;
-import com.isdox.back.domain.*;
+import com.isdox.back.domain.Document;
+import com.isdox.back.domain.DocumentMetadataField;
+import com.isdox.back.domain.DocumentType;
+import com.isdox.back.domain.Dossier;
+import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.DocumentRole;
 import com.isdox.back.dto.document.DocumentProcessingResult;
 import com.isdox.back.dto.document.DocumentResponseDTO;
+import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
+import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.UserNotFoundException;
 import com.isdox.back.repository.DocumentRepository;
 import com.isdox.back.repository.DocumentTypeRepository;
@@ -19,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import static com.isdox.back.converter.DocumentConverter.toDocumentResponseDTO;
@@ -68,6 +75,38 @@ public class DocumentService {
         }
     }
 
+    @Transactional
+    public DocumentResponseDTO updateDocument(UUID id, DocumentUpdateRequestDTO dto) {
+        log.info("Updating document: {}", id);
+
+        Document document = documentValidator.validateAndFetchDraftDocument(id);
+
+        if (isDocumentUnchanged(document, dto)) {
+            log.info("No changes detected for document {}. Skipping DB update.", id);
+            return toDocumentResponseDTO(document);
+        }
+
+        applyUpdatesToDocument(document, dto);
+
+        Document savedDocument = documentRepository.save(document);
+        log.info("Successfully updated document: {}", savedDocument.getId());
+
+        return toDocumentResponseDTO(savedDocument);
+    }
+
+    @Transactional
+    public void deleteDocument(UUID id) {
+        log.info("Deleting document: {}", id);
+
+        Document document = documentValidator.validateAndFetchDraftDocument(id);
+
+        documentRepository.delete(document);
+        
+        storageService.deleteDocumentAsync(document.getStoragePath());
+        
+        log.info("Successfully deleted document: {}", id);
+    }
+
     private User fetchUploader(UUID uploaderId) {
         return userRepository.findById(uploaderId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + uploaderId));
@@ -108,5 +147,37 @@ public class DocumentService {
                         field.bbox()
                 ))
                 .toList();
+    }
+
+    private boolean isDocumentUnchanged(Document document, DocumentUpdateRequestDTO dto) {
+        UUID currentTypeId = document.getType() != null ? document.getType().getId() : null;
+        UUID newTypeId = dto.type() != null ? dto.type().id() : null;
+
+        return Objects.equals(document.getExtractedText(), dto.extractedText()) &&
+               Objects.equals(document.getMetadata(), dto.metadata()) &&
+               Objects.equals(currentTypeId, newTypeId);
+    }
+
+    private void applyUpdatesToDocument(Document document, DocumentUpdateRequestDTO dto) {
+        document.setExtractedText(dto.extractedText());
+        
+        List<DocumentMetadataField> updatedMetadata = new ArrayList<>();
+        if (dto.metadata() != null) {
+            updatedMetadata.addAll(dto.metadata());
+        }
+        document.setMetadata(updatedMetadata);
+
+        UUID currentTypeId = document.getType() != null ? document.getType().getId() : null;
+        UUID newTypeId = dto.type() != null ? dto.type().id() : null;
+
+        if (!Objects.equals(currentTypeId, newTypeId)) {
+            if (newTypeId != null) {
+                DocumentType type = documentTypeRepository.findById(newTypeId)
+                        .orElseThrow(() -> new BusinessValidationException("DocumentType not found with ID: " + newTypeId));
+                document.setType(type);
+            } else {
+                document.setType(null);
+            }
+        }
     }
 }

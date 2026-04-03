@@ -13,6 +13,7 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -78,5 +79,9 @@ public class StorageService {
         } catch (Exception e) {
             log.error("Unexpected error while deleting document {}", storagePath, e);
         }
+    }
+
+    public void deleteDocumentAsync(String storagePath) {
+        CompletableFuture.runAsync(() -> deleteDocument(storagePath));
     }
 }

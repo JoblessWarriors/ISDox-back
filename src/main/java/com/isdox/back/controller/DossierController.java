@@ -3,11 +3,14 @@ package com.isdox.back.controller;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
+import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.repository.specification.DossierSpecification;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.service.DossierService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -70,5 +73,24 @@ public class DossierController {
         DossierSpecification spec = new DossierSpecification(id, status, departmentId, assignedSpecialistId, createdBy, createdAfter, createdBefore);
         Page<DossierResponseDTO> dossiers = dossierService.getDossiers(spec, pageable);
         return ResponseEntity.ok(dossiers);
+    }
+
+    @Operation(
+            summary = "Delete a draft dossier",
+            description = "Deletes a dossier in DRAFT status. Associated documents are deleted and storage is cleaned up.",
+            responses = {
+                    @ApiResponse(responseCode = "204", description = "Dossier deleted successfully"),
+                    @ApiResponse(responseCode = "400", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Dossier not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @DeleteMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> deleteDossier(
+            @Parameter(description = "ID of the dossier") @PathVariable UUID id) {
+
+        log.info("REST request to delete dossier: {}", id);
+        dossierService.deleteDossier(id);
+        return ResponseEntity.noContent().build();
     }
 }

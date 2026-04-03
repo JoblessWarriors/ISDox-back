@@ -1,11 +1,16 @@
 package com.isdox.back.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.isdox.back.BaseIntegrationTest;
+import com.isdox.back.domain.Document;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.User;
+import com.isdox.back.domain.enums.DocumentRole;
 import com.isdox.back.domain.enums.DossierStatus;
+import com.isdox.back.domain.enums.FraudRiskLevel;
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
+import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
 import com.isdox.back.repository.DocumentRepository;
 import com.isdox.back.repository.DossierRepository;
 import com.isdox.back.repository.UserRepository;
@@ -58,6 +63,9 @@ class DocumentIntegrationTest extends BaseIntegrationTest {
 
     @Autowired
     private S3Client s3Client;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private User operatorUser;
     private String operatorToken;
@@ -184,6 +192,130 @@ class DocumentIntegrationTest extends BaseIntegrationTest {
                         .file(file)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("only be uploaded to DRAFT dossiers")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier is not in DRAFT status.")));
+    }
+
+    @Test
+    void updateDocument_shouldSucceedForDraftDossier() throws Exception {
+        setTenantId(testInstitution.getId());
+        Document document = Document.builder()
+                .dossier(draftDossier)
+                .role(DocumentRole.REQUEST)
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .uploader(operatorUser)
+                .institutionId(testInstitution.getId())
+                .build();
+        document = documentRepository.save(document);
+        clearTenant();
+
+        DocumentUpdateRequestDTO requestDTO = new DocumentUpdateRequestDTO(
+                document.getId(),
+                DocumentRole.REQUEST,
+                null,
+                "test.pdf",
+                "path/to/test.pdf",
+                "extracted text updated",
+                false,
+                Collections.emptyList(),
+                1,
+                FraudRiskLevel.LOW,
+                null,
+                null
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/documents/{id}", document.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestDTO))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.originalFilename").value("test.pdf"))
+                .andExpect(jsonPath("$.extractedText").value("extracted text updated"));
+
+        setTenantId(testInstitution.getId());
+        Document updated = documentRepository.findById(document.getId()).orElseThrow();
+        assertThat(updated.getOriginalFilename()).isEqualTo("test.pdf");
+        assertThat(updated.getExtractedText()).isEqualTo("extracted text updated");
+        clearTenant();
+    }
+
+    @Test
+    void updateDocument_shouldFailForNonDraftDossier() throws Exception {
+        setTenantId(testInstitution.getId());
+        Document document = Document.builder()
+                .dossier(registeredDossier)
+                .role(DocumentRole.REQUEST)
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .uploader(operatorUser)
+                .institutionId(testInstitution.getId())
+                .build();
+        document = documentRepository.save(document);
+        clearTenant();
+
+        DocumentUpdateRequestDTO requestDTO = new DocumentUpdateRequestDTO(
+                document.getId(),
+                DocumentRole.REQUEST,
+                null,
+                "updated.pdf",
+                "path/to/test.pdf",
+                "extracted text updated",
+                false,
+                Collections.emptyList(),
+                1,
+                FraudRiskLevel.LOW,
+                null,
+                null
+        );
+
+        mockMvc.perform(MockMvcRequestBuilders.put("/api/v1/documents/{id}", document.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestDTO))
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier is not in DRAFT status.")));
+    }
+
+    @Test
+    void deleteDocument_shouldSucceedForDraftDossier() throws Exception {
+        setTenantId(testInstitution.getId());
+        Document document = Document.builder()
+                .dossier(draftDossier)
+                .role(DocumentRole.REQUEST)
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .uploader(operatorUser)
+                .institutionId(testInstitution.getId())
+                .build();
+        document = documentRepository.save(document);
+        clearTenant();
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/documents/{id}", document.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isNoContent());
+
+        setTenantId(testInstitution.getId());
+        assertThat(documentRepository.findById(document.getId())).isEmpty();
+        clearTenant();
+    }
+
+    @Test
+    void deleteDocument_shouldFailForNonDraftDossier() throws Exception {
+        setTenantId(testInstitution.getId());
+        Document document = Document.builder()
+                .dossier(registeredDossier)
+                .role(DocumentRole.REQUEST)
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .uploader(operatorUser)
+                .institutionId(testInstitution.getId())
+                .build();
+        document = documentRepository.save(document);
+        clearTenant();
+
+        mockMvc.perform(MockMvcRequestBuilders.delete("/api/v1/documents/{id}", document.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier is not in DRAFT status.")));
     }
 }
