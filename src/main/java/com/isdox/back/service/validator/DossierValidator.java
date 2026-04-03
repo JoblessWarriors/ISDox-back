@@ -20,9 +20,13 @@ public class DossierValidator {
         Dossier dossier = dossierRepository.findById(dossierId)
                 .orElseThrow(() -> new DossierNotFoundException("Dossier not found with ID: " + dossierId));
 
-        if (dossier.getStatus() != DossierStatus.DRAFT) {
-            throw new BusinessValidationException("Documents can only be uploaded to DRAFT dossiers");
-        }
+        validateDossierIsDraft(dossier);
         return dossier;
+    }
+
+    public void validateDossierIsDraft(Dossier dossier) {
+        if (dossier.getStatus() != DossierStatus.DRAFT) {
+            throw new BusinessValidationException("Action not allowed. Dossier is not in DRAFT status.");
+        }
     }
 }

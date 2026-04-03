@@ -1,11 +1,14 @@
 package com.isdox.back.service;
 
 import com.isdox.back.converter.DossierConverter;
+import com.isdox.back.domain.Document;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
+import com.isdox.back.exception.DossierNotFoundException;
 import com.isdox.back.repository.DossierRepository;
 import com.isdox.back.repository.specification.DossierSpecification;
+import com.isdox.back.service.validator.DossierValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -13,12 +16,20 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
+import static org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive;
+import static org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class DossierService {
 
     private final DossierRepository dossierRepository;
+    private final DossierValidator dossierValidator;
+    private final StorageService storageService;
 
     @Transactional
     public DossierResponseDTO createDraftDossier() {
@@ -42,4 +53,32 @@ public class DossierService {
         
         return dossiers.map(DossierConverter::toDossierResponseDTO);
     }
-}
+
+    @Transactional
+    public void deleteDossier(UUID id) {
+        log.info("Deleting dossier: {}", id);
+
+        Dossier dossier = dossierRepository.findById(id)
+                .orElseThrow(() -> new DossierNotFoundException("Dossier not found with ID: " + id));
+
+        dossierValidator.validateDossierIsDraft(dossier);
+
+        List<String> storagePaths = dossier.getDocuments().stream()
+                .map(Document::getStoragePath)
+                .toList();
+
+        dossierRepository.delete(dossier);
+
+        if (isSynchronizationActive()) {
+            registerSynchronization(new org.springframework.transaction.support.TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    storagePaths.forEach(storageService::deleteDocumentAsync);
+                }
+            });
+        } else {
+            storagePaths.forEach(storageService::deleteDocumentAsync);
+        }
+
+        log.info("Successfully deleted dossier: {}", id);
+    }}

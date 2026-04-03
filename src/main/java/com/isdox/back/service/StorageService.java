@@ -4,6 +4,7 @@ import com.isdox.back.config.StorageConfig;
 import com.isdox.back.exception.FileStorageException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.exception.SdkException;
@@ -78,5 +79,10 @@ public class StorageService {
         } catch (Exception e) {
             log.error("Unexpected error while deleting document {}", storagePath, e);
         }
+    }
+
+    @Async("taskExecutor")
+    public void deleteDocumentAsync(String storagePath) {
+        deleteDocument(storagePath);
     }
 }

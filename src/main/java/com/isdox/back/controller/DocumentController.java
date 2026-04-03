@@ -1,6 +1,8 @@
 package com.isdox.back.controller;
 
 import com.isdox.back.dto.document.DocumentResponseDTO;
+import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
+import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.service.DocumentService;
@@ -23,10 +25,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/dossiers/{dossierId}/documents")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Document Management", description = "Endpoints for managing documents within a dossier")
+@Tag(name = "Document Management", description = "Endpoints for managing documents")
 public class DocumentController {
 
     private final DocumentService documentService;
@@ -41,7 +43,7 @@ public class DocumentController {
                     @ApiResponse(responseCode = "422", description = "Business validation error (e.g. dossier not in DRAFT status)", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/dossiers/{dossierId}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<DocumentResponseDTO> uploadDocument(
             @Parameter(description = "ID of the dossier", example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID dossierId,
@@ -53,5 +55,50 @@ public class DocumentController {
         DocumentResponseDTO response = documentService.uploadDocument(dossierId, file, currentUser.getUser().getId());
         
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "Update document AI data",
+            description = "Updates the AI-extracted data of a document. Includes a dirty check optimization.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Document updated successfully", content = @Content(schema = @Schema(implementation = DocumentResponseDTO.class))),
+                    @ApiResponse(responseCode = "400", description = "Invalid input or malformed request", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Document not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error (e.g. dossier not in DRAFT status)", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @PutMapping("/documents/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<DocumentResponseDTO> updateDocument(
+            @Parameter(description = "ID of the document") @PathVariable UUID id,
+            @RequestBody DocumentUpdateRequestDTO dto) {
+
+        log.info("REST request to update document: {}", id);
+
+        if (dto.id() != null && !id.equals(dto.id())) {
+            throw new BusinessValidationException("Document ID in the request body must match the ID in the URL path.");
+        }
+
+        DocumentResponseDTO response = documentService.updateDocument(id, dto);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "Delete a document",
+            description = "Deletes a document from a DRAFT dossier and cleans up storage.",
+            responses = {
+                    @ApiResponse(responseCode = "204", description = "Document deleted successfully"),
+                    @ApiResponse(responseCode = "422", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Document not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @DeleteMapping("/documents/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> deleteDocument(
+            @Parameter(description = "ID of the document") @PathVariable UUID id) {
+
+        log.info("REST request to delete document: {}", id);
+        documentService.deleteDocument(id);
+        return ResponseEntity.noContent().build();
     }
 }
