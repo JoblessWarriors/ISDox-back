@@ -78,6 +78,28 @@ public class UserAccessValidator {
         }
     }
 
+    public void validateAvatarUploadAccess(User targetUser, SecurityUser currentUser) {
+        if (currentUser.getUser().getId().equals(targetUser.getId())) {
+            return;
+        }
+
+        Set<UserRole> currentRoles = currentUser.getUser().getRoles();
+        boolean isSuperAdmin = currentRoles.contains(UserRole.SUPER_ADMIN);
+        boolean isInstitutionAdmin = currentRoles.contains(UserRole.INSTITUTION_ADMIN);
+
+        if (!isSuperAdmin && !isInstitutionAdmin) {
+            throw new UnauthorizedActionException("You are not authorized to update avatars for other users. Only administrators can perform this action.");
+        }
+
+        if (isSuperAdmin) {
+            return;
+        }
+
+        if (!targetUser.getInstitutionId().equals(currentUser.getUser().getInstitutionId())) {
+            throw new UnauthorizedActionException("You cannot modify users outside your institution");
+        }
+    }
+
     public void validateDeleteAccess(User targetUser, SecurityUser currentUser) {
         Set<UserRole> currentRoles = currentUser.getUser().getRoles();
         boolean isSuperAdmin = currentRoles.contains(UserRole.SUPER_ADMIN);

@@ -165,11 +165,24 @@ class UserIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void uploadAvatar_shouldReturn403_whenOperatorTriesToUpload() throws Exception {
+    void uploadAvatar_shouldReturn200_whenOperatorUploadsSelf() throws Exception {
         byte[] validJpeg = createValidJpeg();
         MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", validJpeg);
 
         mockMvc.perform(MockMvcRequestBuilders.multipart(HttpMethod.POST, "/api/v1/users/{id}/avatar", testUser.getId())
+                        .file(file)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
+                        .contentType(MediaType.MULTIPART_FORM_DATA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profileImageUrl").exists());
+    }
+
+    @Test
+    void uploadAvatar_shouldReturn403_whenOperatorUploadsForOtherUser() throws Exception {
+        byte[] validJpeg = createValidJpeg();
+        MockMultipartFile file = new MockMultipartFile("file", "test.jpg", "image/jpeg", validJpeg);
+
+        mockMvc.perform(MockMvcRequestBuilders.multipart(HttpMethod.POST, "/api/v1/users/{id}/avatar", adminUserId)
                         .file(file)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken)
                         .contentType(MediaType.MULTIPART_FORM_DATA))

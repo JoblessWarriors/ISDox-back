@@ -160,18 +160,17 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Upload User Avatar", description = "Uploads an avatar image (JPEG, PNG, WebP) for the specified user and returns the public URL. Restricted to administrators.")
+    @Operation(summary = "Upload User Avatar", description = "Uploads an avatar image (JPEG, PNG, WebP) for the specified user and returns the public URL. Restricted to administrators or the user themselves.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Avatar successfully uploaded"),
             @ApiResponse(responseCode = "400", description = "Invalid file format or validation failure", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "Unauthorized access", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "403", description = "Forbidden - Only admins can update avatars", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Forbidden - Cannot update another user's avatar without admin privileges", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "User not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "422", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "500", description = "Internal Server or Storage error", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     @PostMapping(value = "/{id}/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('INSTITUTION_ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<AvatarResponseDTO> uploadAvatar(
             @Parameter(description = "ID of the user", example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID id,
             @Parameter(description = "Avatar image file", content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE))
