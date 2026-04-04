@@ -241,7 +241,7 @@ public class UserService {
 
         User user = findUserById(userId, isSuperAdmin);
 
-        userAccessValidator.validateUpdateAccess(user, null, currentUser);
+        userAccessValidator.validateAvatarUploadAccess(user, currentUser);
 
         try {
             byte[] processedImage = imageProcessingService.processImageAsThumbnail(file);
