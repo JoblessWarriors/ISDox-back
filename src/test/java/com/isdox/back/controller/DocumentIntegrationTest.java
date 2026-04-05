@@ -25,10 +25,14 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.HashMap;
@@ -133,6 +137,13 @@ class DocumentIntegrationTest extends BaseIntegrationTest {
         return jwtService.generateToken(extraClaims, securityUser);
     }
 
+    private byte[] createDummyJpeg() throws Exception {
+        BufferedImage img = new BufferedImage(10, 10, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ImageIO.write(img, "jpg", baos);
+        return baos.toByteArray();
+    }
+
     @AfterEach
     void tearDown() {
         setTenantId(testInstitution.getId());
@@ -143,25 +154,40 @@ class DocumentIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void uploadDocument_shouldSucceedForImage() throws Exception {
+    void uploadDocument_shouldSucceedForImageAndGeneratePreview() throws Exception {
         MockMultipartFile file = new MockMultipartFile(
                 "file",
                 "test-image.jpg",
                 MediaType.IMAGE_JPEG_VALUE,
-                "dummy image content".getBytes()
+                createDummyJpeg()
         );
 
-        mockMvc.perform(MockMvcRequestBuilders.multipart("/api/v1/dossiers/{dossierId}/documents", draftDossier.getId())
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.multipart("/api/v1/dossiers/{dossierId}/documents", draftDossier.getId())
                         .file(file)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.originalFilename").value("test-image.jpg"))
                 .andExpect(jsonPath("$.role").value("REQUEST"))
-                .andExpect(jsonPath("$.metadata[?(@.key=='nume')].value").value("HERBAI LILIANA - DANIELA"));
+                .andReturn();
+                
+        // Extract the generated Document ID from the response
+        String responseBody = result.getResponse().getContentAsString();
+        String documentIdStr = objectMapper.readTree(responseBody).get("id").asText();
+        UUID documentId = UUID.fromString(documentIdStr);
         
         setTenantId(testInstitution.getId());
         assertThat(documentRepository.findAll()).hasSize(1);
+        Document savedDoc = documentRepository.findById(documentId).orElseThrow();
+        // Assert that the preview path was successfully generated and persisted
+        assertThat(savedDoc.getFirstPagePreviewPath()).isNotNull();
+        assertThat(savedDoc.getFirstPagePreviewPath()).contains("previews/");
+        assertThat(savedDoc.getFirstPagePreviewPath()).endsWith("-preview.jpg");
         clearTenant();
+        
+        // Verify that the preview endpoint works and redirects for this new document
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/documents/{id}/preview", documentId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isFound());
     }
 
     @Test

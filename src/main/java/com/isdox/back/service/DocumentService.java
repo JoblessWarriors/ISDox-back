@@ -136,6 +136,7 @@ public class DocumentService {
 
         Document document = documentValidator.validateAndFetchDraftDocument(id);
         String storagePath = document.getStoragePath();
+        String previewPath = document.getFirstPagePreviewPath();
 
         documentRepository.delete(document);
         
@@ -144,10 +145,16 @@ public class DocumentService {
                 @Override
                 public void afterCommit() {
                     storageService.deleteDocumentAsync(storagePath);
+                    if (previewPath != null && !previewPath.isBlank()) {
+                        storageService.deleteDocumentAsync(previewPath);
+                    }
                 }
             });
         } else {
             storageService.deleteDocumentAsync(storagePath);
+            if (previewPath != null && !previewPath.isBlank()) {
+                storageService.deleteDocumentAsync(previewPath);
+            }
         }
         
         log.info("Successfully deleted document: {}", id);

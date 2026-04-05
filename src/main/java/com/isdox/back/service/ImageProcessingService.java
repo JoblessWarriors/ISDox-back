@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 @Service
 @RequiredArgsConstructor
@@ -55,12 +56,14 @@ public class ImageProcessingService {
     }
 
     public byte[] generateDocxPreview(MultipartFile file) throws Exception {
-        WordprocessingMLPackage wordMLPackage = Docx4J.load(file.getInputStream());
-        ByteArrayOutputStream pdfOutputStream = new ByteArrayOutputStream();
-        
-        Docx4J.toPDF(wordMLPackage, pdfOutputStream);
-        
-        return generatePdfPreviewFromBytes(pdfOutputStream.toByteArray());
+        try (InputStream inputStream = file.getInputStream()) {
+            WordprocessingMLPackage wordMLPackage = Docx4J.load(inputStream);
+            ByteArrayOutputStream pdfOutputStream = new ByteArrayOutputStream();
+            
+            Docx4J.toPDF(wordMLPackage, pdfOutputStream);
+            
+            return generatePdfPreviewFromBytes(pdfOutputStream.toByteArray());
+        }
     }
 
     private byte[] generatePdfPreviewFromBytes(byte[] pdfBytes) throws IOException {
