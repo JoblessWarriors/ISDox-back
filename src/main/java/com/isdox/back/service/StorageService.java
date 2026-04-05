@@ -11,9 +11,14 @@ import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
+import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
 
 import java.io.IOException;
+import java.time.Duration;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +26,7 @@ import java.io.IOException;
 public class StorageService {
 
     private final S3Client s3Client;
+    private final S3Presigner s3Presigner;
     private final StorageConfig storageConfig;
 
     public void uploadPublicAvatar(String filename, byte[] content, String contentType) {
@@ -84,5 +90,46 @@ public class StorageService {
     @Async("taskExecutor")
     public void deleteDocumentAsync(String storagePath) {
         deleteDocument(storagePath);
+    }
+
+    public void uploadDocumentPreview(String previewPath, byte[] content, String contentType) {
+        log.info("Uploading document preview {} to bucket {}", previewPath, storageConfig.getDocsBucket());
+        try {
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                    .bucket(storageConfig.getDocsBucket())
+                    .key(previewPath)
+                    .contentType(contentType)
+                    .build();
+
+            s3Client.putObject(putObjectRequest, RequestBody.fromBytes(content));
+            log.info("Successfully uploaded document preview {}", previewPath);
+        } catch (SdkException e) {
+            log.error("AWS SDK error while uploading document preview {}", previewPath, e);
+            throw new FileStorageException("Failed to upload document preview: " + previewPath, e);
+        }
+    }
+
+    public String generatePresignedUrl(String key, Duration duration) {
+        if (key == null || key.isEmpty()) {
+            return null;
+        }
+        
+        try {
+            GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+                    .bucket(storageConfig.getDocsBucket())
+                    .key(key)
+                    .build();
+
+            GetObjectPresignRequest getObjectPresignRequest = GetObjectPresignRequest.builder()
+                    .signatureDuration(duration)
+                    .getObjectRequest(getObjectRequest)
+                    .build();
+
+            PresignedGetObjectRequest presignedGetObjectRequest = s3Presigner.presignGetObject(getObjectPresignRequest);
+            return presignedGetObjectRequest.url().toString();
+        } catch (SdkException e) {
+            log.error("AWS SDK error while generating presigned URL for key {}", key, e);
+            throw new FileStorageException("Failed to generate presigned URL for document: " + key, e);
+        }
     }
 }

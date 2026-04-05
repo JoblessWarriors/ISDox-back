@@ -23,7 +23,6 @@ public final class DocumentConverter {
                 document.getRole(),
                 toDocumentTypeResponseDTO(document.getType()),
                 document.getOriginalFilename(),
-                document.getStoragePath(),
                 document.getExtractedText(),
                 document.isIndexedForSearch(),
                 document.getMetadata() != null ? new ArrayList<>(document.getMetadata()) : null,

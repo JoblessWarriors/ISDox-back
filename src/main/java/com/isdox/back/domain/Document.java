@@ -84,6 +84,9 @@ public class Document {
     @JoinColumn(name = "uploader_id", nullable = false)
     private User uploader;
 
+    @Column(name = "first_page_preview_path")
+    private String firstPagePreviewPath;
+
     @TenantId
     @Column(name = "institution_id")
     private UUID institutionId;

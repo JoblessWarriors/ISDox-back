@@ -24,9 +24,6 @@ public record DocumentResponseDTO(
         @Schema(description = "Original filename", example = "evidence.pdf")
         String originalFilename,
 
-        @Schema(description = "Storage path in the file system or object storage", example = "dossiers/123/documents/456.pdf")
-        String storagePath,
-
         @Schema(description = "Extracted text from the document")
         String extractedText,
 

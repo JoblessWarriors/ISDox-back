@@ -11,6 +11,7 @@ import com.isdox.back.dto.document.DocumentProcessingResult;
 import com.isdox.back.dto.document.DocumentResponseDTO;
 import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
 import com.isdox.back.exception.BusinessValidationException;
+import com.isdox.back.exception.DocumentNotFoundException;
 import com.isdox.back.exception.UserNotFoundException;
 import com.isdox.back.repository.DocumentRepository;
 import com.isdox.back.repository.DocumentTypeRepository;
@@ -24,12 +25,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 import static com.isdox.back.converter.DocumentConverter.toDocumentResponseDTO;
+import static com.isdox.back.util.AppConstants.EXT_DOCX;
+import static com.isdox.back.util.AppConstants.EXT_PDF;
+import static com.isdox.back.util.AppConstants.IMAGE_JPEG_VALUE;
+import static com.isdox.back.util.AppConstants.PREVIEWABLE_IMAGE_EXTENSIONS;
 import static org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive;
 import static org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization;
 
@@ -38,8 +44,9 @@ import static org.springframework.transaction.support.TransactionSynchronization
 @Slf4j
 public class DocumentService {
 
-    private static final String ROLE_REQUEST = "REQUEST";
     private static final String STORAGE_PATH_FORMAT = "%s/%s-%s";
+    private static final String PREVIEW_PATH_FORMAT = "previews/%s-%s-preview.jpg";
+    private static final Duration PRESIGNED_URL_EXPIRY = Duration.ofHours(1);
 
     private final UserRepository userRepository;
     private final DocumentRepository documentRepository;
@@ -48,13 +55,14 @@ public class DocumentService {
     private final DocumentAnalyzerService documentAnalyzerService;
     private final DocumentValidator documentValidator;
     private final DossierValidator dossierValidator;
+    private final ImageProcessingService imageProcessingService;
 
     @Transactional
     public DocumentResponseDTO uploadDocument(UUID dossierId, MultipartFile file, UUID uploaderId) {
         log.info("Starting document upload for dossier: {} by user: {}", dossierId, uploaderId);
 
         String originalFilename = documentValidator.validateAndGetFilename(file);
-        documentValidator.validateExtension(originalFilename);
+        String extension = documentValidator.validateAndGetExtension(originalFilename);
 
         Dossier dossier = dossierValidator.validateAndFetchDraft(dossierId);
         User uploader = fetchUploader(uploaderId);
@@ -62,10 +70,32 @@ public class DocumentService {
         String storagePath = String.format(STORAGE_PATH_FORMAT, dossierId, UUID.randomUUID(), originalFilename);
         storageService.uploadDocument(storagePath, file);
 
+        String firstPagePreviewPath = null;
+        try {
+            String previewPath = String.format(PREVIEW_PATH_FORMAT, dossierId, UUID.randomUUID());
+
+            if (EXT_PDF.equals(extension)) {
+                byte[] previewBytes = imageProcessingService.generatePdfPreview(file);
+                storageService.uploadDocumentPreview(previewPath, previewBytes, IMAGE_JPEG_VALUE);
+                firstPagePreviewPath = previewPath;
+            } else if (EXT_DOCX.equals(extension)) {
+                byte[] previewBytes = imageProcessingService.generateDocxPreview(file);
+                storageService.uploadDocumentPreview(previewPath, previewBytes, IMAGE_JPEG_VALUE);
+                firstPagePreviewPath = previewPath;
+            } else if (PREVIEWABLE_IMAGE_EXTENSIONS.contains(extension)) {
+                byte[] previewBytes = imageProcessingService.processImageAsThumbnail(file);
+                storageService.uploadDocumentPreview(previewPath, previewBytes, IMAGE_JPEG_VALUE);
+                firstPagePreviewPath = previewPath;
+            }
+        } catch (Exception e) {
+            log.warn("Failed to generate preview for document: {}", originalFilename, e);
+        }
+
         try {
             DocumentProcessingResult aiResult = documentAnalyzerService.processDocumentAndExtractData(file);
 
             Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult);
+            document.setFirstPagePreviewPath(firstPagePreviewPath);
 
             Document savedDocument = documentRepository.save(document);
             log.info("Successfully uploaded and processed document: {}", savedDocument.getId());
@@ -74,6 +104,9 @@ public class DocumentService {
         } catch (Exception e) {
             log.error("AI processing or DB save failed for document {}, triggering cleanup of S3 object", originalFilename, e);
             storageService.deleteDocument(storagePath);
+            if (firstPagePreviewPath != null) {
+                storageService.deleteDocumentAsync(firstPagePreviewPath);
+            }
             throw e;
         }
     }
@@ -103,6 +136,7 @@ public class DocumentService {
 
         Document document = documentValidator.validateAndFetchDraftDocument(id);
         String storagePath = document.getStoragePath();
+        String previewPath = document.getFirstPagePreviewPath();
 
         documentRepository.delete(document);
         
@@ -111,13 +145,39 @@ public class DocumentService {
                 @Override
                 public void afterCommit() {
                     storageService.deleteDocumentAsync(storagePath);
+                    if (previewPath != null && !previewPath.isBlank()) {
+                        storageService.deleteDocumentAsync(previewPath);
+                    }
                 }
             });
         } else {
             storageService.deleteDocumentAsync(storagePath);
+            if (previewPath != null && !previewPath.isBlank()) {
+                storageService.deleteDocumentAsync(previewPath);
+            }
         }
         
         log.info("Successfully deleted document: {}", id);
+    }
+
+    @Transactional(readOnly = true)
+    public String getDocumentPreviewUrl(UUID id) {
+        Document document = documentRepository.findById(id)
+                .orElseThrow(() -> new DocumentNotFoundException("Document not found with ID: " + id));
+
+        if (document.getFirstPagePreviewPath() == null || document.getFirstPagePreviewPath().isEmpty()) {
+            throw new BusinessValidationException("Preview is not available for this document.");
+        }
+
+        return storageService.generatePresignedUrl(document.getFirstPagePreviewPath(), PRESIGNED_URL_EXPIRY);
+    }
+
+    @Transactional(readOnly = true)
+    public String getDocumentDownloadUrl(UUID id) {
+        Document document = documentRepository.findById(id)
+                .orElseThrow(() -> new DocumentNotFoundException("Document not found with ID: " + id));
+
+        return storageService.generatePresignedUrl(document.getStoragePath(), PRESIGNED_URL_EXPIRY);
     }
 
     private User fetchUploader(UUID uploaderId) {
@@ -145,7 +205,7 @@ public class DocumentService {
     }
 
     private DocumentRole determineRole(String aiRole) {
-        return ROLE_REQUEST.equalsIgnoreCase(aiRole) ? DocumentRole.REQUEST : DocumentRole.EXTERNAL_ATTACHMENT;
+        return DocumentRole.REQUEST.name().equalsIgnoreCase(aiRole) ? DocumentRole.REQUEST : DocumentRole.EXTERNAL_ATTACHMENT;
     }
 
     private List<DocumentMetadataField> mapToMetadataFields(List<ExtractedMetadataFieldDTO> extractedFields) {
