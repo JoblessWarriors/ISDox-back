@@ -33,11 +33,12 @@ public class DocumentValidator {
         return originalFilename;
     }
 
-    public void validateExtension(String filename) {
+    public String validateAndGetExtension(String filename) {
         String extension = getExtension(filename);
         if (extension == null || documentConfig.getSupportedExtensions() == null || !documentConfig.getSupportedExtensions().contains(extension)) {
             throw new BusinessValidationException("Unsupported file format. Supported formats: " + documentConfig.getSupportedExtensions());
         }
+        return extension;
     }
 
     public Document validateAndFetchDraftDocument(UUID documentId) {

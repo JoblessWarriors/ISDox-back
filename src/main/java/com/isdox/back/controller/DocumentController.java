@@ -22,6 +22,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.net.URI;
 import java.util.UUID;
 
 @RestController
@@ -100,5 +101,38 @@ public class DocumentController {
         log.info("REST request to delete document: {}", id);
         documentService.deleteDocument(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Get document preview image",
+            description = "Returns an HTTP 302 redirect to a short-lived S3 presigned URL serving the generated preview image.",
+            responses = {
+                    @ApiResponse(responseCode = "302", description = "Redirect to the presigned URL"),
+                    @ApiResponse(responseCode = "404", description = "Document not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Preview not available for this document", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @GetMapping("/documents/{id}/preview")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> getDocumentPreview(@Parameter(description = "ID of the document") @PathVariable UUID id) {
+        log.info("REST request to get preview for document: {}", id);
+        String presignedUrl = documentService.getDocumentPreviewUrl(id);
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(presignedUrl)).build();
+    }
+
+    @Operation(
+            summary = "Get original document file",
+            description = "Returns an HTTP 302 redirect to a short-lived S3 presigned URL for accessing the original document file.",
+            responses = {
+                    @ApiResponse(responseCode = "302", description = "Redirect to the presigned URL"),
+                    @ApiResponse(responseCode = "404", description = "Document not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @GetMapping("/documents/{id}/file")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> getDocumentFile(@Parameter(description = "ID of the document") @PathVariable UUID id) {
+        log.info("REST request to get file for document: {}", id);
+        String presignedUrl = documentService.getDocumentDownloadUrl(id);
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(presignedUrl)).build();
     }
 }

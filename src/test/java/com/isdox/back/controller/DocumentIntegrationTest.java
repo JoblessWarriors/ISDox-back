@@ -34,6 +34,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.isdox.back.security.tenant.TenantContext.clearTenant;
 import static com.isdox.back.security.tenant.TenantContext.setTenantId;
@@ -317,5 +318,73 @@ class DocumentIntegrationTest extends BaseIntegrationTest {
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier is not in DRAFT status.")));
+    }
+
+    @Test
+    void getDocumentPreview_shouldRedirectForExistingPreview() throws Exception {
+        setTenantId(testInstitution.getId());
+        Document document = Document.builder()
+                .dossier(draftDossier)
+                .role(DocumentRole.REQUEST)
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .firstPagePreviewPath("previews/test-preview.jpg")
+                .uploader(operatorUser)
+                .institutionId(testInstitution.getId())
+                .build();
+        document = documentRepository.save(document);
+        clearTenant();
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/documents/{id}/preview", document.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isFound());
+    }
+
+    @Test
+    void getDocumentPreview_shouldFailWhenNoPreviewAvailable() throws Exception {
+        setTenantId(testInstitution.getId());
+        Document document = Document.builder()
+                .dossier(draftDossier)
+                .role(DocumentRole.REQUEST)
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .firstPagePreviewPath(null)
+                .uploader(operatorUser)
+                .institutionId(testInstitution.getId())
+                .build();
+        document = documentRepository.save(document);
+        clearTenant();
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/documents/{id}/preview", document.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Preview is not available for this document.")));
+    }
+
+    @Test
+    void getDocumentFile_shouldRedirectForExistingDocument() throws Exception {
+        setTenantId(testInstitution.getId());
+        Document document = Document.builder()
+                .dossier(draftDossier)
+                .role(DocumentRole.REQUEST)
+                .originalFilename("test.pdf")
+                .storagePath("path/to/test.pdf")
+                .uploader(operatorUser)
+                .institutionId(testInstitution.getId())
+                .build();
+        document = documentRepository.save(document);
+        clearTenant();
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/documents/{id}/file", document.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isFound());
+    }
+
+    @Test
+    void getDocumentFile_shouldFailForNonExistentDocument() throws Exception {
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/documents/{id}/file", UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Document not found")));
     }
 }
