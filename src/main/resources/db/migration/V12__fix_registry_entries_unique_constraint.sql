@@ -1,0 +1,3 @@
+ALTER TABLE registry_entries DROP CONSTRAINT IF EXISTS registry_entries_registration_number_registration_year_key;
+
+ALTER TABLE registry_entries ADD CONSTRAINT uq_registry_entries_tenant_year_num UNIQUE (institution_id, registration_year, registration_number);

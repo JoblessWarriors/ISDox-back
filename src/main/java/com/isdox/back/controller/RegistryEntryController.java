@@ -43,7 +43,7 @@ public class RegistryEntryController {
             }
     )
     @PostMapping
-    @PreAuthorize("hasRole('ROLE_REGISTRAR')")
+    @PreAuthorize("hasRole('REGISTRAR')")
     public ResponseEntity<RegistryEntryResponseDTO> createRegistryEntry(
             @Valid @RequestBody RegistryEntryRequestDTO requestDTO,
             @AuthenticationPrincipal SecurityUser currentUser) {

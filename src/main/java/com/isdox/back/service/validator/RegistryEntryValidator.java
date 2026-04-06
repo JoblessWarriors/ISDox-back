@@ -16,6 +16,7 @@ import com.isdox.back.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -52,9 +53,14 @@ public class RegistryEntryValidator {
     }
 
     public Document validateAndGetRequestDocument(Dossier dossier) {
-        return dossier.getDocuments().stream()
+        List<Document> requestDocuments = dossier.getDocuments().stream()
                 .filter(doc -> doc.getRole() == DocumentRole.REQUEST)
-                .findFirst()
-                .orElseThrow(() -> new BusinessValidationException("Dossier must have exactly one document with role REQUEST to be registered."));
+                .toList();
+
+        if (requestDocuments.size() != 1) {
+            throw new BusinessValidationException("Dossier must have exactly one document with role REQUEST to be registered.");
+        }
+
+        return requestDocuments.getFirst();
     }
 }

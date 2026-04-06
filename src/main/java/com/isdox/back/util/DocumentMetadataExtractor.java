@@ -14,8 +14,8 @@ public final class DocumentMetadataExtractor {
         return requestDocument.getMetadata().stream()
                 .filter(meta -> META_KEY_NAME.equals(meta.key()))
                 .map(DocumentMetadataField::value)
+                .filter(name -> name != null && !name.isBlank())
                 .findFirst()
-                .filter(name -> !name.isBlank())
                 .orElse(requestDocument.getOriginalFilename());
     }
 
