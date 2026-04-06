@@ -14,7 +14,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "registry_entries", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"registration_number", "registration_year"})
+        @UniqueConstraint(name = "uq_registry_entries_tenant_year_num", columnNames = {"institution_id", "registration_year", "registration_number"})
 })
 @Getter
 @Setter

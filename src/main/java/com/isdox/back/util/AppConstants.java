@@ -25,4 +25,6 @@ public final class AppConstants {
     public static final String EXT_TIFF = "tiff";
 
     public static final List<String> PREVIEWABLE_IMAGE_EXTENSIONS = List.of(EXT_JPG, EXT_JPEG, EXT_PNG, EXT_WEBP, EXT_BMP, EXT_TIFF);
+
+    public static final String META_KEY_NAME = "nume";
 }
