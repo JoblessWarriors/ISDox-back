@@ -28,8 +28,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.isdox.back.converter.DocumentConverter.toDocumentResponseDTO;
 import static com.isdox.back.util.AppConstants.EXT_DOCX;
@@ -83,7 +85,7 @@ public class DocumentService {
                 storageService.uploadDocumentPreview(previewPath, previewBytes, IMAGE_JPEG_VALUE);
                 firstPagePreviewPath = previewPath;
             } else if (PREVIEWABLE_IMAGE_EXTENSIONS.contains(extension)) {
-                byte[] previewBytes = imageProcessingService.processImageAsThumbnail(file);
+                byte[] previewBytes = imageProcessingService.generateImagePreview(file);
                 storageService.uploadDocumentPreview(previewPath, previewBytes, IMAGE_JPEG_VALUE);
                 firstPagePreviewPath = previewPath;
             }
@@ -178,6 +180,16 @@ public class DocumentService {
                 .orElseThrow(() -> new DocumentNotFoundException("Document not found with ID: " + id));
 
         return storageService.generatePresignedUrl(document.getStoragePath(), PRESIGNED_URL_EXPIRY);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getDossierDocumentPreviews(UUID dossierId) {
+        return documentRepository.findByDossierId(dossierId).stream()
+                .filter(doc -> doc.getFirstPagePreviewPath() != null && !doc.getFirstPagePreviewPath().isEmpty())
+                .collect(Collectors.toMap(
+                        Document::getId,
+                        doc -> storageService.generatePresignedUrl(doc.getFirstPagePreviewPath(), PRESIGNED_URL_EXPIRY)
+                ));
     }
 
     private User fetchUploader(UUID uploaderId) {

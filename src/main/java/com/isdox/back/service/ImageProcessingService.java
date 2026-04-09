@@ -51,6 +51,18 @@ public class ImageProcessingService {
         return outputStream.toByteArray();
     }
 
+    public byte[] generateImagePreview(MultipartFile file) throws IOException {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        Thumbnails.of(file.getInputStream())
+                .size(1600, 1600)
+                .outputFormat("jpg")
+                .outputQuality(1.0)
+                .toOutputStream(outputStream);
+
+        return outputStream.toByteArray();
+    }
+
     public byte[] generatePdfPreview(MultipartFile file) throws IOException {
         return generatePdfPreviewFromBytes(file.getBytes());
     }
@@ -69,13 +81,13 @@ public class ImageProcessingService {
     private byte[] generatePdfPreviewFromBytes(byte[] pdfBytes) throws IOException {
         try (PDDocument document = Loader.loadPDF(pdfBytes)) {
             PDFRenderer pdfRenderer = new PDFRenderer(document);
-            BufferedImage bim = pdfRenderer.renderImageWithDPI(0, 150);
+            BufferedImage bim = pdfRenderer.renderImageWithDPI(0, 300);
 
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
             Thumbnails.of(bim)
-                    .size(800, 800)
+                    .size(1600, 1600)
                     .outputFormat("jpg")
-                    .outputQuality(0.8)
+                    .outputQuality(1.0)
                     .toOutputStream(outputStream);
 
             return outputStream.toByteArray();
