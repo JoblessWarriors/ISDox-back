@@ -42,11 +42,13 @@ public class ImageProcessingService {
     public byte[] processImageAsThumbnail(MultipartFile file) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-        Thumbnails.of(file.getInputStream())
-                .size(256, 256)
-                .outputFormat("jpg")
-                .outputQuality(0.8)
-                .toOutputStream(outputStream);
+        try (InputStream inputStream = file.getInputStream()) {
+            Thumbnails.of(inputStream)
+                    .size(256, 256)
+                    .outputFormat("jpg")
+                    .outputQuality(0.8)
+                    .toOutputStream(outputStream);
+        }
 
         return outputStream.toByteArray();
     }
@@ -54,11 +56,13 @@ public class ImageProcessingService {
     public byte[] generateImagePreview(MultipartFile file) throws IOException {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
-        Thumbnails.of(file.getInputStream())
-                .size(1600, 1600)
-                .outputFormat("jpg")
-                .outputQuality(1.0)
-                .toOutputStream(outputStream);
+        try (InputStream inputStream = file.getInputStream()) {
+            Thumbnails.of(inputStream)
+                    .size(1600, 1600)
+                    .outputFormat("jpg")
+                    .outputQuality(1.0)
+                    .toOutputStream(outputStream);
+        }
 
         return outputStream.toByteArray();
     }

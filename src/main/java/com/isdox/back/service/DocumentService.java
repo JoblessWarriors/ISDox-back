@@ -184,6 +184,8 @@ public class DocumentService {
 
     @Transactional(readOnly = true)
     public Map<UUID, String> getDossierDocumentPreviews(UUID dossierId) {
+        dossierValidator.validateExists(dossierId);
+        
         return documentRepository.findByDossierId(dossierId).stream()
                 .filter(doc -> doc.getFirstPagePreviewPath() != null && !doc.getFirstPagePreviewPath().isEmpty())
                 .collect(Collectors.toMap(

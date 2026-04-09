@@ -24,6 +24,12 @@ public class DossierValidator {
         return dossier;
     }
 
+    public void validateExists(UUID dossierId) {
+        if (!dossierRepository.existsById(dossierId)) {
+            throw new DossierNotFoundException("Dossier not found with ID: " + dossierId);
+        }
+    }
+
     public void validateDossierIsDraft(Dossier dossier) {
         if (dossier.getStatus() != DossierStatus.DRAFT) {
             throw new BusinessValidationException("Action not allowed. Dossier is not in DRAFT status.");

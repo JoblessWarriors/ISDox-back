@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.isdox.back.security.tenant.TenantContext.clearTenant;
 import static com.isdox.back.security.tenant.TenantContext.setTenantId;
@@ -348,8 +349,17 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.['" + docWithPreviewId + "']").exists())
                 .andExpect(jsonPath("$.['" + docWithPreviewId + "']").value(org.hamcrest.Matchers.containsString("previews/test1-preview.jpg")))
-                .andExpect(jsonPath("$.['" + docWithPreviewId + "']").value(org.hamcrest.Matchers.containsString("X-Amz-Signature")))
+                .andExpect(jsonPath("$.['" + docWithPreviewId + "']").value(org.hamcrest.Matchers.containsString("X-Amz-Signature")))   
                 .andExpect(jsonPath("$.['" + docWithoutPreviewId + "']").doesNotExist());
-    }
-}
+        }
+
+        @Test
+        void getDossierDocumentPreviews_shouldReturn404WhenDossierDoesNotExist() throws Exception {
+        UUID nonExistentDossierId = UUID.randomUUID();
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers/{id}/document-previews", nonExistentDossierId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Dossier not found")));
+        }
+        }
 
