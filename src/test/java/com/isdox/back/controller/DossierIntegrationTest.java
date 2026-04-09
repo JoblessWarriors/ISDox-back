@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static com.isdox.back.security.tenant.TenantContext.clearTenant;
 import static com.isdox.back.security.tenant.TenantContext.setTenantId;
@@ -301,4 +302,64 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Invalid status transition. Can only transition to UNREGISTERED.")));
     }
-}
+
+    @Test
+    void getDossierDocumentPreviews_shouldReturnMapOfDocumentIdsToPresignedUrls() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+
+        com.isdox.back.domain.Document docWithPreview = com.isdox.back.domain.Document.builder()
+                .originalFilename("test1.pdf")
+                .storagePath("path/to/test1.pdf")
+                .firstPagePreviewPath("previews/test1-preview.jpg")
+                .role(com.isdox.back.domain.enums.DocumentRole.EXTERNAL_ATTACHMENT)
+                .uploader(operatorUser)
+                .dossier(dossier)
+                .build();
+        
+        com.isdox.back.domain.Document docWithoutPreview = com.isdox.back.domain.Document.builder()
+                .originalFilename("test2.docx")
+                .storagePath("path/to/test2.docx")
+                .role(com.isdox.back.domain.enums.DocumentRole.EXTERNAL_ATTACHMENT)
+                .uploader(operatorUser)
+                .dossier(dossier)
+                .build();
+
+        dossier.getDocuments().add(docWithPreview);
+        dossier.getDocuments().add(docWithoutPreview);
+
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String docWithPreviewId = dossier.getDocuments().stream()
+                .filter(d -> d.getOriginalFilename().equals("test1.pdf"))
+                .findFirst().get().getId().toString();
+
+        String docWithoutPreviewId = dossier.getDocuments().stream()
+                .filter(d -> d.getOriginalFilename().equals("test2.docx"))
+                .findFirst().get().getId().toString();
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers/{id}/document-previews", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.['" + docWithPreviewId + "']").exists())
+                .andExpect(jsonPath("$.['" + docWithPreviewId + "']").value(org.hamcrest.Matchers.containsString("previews/test1-preview.jpg")))
+                .andExpect(jsonPath("$.['" + docWithPreviewId + "']").value(org.hamcrest.Matchers.containsString("X-Amz-Signature")))   
+                .andExpect(jsonPath("$.['" + docWithoutPreviewId + "']").doesNotExist());
+        }
+
+        @Test
+        void getDossierDocumentPreviews_shouldReturn404WhenDossierDoesNotExist() throws Exception {
+        UUID nonExistentDossierId = UUID.randomUUID();
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers/{id}/document-previews", nonExistentDossierId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Dossier not found")));
+        }
+        }
+

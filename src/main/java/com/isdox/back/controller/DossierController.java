@@ -7,6 +7,7 @@ import com.isdox.back.dto.dossier.DossierStatusUpdateDTO;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.repository.specification.DossierSpecification;
 import com.isdox.back.security.SecurityUser;
+import com.isdox.back.service.DocumentService;
 import com.isdox.back.service.DossierService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -28,6 +29,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -38,6 +40,7 @@ import java.util.UUID;
 public class DossierController {
 
     private final DossierService dossierService;
+    private final DocumentService documentService;
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping
@@ -118,5 +121,14 @@ public class DossierController {
         log.info("REST request to update dossier {} status to {}", id, statusUpdateDTO.status());
         DossierResponseDTO updatedDossier = dossierService.updateDossierStatus(id, statusUpdateDTO.status(), currentUser, request.getRemoteAddr());
         return ResponseEntity.ok(updatedDossier);
+    }
+
+    @GetMapping("/{id}/document-previews")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Get document previews for a dossier", description = "Returns a map of document IDs to their short-lived S3 presigned preview URLs.")
+    @ApiResponse(responseCode = "200", description = "Map of document previews retrieved successfully")
+    public ResponseEntity<Map<UUID, String>> getDossierDocumentPreviews(@Parameter(description = "ID of the dossier") @PathVariable UUID id) {
+        log.info("REST request to get document previews for dossier: {}", id);
+        return ResponseEntity.ok(documentService.getDossierDocumentPreviews(id));
     }
 }
