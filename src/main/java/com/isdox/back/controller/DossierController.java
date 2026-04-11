@@ -131,4 +131,13 @@ public class DossierController {
         log.info("REST request to get document previews for dossier: {}", id);
         return ResponseEntity.ok(documentService.getDossierDocumentPreviews(id));
     }
+
+    @GetMapping("/{id}/document-paths")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Get document paths for a dossier", description = "Returns a map of document IDs to their short-lived S3 presigned URLs for original documents.")
+    @ApiResponse(responseCode = "200", description = "Map of document paths retrieved successfully")
+    public ResponseEntity<Map<UUID, String>> getDossierDocumentPaths(@Parameter(description = "ID of the dossier") @PathVariable UUID id) {
+        log.info("REST request to get document paths for dossier: {}", id);
+        return ResponseEntity.ok(documentService.getDossierDocumentPaths(id));
+    }
 }

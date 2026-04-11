@@ -24,6 +24,11 @@ public class DossierValidator {
         return dossier;
     }
 
+    public Dossier fetchDossier(UUID dossierId) {
+        return dossierRepository.findById(dossierId)
+                .orElseThrow(() -> new DossierNotFoundException("Dossier not found with ID: " + dossierId));
+    }
+
     public void validateExists(UUID dossierId) {
         if (!dossierRepository.existsById(dossierId)) {
             throw new DossierNotFoundException("Dossier not found with ID: " + dossierId);

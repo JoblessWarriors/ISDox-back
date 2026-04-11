@@ -194,6 +194,18 @@ public class DocumentService {
                 ));
     }
 
+    @Transactional(readOnly = true)
+    public Map<UUID, String> getDossierDocumentPaths(UUID dossierId) {
+        dossierValidator.validateExists(dossierId);
+        
+        return documentRepository.findByDossierId(dossierId).stream()
+                .filter(doc -> doc.getStoragePath() != null && !doc.getStoragePath().isEmpty())
+                .collect(Collectors.toMap(
+                        Document::getId,
+                        doc -> storageService.generatePresignedUrl(doc.getStoragePath(), PRESIGNED_URL_EXPIRY)
+                ));
+    }
+
     private User fetchUploader(UUID uploaderId) {
         return userRepository.findById(uploaderId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + uploaderId));
