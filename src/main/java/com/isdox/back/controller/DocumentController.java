@@ -36,7 +36,7 @@ public class DocumentController {
 
     @Operation(
             summary = "Upload a document",
-            description = "Uploads a document to a specific DRAFT dossier, triggering AI processing and metadata extraction. All authenticated roles are allowed.",
+            description = "Uploads a document to a specific DRAFT dossier, triggering AI processing and metadata extraction. Specialists can also upload response documents to IN_WORK dossiers. All authenticated roles are allowed.",
             responses = {
                     @ApiResponse(responseCode = "201", description = "Document uploaded successfully", content = @Content(schema = @Schema(implementation = DocumentResponseDTO.class))),
                     @ApiResponse(responseCode = "400", description = "Invalid input or malformed request", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
@@ -49,11 +49,12 @@ public class DocumentController {
     public ResponseEntity<DocumentResponseDTO> uploadDocument(
             @Parameter(description = "ID of the dossier", example = "123e4567-e89b-12d3-a456-426614174000") @PathVariable UUID dossierId,
             @Parameter(description = "Document file to upload", content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)) @RequestParam("file") MultipartFile file,
+            @Parameter(description = "Optional ID of the document type (used for Specialist responses)") @RequestParam(value = "documentTypeId", required = false) UUID documentTypeId,
             @AuthenticationPrincipal SecurityUser currentUser) {
 
         log.info("REST request to upload document for dossier: {}", dossierId);
         
-        DocumentResponseDTO response = documentService.uploadDocument(dossierId, file, currentUser.getUser().getId());
+        DocumentResponseDTO response = documentService.uploadDocument(dossierId, file, documentTypeId, currentUser.getUser().getId());
         
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

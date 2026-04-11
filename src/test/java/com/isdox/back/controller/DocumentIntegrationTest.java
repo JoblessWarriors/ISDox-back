@@ -219,7 +219,7 @@ class DocumentIntegrationTest extends BaseIntegrationTest {
                         .file(file)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. Dossier is not in DRAFT status.")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Action not allowed. You cannot upload documents to a dossier in this state.")));
     }
 
     @Test
