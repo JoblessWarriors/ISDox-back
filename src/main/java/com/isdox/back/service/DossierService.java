@@ -3,12 +3,15 @@ package com.isdox.back.service;
 import com.isdox.back.converter.DossierConverter;
 import com.isdox.back.domain.Document;
 import com.isdox.back.domain.Dossier;
+import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.AuditAction;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
 import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.DossierNotFoundException;
+import com.isdox.back.exception.UnauthorizedActionException;
 import com.isdox.back.repository.DossierRepository;
+import com.isdox.back.repository.UserRepository;
 import com.isdox.back.repository.specification.DossierSpecification;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.service.validator.DossierValidator;
@@ -35,6 +38,7 @@ public class DossierService {
     private final DossierValidator dossierValidator;
     private final StorageService storageService;
     private final AuditLogService auditLogService;
+    private final UserRepository userRepository;
 
     @Transactional
     public DossierResponseDTO createDraftDossier() {
@@ -63,13 +67,33 @@ public class DossierService {
     public DossierResponseDTO updateDossierStatus(UUID id, DossierStatus newStatus, SecurityUser currentUser, String ipAddress) {
         log.info("Updating status for dossier: {} to {}", id, newStatus);
 
-        Dossier dossier = dossierValidator.validateAndFetchDraft(id);
+        Dossier dossier;
 
-        if (newStatus != DossierStatus.UNREGISTERED) {
-            throw new BusinessValidationException("Invalid status transition. Can only transition to UNREGISTERED.");
+        if (newStatus == DossierStatus.UNREGISTERED) {
+            dossier = dossierValidator.validateAndFetchDraft(id);
+            dossierValidator.validateHasDocuments(dossier);
+        } else if (newStatus == DossierStatus.IN_WORK) {
+            dossier = dossierValidator.fetchDossier(id);
+            if (dossier.getStatus() != DossierStatus.REGISTERED) {
+                throw new BusinessValidationException("Invalid status transition. Can only transition to IN_WORK from REGISTERED.");
+            }
+            
+            User managedUser = userRepository.findById(currentUser.getUser().getId())
+                    .orElseThrow(() -> new UnauthorizedActionException("User not found"));
+                    
+            if (!managedUser.getRoles().contains(com.isdox.back.domain.enums.UserRole.SPECIALIST)) {
+                throw new UnauthorizedActionException("User must have SPECIALIST role to self-assign a dossier.");
+            }
+            if (dossier.getDepartment() != null && !managedUser.getDepartments().contains(dossier.getDepartment())) {
+                throw new UnauthorizedActionException("User must be in the same department as the dossier to self-assign.");
+            }
+            if (dossier.getAssignedSpecialist() != null && !dossier.getAssignedSpecialist().getId().equals(managedUser.getId())) {
+                throw new BusinessValidationException("Dossier is already assigned to another specialist.");
+            }
+            dossier.setAssignedSpecialist(managedUser);
+        } else {
+            throw new BusinessValidationException("Invalid status transition. Can only transition to UNREGISTERED or IN_WORK.");
         }
-
-        dossierValidator.validateHasDocuments(dossier);
 
         dossier.setStatus(newStatus);
         Dossier savedDossier = dossierRepository.save(dossier);
