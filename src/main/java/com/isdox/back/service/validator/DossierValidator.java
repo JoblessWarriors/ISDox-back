@@ -22,7 +22,7 @@ public class DossierValidator {
         if (dossier.getStatus() == DossierStatus.DRAFT) {
             return;
         }
-        if (dossier.getStatus() == DossierStatus.IN_WORK && uploader.getRoles().contains(UserRole.SPECIALIST)) {
+        if (dossier.getStatus() == DossierStatus.IN_WORK && uploader.getRoles() != null && uploader.getRoles().contains(UserRole.SPECIALIST)) {
             return;
         }
         throw new BusinessValidationException("Action not allowed. You cannot upload documents to a dossier in this state.");

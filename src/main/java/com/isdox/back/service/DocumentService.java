@@ -73,6 +73,14 @@ public class DocumentService {
 
         dossierValidator.validateUploadAllowed(dossier, uploader);
 
+        boolean isSpecialistResponse = dossier.getStatus() == DossierStatus.IN_WORK &&
+                                       uploader.getRoles() != null &&
+                                       uploader.getRoles().contains(UserRole.SPECIALIST);
+
+        if (documentTypeId != null && !isSpecialistResponse) {
+            throw new BusinessValidationException("Explicitly providing a document type is only allowed for Specialist responses on IN_WORK dossiers.");
+        }
+
         String storagePath = String.format(STORAGE_PATH_FORMAT, dossierId, UUID.randomUUID(), originalFilename);
         storageService.uploadDocument(storagePath, file);
 
@@ -100,7 +108,7 @@ public class DocumentService {
         try {
             DocumentProcessingResult aiResult = documentAnalyzerService.processDocumentAndExtractData(file);
 
-            Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult, documentTypeId);
+            Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult, documentTypeId, isSpecialistResponse);
             document.setFirstPagePreviewPath(firstPagePreviewPath);
 
             Document savedDocument = documentRepository.save(document);
@@ -215,7 +223,7 @@ public class DocumentService {
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + uploaderId));
     }
 
-    private Document buildDocument(Dossier dossier, User uploader, String filename, String storagePath, DocumentProcessingResult aiResult, UUID explicitlyProvidedTypeId) {
+    private Document buildDocument(Dossier dossier, User uploader, String filename, String storagePath, DocumentProcessingResult aiResult, UUID explicitlyProvidedTypeId, boolean isSpecialistResponse) {
         DocumentType documentType = null;
         if (explicitlyProvidedTypeId != null) {
             documentType = documentTypeRepository.findById(explicitlyProvidedTypeId)
@@ -226,7 +234,7 @@ public class DocumentService {
 
         return Document.builder()
                 .dossier(dossier)
-                .role(dossier.getStatus() == DossierStatus.IN_WORK && uploader.getRoles().contains(UserRole.SPECIALIST) ? DocumentRole.RESPONSE : determineRole(aiResult.documentRole()))
+                .role(isSpecialistResponse ? DocumentRole.RESPONSE : determineRole(aiResult.documentRole()))
                 .type(documentType)
                 .originalFilename(filename)
                 .storagePath(storagePath)
