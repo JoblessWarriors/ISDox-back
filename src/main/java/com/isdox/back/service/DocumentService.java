@@ -7,6 +7,8 @@ import com.isdox.back.domain.DocumentType;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.DocumentRole;
+import com.isdox.back.domain.enums.DossierStatus;
+import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.document.DocumentProcessingResult;
 import com.isdox.back.dto.document.DocumentResponseDTO;
 import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
@@ -60,14 +62,16 @@ public class DocumentService {
     private final ImageProcessingService imageProcessingService;
 
     @Transactional
-    public DocumentResponseDTO uploadDocument(UUID dossierId, MultipartFile file, UUID uploaderId) {
+    public DocumentResponseDTO uploadDocument(UUID dossierId, MultipartFile file, UUID documentTypeId, UUID uploaderId) {
         log.info("Starting document upload for dossier: {} by user: {}", dossierId, uploaderId);
 
         String originalFilename = documentValidator.validateAndGetFilename(file);
         String extension = documentValidator.validateAndGetExtension(originalFilename);
 
-        Dossier dossier = dossierValidator.validateAndFetchDraft(dossierId);
+        Dossier dossier = dossierValidator.fetchDossier(dossierId);
         User uploader = fetchUploader(uploaderId);
+
+        dossierValidator.validateUploadAllowed(dossier, uploader);
 
         String storagePath = String.format(STORAGE_PATH_FORMAT, dossierId, UUID.randomUUID(), originalFilename);
         storageService.uploadDocument(storagePath, file);
@@ -96,7 +100,7 @@ public class DocumentService {
         try {
             DocumentProcessingResult aiResult = documentAnalyzerService.processDocumentAndExtractData(file);
 
-            Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult);
+            Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult, documentTypeId);
             document.setFirstPagePreviewPath(firstPagePreviewPath);
 
             Document savedDocument = documentRepository.save(document);
@@ -211,15 +215,18 @@ public class DocumentService {
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + uploaderId));
     }
 
-    private Document buildDocument(Dossier dossier, User uploader, String filename, String storagePath, DocumentProcessingResult aiResult) {
+    private Document buildDocument(Dossier dossier, User uploader, String filename, String storagePath, DocumentProcessingResult aiResult, UUID explicitlyProvidedTypeId) {
         DocumentType documentType = null;
-        if (aiResult.documentType() != null) {
+        if (explicitlyProvidedTypeId != null) {
+            documentType = documentTypeRepository.findById(explicitlyProvidedTypeId)
+                    .orElseThrow(() -> new BusinessValidationException("DocumentType not found with ID: " + explicitlyProvidedTypeId));
+        } else if (aiResult.documentType() != null) {
             documentType = documentTypeRepository.findByName(aiResult.documentType()).orElse(null);
         }
 
         return Document.builder()
                 .dossier(dossier)
-                .role(determineRole(aiResult.documentRole()))
+                .role(dossier.getStatus() == DossierStatus.IN_WORK && uploader.getRoles().contains(UserRole.SPECIALIST) ? DocumentRole.RESPONSE : determineRole(aiResult.documentRole()))
                 .type(documentType)
                 .originalFilename(filename)
                 .storagePath(storagePath)
@@ -280,3 +287,4 @@ public class DocumentService {
         }
     }
 }
+

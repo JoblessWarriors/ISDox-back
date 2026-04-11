@@ -1,12 +1,14 @@
 package com.isdox.back.converter;
 
 import com.isdox.back.domain.User;
+import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.department.DepartmentResponseDTO;
 import com.isdox.back.dto.user.UserResponseDTO;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -24,6 +26,8 @@ public final class UserConverter {
                         .collect(Collectors.toSet()) :
                 Collections.emptySet();
 
+        Set<UserRole> roles = user.getRoles() != null ? new HashSet<>(user.getRoles()) : Collections.emptySet();
+
         return new UserResponseDTO(
                 user.getId(),
                 user.getEmail(),
@@ -32,7 +36,7 @@ public final class UserConverter {
                 user.getProfileImageUrl(),
                 user.getIdentityType(),
                 user.getIdentityNumber(),
-                user.getRoles(),
+                roles,
                 departments,
                 user.isActive(),
                 user.getInstitutionId(),

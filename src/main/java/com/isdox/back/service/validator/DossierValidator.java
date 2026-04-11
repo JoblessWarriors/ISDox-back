@@ -1,7 +1,9 @@
 package com.isdox.back.service.validator;
 
 import com.isdox.back.domain.Dossier;
+import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.DossierStatus;
+import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.DossierNotFoundException;
 import com.isdox.back.repository.DossierRepository;
@@ -15,6 +17,16 @@ import java.util.UUID;
 public class DossierValidator {
 
     private final DossierRepository dossierRepository;
+
+    public void validateUploadAllowed(Dossier dossier, User uploader) {
+        if (dossier.getStatus() == DossierStatus.DRAFT) {
+            return;
+        }
+        if (dossier.getStatus() == DossierStatus.IN_WORK && uploader.getRoles().contains(UserRole.SPECIALIST)) {
+            return;
+        }
+        throw new BusinessValidationException("Action not allowed. You cannot upload documents to a dossier in this state.");
+    }
 
     public Dossier validateAndFetchDraft(UUID dossierId) {
         Dossier dossier = dossierRepository.findById(dossierId)
