@@ -87,6 +87,9 @@ public class DossierService {
             if (dossier.getDepartment() != null && !managedUser.getDepartments().contains(dossier.getDepartment())) {
                 throw new UnauthorizedActionException("User must be in the same department as the dossier to self-assign.");
             }
+            if (dossier.getAssignedSpecialist() != null && !dossier.getAssignedSpecialist().getId().equals(managedUser.getId())) {
+                throw new BusinessValidationException("Dossier is already assigned to another specialist.");
+            }
             dossier.setAssignedSpecialist(managedUser);
         } else {
             throw new BusinessValidationException("Invalid status transition. Can only transition to UNREGISTERED or IN_WORK.");

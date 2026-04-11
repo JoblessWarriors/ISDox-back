@@ -195,7 +195,7 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
-    public Map<UUID, String> getDossierDocumentPaths(UUID dossierId) {
+    public Map<UUID, String> getDossierDocumentUrls(UUID dossierId) {
         dossierValidator.validateExists(dossierId);
         
         return documentRepository.findByDossierId(dossierId).stream()

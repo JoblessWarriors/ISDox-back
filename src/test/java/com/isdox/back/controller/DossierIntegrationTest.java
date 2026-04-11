@@ -1,11 +1,13 @@
 package com.isdox.back.controller;
 
 import com.isdox.back.BaseIntegrationTest;
+import com.isdox.back.domain.Department;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
+import com.isdox.back.repository.DepartmentRepository;
 import com.isdox.back.repository.DossierRepository;
 import com.isdox.back.repository.UserRepository;
 import com.isdox.back.security.SecurityUser;
@@ -45,6 +47,9 @@ class DossierIntegrationTest extends BaseIntegrationTest {
     private UserRepository userRepository;
 
     @Autowired
+    private DepartmentRepository departmentRepository;
+
+    @Autowired
     private JwtService jwtService;
 
     @Autowired
@@ -58,6 +63,7 @@ class DossierIntegrationTest extends BaseIntegrationTest {
         setTenantId(testInstitution.getId());
         dossierRepository.deleteAll();
         userRepository.deleteAll();
+        departmentRepository.deleteAll();
 
         operatorUser = User.builder()
                 .email("operator.dossier@example.com")
@@ -93,6 +99,7 @@ class DossierIntegrationTest extends BaseIntegrationTest {
         setTenantId(testInstitution.getId());
         dossierRepository.deleteAll();
         userRepository.deleteAll();
+        departmentRepository.deleteAll();
         clearTenant();
     }
 
@@ -351,15 +358,269 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.['" + docWithPreviewId + "']").value(org.hamcrest.Matchers.containsString("previews/test1-preview.jpg")))
                 .andExpect(jsonPath("$.['" + docWithPreviewId + "']").value(org.hamcrest.Matchers.containsString("X-Amz-Signature")))   
                 .andExpect(jsonPath("$.['" + docWithoutPreviewId + "']").doesNotExist());
-        }
+    }
 
-        @Test
-        void getDossierDocumentPreviews_shouldReturn404WhenDossierDoesNotExist() throws Exception {
+    @Test
+    void getDossierDocumentPreviews_shouldReturn404WhenDossierDoesNotExist() throws Exception {
         UUID nonExistentDossierId = UUID.randomUUID();
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers/{id}/document-previews", nonExistentDossierId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Dossier not found")));
-        }
-        }
+    }
 
+    @Test
+    void getDossierDocumentUrls_shouldReturnMapOfDocumentIdsToPresignedUrls() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+
+        com.isdox.back.domain.Document docWithStoragePath = com.isdox.back.domain.Document.builder()
+                .originalFilename("test1.pdf")
+                .storagePath("path/to/test1.pdf")
+                .role(com.isdox.back.domain.enums.DocumentRole.EXTERNAL_ATTACHMENT)
+                .uploader(operatorUser)
+                .dossier(dossier)
+                .build();
+
+        dossier.getDocuments().add(docWithStoragePath);
+
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String docWithStoragePathId = dossier.getDocuments().stream()
+                .filter(d -> d.getOriginalFilename().equals("test1.pdf"))
+                .findFirst().get().getId().toString();
+
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers/{id}/document-urls", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.['" + docWithStoragePathId + "']").exists())
+                .andExpect(jsonPath("$.['" + docWithStoragePathId + "']").value(org.hamcrest.Matchers.containsString("path/to/test1.pdf")))
+                .andExpect(jsonPath("$.['" + docWithStoragePathId + "']").value(org.hamcrest.Matchers.containsString("X-Amz-Signature")));
+    }
+
+    @Test
+    void getDossierDocumentUrls_shouldReturn404WhenDossierDoesNotExist() throws Exception {
+        UUID nonExistentDossierId = UUID.randomUUID();
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers/{id}/document-urls", nonExistentDossierId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Dossier not found")));
+    }
+
+    @Test
+    void updateDossierStatus_toInWork_shouldSucceedWhenRegisteredAndSpecialistInSameDepartment() throws Exception {
+        setTenantId(testInstitution.getId());
+        Department department = Department.builder().name("IT").code("IT-01").institutionId(testInstitution.getId()).build();
+        department = departmentRepository.save(department);
+
+        User specialistUser = User.builder()
+                .email("specialist@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-1")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .departments(Set.of(department))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.REGISTERED)
+                .department(department)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String specialistToken = generateTokenForUser(specialistUser);
+        String payload = "{\"status\": \"IN_WORK\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_WORK"));
+
+        setTenantId(testInstitution.getId());
+        Dossier updated = dossierRepository.findById(dossier.getId()).get();
+        assertThat(updated.getStatus()).isEqualTo(DossierStatus.IN_WORK);
+        assertThat(updated.getAssignedSpecialist().getId()).isEqualTo(specialistUser.getId());
+        clearTenant();
+    }
+
+    @Test
+    void updateDossierStatus_toInWork_shouldFailWhenNotSpecialist() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.REGISTERED)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String payload = "{\"status\": \"IN_WORK\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("User must have SPECIALIST role")));
+    }
+
+    @Test
+    void updateDossierStatus_toInWork_shouldFailWhenNotInSameDepartment() throws Exception {
+        setTenantId(testInstitution.getId());
+        Department department1 = Department.builder().name("IT").code("IT-01").institutionId(testInstitution.getId()).build();
+        department1 = departmentRepository.save(department1);
+
+        Department department2 = Department.builder().name("HR").code("HR-01").institutionId(testInstitution.getId()).build();
+        department2 = departmentRepository.save(department2);
+
+        User specialistUser = User.builder()
+                .email("specialist2@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-2")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .departments(Set.of(department1))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.REGISTERED)
+                .department(department2)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String specialistToken = generateTokenForUser(specialistUser);
+        String payload = "{\"status\": \"IN_WORK\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("User must be in the same department")));
+    }
+
+    @Test
+    void updateDossierStatus_toInWork_shouldFailWhenDossierNotRegistered() throws Exception {
+        setTenantId(testInstitution.getId());
+        User specialistUser = User.builder()
+                .email("specialist3@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-3")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String specialistToken = generateTokenForUser(specialistUser);
+        String payload = "{\"status\": \"IN_WORK\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Invalid status transition. Can only transition to IN_WORK from REGISTERED.")));
+    }
+
+    @Test
+    void updateDossierStatus_toInWork_shouldFailWhenAlreadyAssignedToAnother() throws Exception {
+        setTenantId(testInstitution.getId());
+        
+        Department department = Department.builder().name("IT").code("IT-01").institutionId(testInstitution.getId()).build();
+        department = departmentRepository.save(department);
+        
+        User specialistUser1 = User.builder()
+                .email("specialist4@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-4")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .departments(Set.of(department))
+                .build();
+        specialistUser1 = userRepository.save(specialistUser1);
+
+        User specialistUser2 = User.builder()
+                .email("specialist5@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-5")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .departments(Set.of(department))
+                .build();
+        specialistUser2 = userRepository.save(specialistUser2);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.REGISTERED)
+                .department(department)
+                .assignedSpecialist(specialistUser1)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String specialistToken2 = generateTokenForUser(specialistUser2);
+        String payload = "{\"status\": \"IN_WORK\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken2)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Dossier is already assigned to another specialist.")));
+    }
+}
