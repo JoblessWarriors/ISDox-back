@@ -4,6 +4,7 @@ import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
 import com.isdox.back.dto.dossier.DossierStatusUpdateDTO;
+import com.isdox.back.dto.dossier.EmailDispatchRequestDTO;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.repository.specification.DossierSpecification;
 import com.isdox.back.security.SecurityUser;
@@ -139,5 +140,28 @@ public class DossierController {
     public ResponseEntity<Map<UUID, String>> getDossierDocumentUrls(@Parameter(description = "ID of the dossier") @PathVariable UUID id) {
         log.info("REST request to get document URLs for dossier: {}", id);
         return ResponseEntity.ok(documentService.getDossierDocumentUrls(id));
+    }
+
+    @Operation(
+            summary = "Dispatch response email",
+            description = "Sends an email to the citizen with the RESPONSE document from the dossier attached. Requires at least one RESPONSE document.",
+            responses = {
+                    @ApiResponse(responseCode = "204", description = "Email dispatched successfully"),
+                    @ApiResponse(responseCode = "400", description = "Invalid request", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error (e.g. no RESPONSE document)", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Dossier not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @PostMapping("/{id}/emails")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> dispatchResponseEmail(
+            @Parameter(description = "ID of the dossier") @PathVariable UUID id,
+            @Valid @RequestBody EmailDispatchRequestDTO emailRequest,
+            @AuthenticationPrincipal SecurityUser currentUser,
+            HttpServletRequest request) {
+
+        log.info("REST request to dispatch response email for dossier: {}", id);
+        dossierService.dispatchResponseEmail(id, emailRequest, currentUser, request.getRemoteAddr());
+        return ResponseEntity.noContent().build();
     }
 }

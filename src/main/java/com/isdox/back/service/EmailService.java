@@ -2,10 +2,13 @@ package com.isdox.back.service;
 
 import com.isdox.back.event.UserCreatedEvent;
 import com.isdox.back.exception.EmailDeliveryException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
@@ -56,6 +59,28 @@ public class EmailService {
         } catch (Exception e) {
             log.error("Failed to send welcome email to {}", to, e);
             throw new EmailDeliveryException("Failed to send welcome email to " + to, e);
+        }
+    }
+
+    @Async(TASK_EXECUTOR)
+    public void sendDossierResponseEmail(String to, String subject, String body, byte[] attachmentBytes, String attachmentName) {
+        log.info("Sending dossier response email asynchronously to {}", to);
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            
+            helper.setFrom(fromAddress);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(body);
+            
+            helper.addAttachment(attachmentName, new ByteArrayResource(attachmentBytes));
+            
+            mailSender.send(message);
+            log.info("Successfully sent dossier response email to {}", to);
+        } catch (Exception e) {
+            log.error("Failed to send dossier response email to {}", to, e);
+            throw new EmailDeliveryException("Failed to send dossier response email to " + to, e);
         }
     }
 }
