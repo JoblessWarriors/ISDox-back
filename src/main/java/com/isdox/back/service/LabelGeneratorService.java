@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -73,7 +74,7 @@ public class LabelGeneratorService {
 
         Map<String, String> tags = dossier.getDigitalTags();
         if (tags == null) {
-            return;
+            tags = Collections.emptyMap();
         }
 
         float textX = x + 10f;
