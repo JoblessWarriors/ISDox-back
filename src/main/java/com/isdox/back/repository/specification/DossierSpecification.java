@@ -22,8 +22,9 @@ public class DossierSpecification implements Specification<Dossier> {
     private final UUID createdBy;
     private final Instant createdAfter;
     private final Instant createdBefore;
+    private final Integer registrationYear;
 
-    public DossierSpecification(UUID id, DossierStatus status, UUID departmentId, UUID assignedSpecialistId, UUID createdBy, Instant createdAfter, Instant createdBefore) {
+    public DossierSpecification(UUID id, DossierStatus status, UUID departmentId, UUID assignedSpecialistId, UUID createdBy, Instant createdAfter, Instant createdBefore, Integer registrationYear) {
         this.id = id;
         this.status = status;
         this.departmentId = departmentId;
@@ -31,6 +32,7 @@ public class DossierSpecification implements Specification<Dossier> {
         this.createdBy = createdBy;
         this.createdAfter = createdAfter;
         this.createdBefore = createdBefore;
+        this.registrationYear = registrationYear;
     }
 
     @Override
@@ -57,6 +59,9 @@ public class DossierSpecification implements Specification<Dossier> {
         }
         if (createdBefore != null) {
             predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("createdAt"), createdBefore));
+        }
+        if (registrationYear != null) {
+            predicates.add(criteriaBuilder.equal(root.join("registryEntry").get("registrationYear"), registrationYear));
         }
 
         return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
