@@ -23,7 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.isdox.back.domain.enums.DocumentRole;
@@ -47,6 +49,7 @@ public class DossierService {
     private final UserRepository userRepository;
     private final EmailService emailService;
     private final TransactionTemplate transactionTemplate;
+    private final LabelGeneratorService labelGeneratorService;
 
     @Transactional
     public DossierResponseDTO createDraftDossier() {
@@ -144,6 +147,69 @@ public class DossierService {
 
         log.info("Successfully updated status for dossier: {} to {}", id, newStatus);
         return toDossierResponseDTO(savedDossier);
+    }
+
+    @Transactional
+    public byte[] bulkUpdateDossierStatus(List<UUID> dossierIds, DossierStatus newStatus, SecurityUser currentUser, String ipAddress) {
+        log.info("Bulk updating status to {} for {} dossiers", newStatus, dossierIds.size());
+
+        if (newStatus != DossierStatus.ARCHIVED) {
+            throw new BusinessValidationException("Bulk status update only supports transitioning to ARCHIVED status.");
+        }
+
+        if (!currentUser.getUser().getRoles().contains(com.isdox.back.domain.enums.UserRole.ARCHIVIST)) {
+            throw new UnauthorizedActionException("Only users with ARCHIVIST role can perform bulk archival.");
+        }
+
+        List<Dossier> dossiers = dossierRepository.findAllById(dossierIds);
+        if (dossiers.size() != dossierIds.size()) {
+            throw new BusinessValidationException("One or more dossiers not found.");
+        }
+
+        for (Dossier dossier : dossiers) {
+            if (dossier.getStatus() != DossierStatus.SOLVED) {
+                throw new BusinessValidationException("Dossier " + dossier.getId() + " is not in SOLVED status.");
+            }
+
+            Document requestDoc = dossier.getDocuments().stream()
+                    .filter(doc -> doc.getRole() == DocumentRole.REQUEST)
+                    .findFirst()
+                    .orElse(null);
+
+            if (requestDoc != null && requestDoc.getType() != null && dossier.getRegistryEntry() != null) {
+                int retentionYears = requestDoc.getType().getRetentionYears() != null ? requestDoc.getType().getRetentionYears() : 5;
+                int regYear = dossier.getRegistryEntry().getRegistrationYear();
+                int retentionDate = regYear + retentionYears;
+
+                Map<String, String> tags = dossier.getDigitalTags();
+                if (tags == null) {
+                    tags = new HashMap<>();
+                    dossier.setDigitalTags(tags);
+                }
+                tags.put("Institution Name", dossier.getInstitution() != null ? dossier.getInstitution().getName() : "N/A");
+                tags.put("Department Code", dossier.getDepartment() != null ? dossier.getDepartment().getName() : "N/A");
+                tags.put("Document Type Name", requestDoc.getType().getName());
+                tags.put("Registration Year", String.valueOf(regYear));
+                tags.put("Retention Date", String.valueOf(retentionDate));
+            }
+
+            dossier.setStatus(DossierStatus.ARCHIVED);
+            
+            auditLogService.logAction(
+                    dossier.getInstitutionId(),
+                    currentUser.getUser().getId(),
+                    currentUser.getUsername(),
+                    AuditAction.UPDATE,
+                    "Dossier",
+                    dossier.getId().toString(),
+                    "Status changed to " + newStatus,
+                    ipAddress
+            );
+        }
+
+        dossierRepository.saveAll(dossiers);
+
+        return labelGeneratorService.generateLabels(dossiers);
     }
 
     @Transactional

@@ -4,6 +4,7 @@ import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
 import com.isdox.back.dto.dossier.DossierStatusUpdateDTO;
+import com.isdox.back.dto.dossier.BulkDossierStatusUpdateDTO;
 import com.isdox.back.dto.dossier.EmailDispatchRequestDTO;
 import com.isdox.back.exception.ErrorResponse;
 import com.isdox.back.repository.specification.DossierSpecification;
@@ -64,6 +65,7 @@ public class DossierController {
             @Parameter(description = "Filter by Creator ID") @RequestParam(required = false) UUID createdBy,
             @Parameter(description = "Filter by Created After timestamp") @RequestParam(required = false) Instant createdAfter,
             @Parameter(description = "Filter by Created Before timestamp") @RequestParam(required = false) Instant createdBefore,
+            @Parameter(description = "Filter by Registration Year") @RequestParam(required = false) Integer registrationYear,
             @ParameterObject Pageable pageable,
             @AuthenticationPrincipal SecurityUser currentUser
     ) {
@@ -77,7 +79,7 @@ public class DossierController {
             createdBy = currentUser.getUser().getId();
         }
 
-        DossierSpecification spec = new DossierSpecification(id, status, departmentId, assignedSpecialistId, createdBy, createdAfter, createdBefore);
+        DossierSpecification spec = new DossierSpecification(id, status, departmentId, assignedSpecialistId, createdBy, createdAfter, createdBefore, registrationYear);
         Page<DossierResponseDTO> dossiers = dossierService.getDossiers(spec, pageable);
         return ResponseEntity.ok(dossiers);
     }
@@ -122,6 +124,32 @@ public class DossierController {
         log.info("REST request to update dossier {} status to {}", id, statusUpdateDTO.status());
         DossierResponseDTO updatedDossier = dossierService.updateDossierStatus(id, statusUpdateDTO.status(), currentUser, request.getRemoteAddr());
         return ResponseEntity.ok(updatedDossier);
+    }
+
+    @Operation(
+            summary = "Bulk Update Dossier status",
+            description = "Bulk updates the status of multiple dossiers (e.g., ARCHIVED) and returns a PDF of their physical labels.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Status updated successfully, PDF labels returned"),
+                    @ApiResponse(responseCode = "400", description = "Invalid request", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "422", description = "Business validation error", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "403", description = "Forbidden - Requires ARCHIVIST role", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+            }
+    )
+    @PatchMapping("/bulk/status")
+    @PreAuthorize("hasRole('ARCHIVIST')")
+    public ResponseEntity<byte[]> bulkUpdateDossierStatus(
+            @Valid @RequestBody BulkDossierStatusUpdateDTO dto,
+            @AuthenticationPrincipal SecurityUser currentUser,
+            HttpServletRequest request) {
+
+        log.info("REST request to bulk update dossiers status to {}", dto.status());
+        byte[] pdfLabels = dossierService.bulkUpdateDossierStatus(dto.dossierIds(), dto.status(), currentUser, request.getRemoteAddr());
+
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_TYPE, "application/pdf")
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"etichete_arhiva.pdf\"")
+                .body(pdfLabels);
     }
 
     @GetMapping("/{id}/document-previews")

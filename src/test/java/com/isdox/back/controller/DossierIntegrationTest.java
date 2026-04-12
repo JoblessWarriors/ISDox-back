@@ -916,4 +916,51 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Only the assigned specialist can dispatch the response email.")));
     }
+
+    @Test
+    void bulkUpdateDossierStatus_toArchived_shouldSucceedForArchivist() throws Exception {
+        setTenantId(testInstitution.getId());
+
+        Department department = Department.builder().name("IT").code("IT-01").institutionId(testInstitution.getId()).build();
+        department = departmentRepository.save(department);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.SOLVED)
+                .institutionId(testInstitution.getId())
+                .department(department)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+
+        User archivistUser = User.builder()
+                .email("archivist@example.com")
+                .firstName("Archi")
+                .lastName("Vist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .roles(Set.of(UserRole.ARCHIVIST))
+                .identityType(IdentityType.CI)
+                .identityNumber("ARCH-123")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .build();
+        archivistUser = userRepository.save(archivistUser);
+        clearTenant();
+
+        String archivistToken = generateTokenForUser(archivistUser);
+
+        String payload = "{\"dossierIds\": [\"" + dossier.getId() + "\"], \"status\": \"ARCHIVED\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/bulk/status")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + archivistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header().string("Content-Type", "application/pdf"));
+
+        setTenantId(testInstitution.getId());
+        Dossier updatedDossier = dossierRepository.findById(dossier.getId()).orElseThrow();
+        assertThat(updatedDossier.getStatus()).isEqualTo(DossierStatus.ARCHIVED);
+    }
 }
