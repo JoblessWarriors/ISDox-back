@@ -5,7 +5,7 @@ import com.isdox.back.exception.EmailDeliveryException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -63,7 +63,7 @@ public class EmailService {
     }
 
     @Async(TASK_EXECUTOR)
-    public void sendDossierResponseEmail(String to, String subject, String body, byte[] attachmentBytes, String attachmentName) {
+    public void sendDossierResponseEmail(String to, String subject, String body, InputStreamSource attachmentStream, String attachmentName) {
         log.info("Sending dossier response email asynchronously to {}", to);
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -74,7 +74,7 @@ public class EmailService {
             helper.setSubject(subject);
             helper.setText(body);
             
-            helper.addAttachment(attachmentName, new ByteArrayResource(attachmentBytes));
+            helper.addAttachment(attachmentName, attachmentStream);
             
             mailSender.send(message);
             log.info("Successfully sent dossier response email to {}", to);

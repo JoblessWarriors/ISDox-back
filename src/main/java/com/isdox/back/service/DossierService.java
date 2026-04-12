@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.UUID;
@@ -45,6 +46,7 @@ public class DossierService {
     private final AuditLogService auditLogService;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final TransactionTemplate transactionTemplate;
 
     @Transactional
     public DossierResponseDTO createDraftDossier() {
@@ -115,16 +117,12 @@ public class DossierService {
             
             if (dossier.getRegistryEntry() != null) {
                 dossier.getRegistryEntry().setDispatchDate(LocalDate.now());
-                
+
                 dossier.getDocuments().stream()
                         .filter(doc -> doc.getRole() == DocumentRole.REQUEST)
                         .findFirst()
-                        .ifPresent(requestDoc -> {
-                            String sender = DocumentMetadataExtractor.extractSender(requestDoc);
-                            if (!sender.isBlank()) {
-                                dossier.getRegistryEntry().setRecipient(sender);
-                            }
-                        });
+                        .flatMap(DocumentMetadataExtractor::extractSenderName)
+                        .ifPresent(sender -> dossier.getRegistryEntry().setRecipient(sender));
             }
         } else {
             throw new BusinessValidationException("Invalid status transition. Can only transition to UNREGISTERED, IN_WORK or SOLVED.");
@@ -177,35 +175,56 @@ public class DossierService {
         log.info("Successfully deleted dossier: {}", id);
     }
 
-    @Transactional(readOnly = true)
     public void dispatchResponseEmail(UUID dossierId, EmailDispatchRequestDTO dto, SecurityUser currentUser, String ipAddress) {
         log.info("Dispatching response email for dossier: {}", dossierId);
 
-        Dossier dossier = dossierRepository.findById(dossierId)
-                .orElseThrow(() -> new DossierNotFoundException("Dossier not found with ID: " + dossierId));
+        List<String> docDetails = transactionTemplate.execute(status -> {
+            Dossier dossier = dossierRepository.findById(dossierId)
+                    .orElseThrow(() -> new DossierNotFoundException("Dossier not found with ID: " + dossierId));
 
-        Document responseDoc = dossier.getDocuments().stream()
-                .filter(doc -> doc.getRole() == DocumentRole.RESPONSE)
-                .findFirst()
-                .orElseThrow(() -> new BusinessValidationException("No RESPONSE document found in dossier " + dossierId));
+            if (dossier.getStatus() != DossierStatus.SOLVED) {
+                throw new BusinessValidationException("Emails can only be dispatched for SOLVED dossiers.");
+            }
 
-        byte[] attachmentBytes = storageService.downloadDocument(responseDoc.getStoragePath());
+            if (dossier.getAssignedSpecialist() == null || !dossier.getAssignedSpecialist().getId().equals(currentUser.getUser().getId())) {
+                throw new UnauthorizedActionException("Only the assigned specialist can dispatch the response email.");
+            }
+
+            Document responseDoc = dossier.getDocuments().stream()
+                    .filter(doc -> doc.getRole() == DocumentRole.RESPONSE)
+                    .findFirst()
+                    .orElseThrow(() -> new BusinessValidationException("No RESPONSE document found in dossier " + dossierId));
+
+            return List.of(
+                    responseDoc.getStoragePath(),
+                    responseDoc.getOriginalFilename(),
+                    dossier.getInstitutionId() != null ? dossier.getInstitutionId().toString() : ""
+            );
+        });
+
+        if (docDetails == null || docDetails.size() < 3) {
+            throw new BusinessValidationException("Failed to retrieve document details for dispatch.");
+        }
+
+        String storagePath = docDetails.get(0);
+        String originalFilename = docDetails.get(1);
+        UUID institutionId = docDetails.get(2).isEmpty() ? null : UUID.fromString(docDetails.get(2));
 
         emailService.sendDossierResponseEmail(
                 dto.recipient(),
                 dto.subject(),
                 dto.body(),
-                attachmentBytes,
-                responseDoc.getOriginalFilename()
+                () -> storageService.downloadDocumentStream(storagePath),
+                originalFilename
         );
 
         auditLogService.logAction(
-                dossier.getInstitutionId(),
+                institutionId,
                 currentUser.getUser().getId(),
                 currentUser.getUsername(),
                 AuditAction.UPDATE,
                 "Dossier",
-                dossier.getId().toString(),
+                dossierId.toString(),
                 "Email dispatched to " + dto.recipient(),
                 ipAddress
         );

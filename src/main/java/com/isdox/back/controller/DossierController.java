@@ -153,7 +153,7 @@ public class DossierController {
             }
     )
     @PostMapping("/{id}/emails")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('SPECIALIST')")
     public ResponseEntity<Void> dispatchResponseEmail(
             @Parameter(description = "ID of the dossier") @PathVariable UUID id,
             @Valid @RequestBody EmailDispatchRequestDTO emailRequest,

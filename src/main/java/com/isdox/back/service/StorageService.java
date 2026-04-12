@@ -19,6 +19,7 @@ import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignReques
 import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequest;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.time.Duration;
 
 @Service
@@ -110,15 +111,15 @@ public class StorageService {
         }
     }
 
-    public byte[] downloadDocument(String storagePath) {
-        log.info("Downloading document {} from bucket {}", storagePath, storageConfig.getDocsBucket());
+    public InputStream downloadDocumentStream(String storagePath) {
+        log.info("Downloading document stream {} from bucket {}", storagePath, storageConfig.getDocsBucket());
         try {
             GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                     .bucket(storageConfig.getDocsBucket())
                     .key(storagePath)
                     .build();
 
-            return s3Client.getObject(getObjectRequest, ResponseTransformer.toBytes()).asByteArray();
+            return s3Client.getObject(getObjectRequest, ResponseTransformer.toInputStream());
         } catch (SdkException e) {
             log.error("AWS SDK error while downloading document {}", storagePath, e);
             throw new FileStorageException("Failed to download document: " + storagePath, e);
