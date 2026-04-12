@@ -39,7 +39,7 @@ app:
 clients:
   ocr:
     base-url: http://isdox-ocr-1775239528.westeurope.azurecontainer.io:8001
-    mock-enabled: false
+    mock-enabled: true
   extraction:
     base-url: http://localhost:8002
     mock-enabled: true
