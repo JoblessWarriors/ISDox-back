@@ -21,9 +21,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.UUID;
+
+import com.isdox.back.domain.enums.DocumentRole;
+import com.isdox.back.dto.dossier.EmailDispatchRequestDTO;
+import com.isdox.back.util.DocumentMetadataExtractor;
+import java.time.LocalDate;
 
 import static com.isdox.back.converter.DossierConverter.toDossierResponseDTO;
 import static org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive;
@@ -39,6 +45,8 @@ public class DossierService {
     private final StorageService storageService;
     private final AuditLogService auditLogService;
     private final UserRepository userRepository;
+    private final EmailService emailService;
+    private final TransactionTemplate transactionTemplate;
 
     @Transactional
     public DossierResponseDTO createDraftDossier() {
@@ -91,8 +99,33 @@ public class DossierService {
                 throw new BusinessValidationException("Dossier is already assigned to another specialist.");
             }
             dossier.setAssignedSpecialist(managedUser);
+        } else if (newStatus == DossierStatus.SOLVED) {
+            dossier = dossierValidator.fetchDossier(id);
+            if (dossier.getStatus() != DossierStatus.IN_WORK) {
+                throw new BusinessValidationException("Invalid status transition. Can only transition to SOLVED from IN_WORK.");
+            }
+            
+            if (dossier.getAssignedSpecialist() == null || !dossier.getAssignedSpecialist().getId().equals(currentUser.getUser().getId())) {
+                throw new UnauthorizedActionException("Only the assigned specialist can transition the dossier to SOLVED.");
+            }
+            
+            boolean hasResponse = dossier.getDocuments().stream()
+                    .anyMatch(doc -> doc.getRole() == DocumentRole.RESPONSE);
+            if (!hasResponse) {
+                throw new BusinessValidationException("Cannot transition to SOLVED without at least one RESPONSE document attached.");
+            }
+            
+            if (dossier.getRegistryEntry() != null) {
+                dossier.getRegistryEntry().setDispatchDate(LocalDate.now());
+
+                dossier.getDocuments().stream()
+                        .filter(doc -> doc.getRole() == DocumentRole.REQUEST)
+                        .findFirst()
+                        .flatMap(DocumentMetadataExtractor::extractSenderName)
+                        .ifPresent(sender -> dossier.getRegistryEntry().setRecipient(sender));
+            }
         } else {
-            throw new BusinessValidationException("Invalid status transition. Can only transition to UNREGISTERED or IN_WORK.");
+            throw new BusinessValidationException("Invalid status transition. Can only transition to UNREGISTERED, IN_WORK or SOLVED.");
         }
 
         dossier.setStatus(newStatus);
@@ -140,6 +173,63 @@ public class DossierService {
         }
 
         log.info("Successfully deleted dossier: {}", id);
+    }
+
+    public void dispatchResponseEmail(UUID dossierId, EmailDispatchRequestDTO dto, SecurityUser currentUser, String ipAddress) {
+        log.info("Dispatching response email for dossier: {}", dossierId);
+
+        List<String> docDetails = transactionTemplate.execute(status -> {
+            Dossier dossier = dossierRepository.findById(dossierId)
+                    .orElseThrow(() -> new DossierNotFoundException("Dossier not found with ID: " + dossierId));
+
+            if (dossier.getStatus() != DossierStatus.SOLVED) {
+                throw new BusinessValidationException("Emails can only be dispatched for SOLVED dossiers.");
+            }
+
+            if (dossier.getAssignedSpecialist() == null || !dossier.getAssignedSpecialist().getId().equals(currentUser.getUser().getId())) {
+                throw new UnauthorizedActionException("Only the assigned specialist can dispatch the response email.");
+            }
+
+            Document responseDoc = dossier.getDocuments().stream()
+                    .filter(doc -> doc.getRole() == DocumentRole.RESPONSE)
+                    .findFirst()
+                    .orElseThrow(() -> new BusinessValidationException("No RESPONSE document found in dossier " + dossierId));
+
+            return List.of(
+                    responseDoc.getStoragePath(),
+                    responseDoc.getOriginalFilename(),
+                    dossier.getInstitutionId() != null ? dossier.getInstitutionId().toString() : ""
+            );
+        });
+
+        if (docDetails == null || docDetails.size() < 3) {
+            throw new BusinessValidationException("Failed to retrieve document details for dispatch.");
+        }
+
+        String storagePath = docDetails.get(0);
+        String originalFilename = docDetails.get(1);
+        UUID institutionId = docDetails.get(2).isEmpty() ? null : UUID.fromString(docDetails.get(2));
+
+        emailService.sendDossierResponseEmail(
+                dto.recipient(),
+                dto.subject(),
+                dto.body(),
+                () -> storageService.downloadDocumentStream(storagePath),
+                originalFilename
+        );
+
+        auditLogService.logAction(
+                institutionId,
+                currentUser.getUser().getId(),
+                currentUser.getUsername(),
+                AuditAction.UPDATE,
+                "Dossier",
+                dossierId.toString(),
+                "Email dispatched to " + dto.recipient(),
+                ipAddress
+        );
+
+        log.info("Successfully coordinated email dispatch for dossier: {}", dossierId);
     }
 }
 

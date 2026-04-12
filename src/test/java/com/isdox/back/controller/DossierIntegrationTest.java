@@ -7,14 +7,19 @@ import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.IdentityType;
 import com.isdox.back.domain.enums.UserRole;
+import com.isdox.back.domain.RegistryEntry;
+import com.isdox.back.domain.enums.DocumentRole;
 import com.isdox.back.repository.DepartmentRepository;
 import com.isdox.back.repository.DossierRepository;
+import com.isdox.back.repository.RegistryEntryRepository;
 import com.isdox.back.repository.UserRepository;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.security.jwt.JwtService;
+import com.isdox.back.service.StorageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -22,7 +27,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import jakarta.mail.internet.MimeMessage;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +39,10 @@ import java.util.UUID;
 import static com.isdox.back.security.tenant.TenantContext.clearTenant;
 import static com.isdox.back.security.tenant.TenantContext.setTenantId;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,10 +61,19 @@ class DossierIntegrationTest extends BaseIntegrationTest {
     private DepartmentRepository departmentRepository;
 
     @Autowired
+    private RegistryEntryRepository registryEntryRepository;
+
+    @Autowired
+    private StorageService storageService;
+
+    @Autowired
     private JwtService jwtService;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private software.amazon.awssdk.services.s3.S3Client s3Client;
 
     private User operatorUser;
     private String operatorToken;
@@ -64,6 +84,15 @@ class DossierIntegrationTest extends BaseIntegrationTest {
         dossierRepository.deleteAll();
         userRepository.deleteAll();
         departmentRepository.deleteAll();
+
+        // Create S3 bucket for tests
+        try {
+            s3Client.createBucket(software.amazon.awssdk.services.s3.model.CreateBucketRequest.builder()
+                    .bucket("isdox-documents")
+                    .build());
+        } catch (software.amazon.awssdk.services.s3.model.BucketAlreadyExistsException | software.amazon.awssdk.services.s3.model.BucketAlreadyOwnedByYouException e) {
+            // Ignore if exists
+        }
 
         operatorUser = User.builder()
                 .email("operator.dossier@example.com")
@@ -82,6 +111,9 @@ class DossierIntegrationTest extends BaseIntegrationTest {
         clearTenant();
 
         operatorToken = generateTokenForUser(operatorUser);
+
+        // Mock mail message
+        when(javaMailSender.createMimeMessage()).thenReturn(mock(MimeMessage.class));
     }
 
     private String generateTokenForUser(User user) {
@@ -307,7 +339,7 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Invalid status transition. Can only transition to UNREGISTERED or IN_WORK.")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Invalid status transition. Can only transition to UNREGISTERED, IN_WORK or SOLVED.")));
     }
 
     @Test
@@ -622,5 +654,266 @@ class DossierIntegrationTest extends BaseIntegrationTest {
                         .content(payload))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Dossier is already assigned to another specialist.")));
+    }
+
+    @Test
+    void updateDossierStatus_toSolved_shouldSucceedWhenSpecialistAndHasResponse() throws Exception {
+        setTenantId(testInstitution.getId());
+        
+        User specialistUser = User.builder()
+                .email("specialist6@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-6")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.IN_WORK)
+                .assignedSpecialist(specialistUser)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+
+        com.isdox.back.domain.Document responseDoc = com.isdox.back.domain.Document.builder()
+                .originalFilename("response.pdf")
+                .storagePath("path/to/response.pdf")
+                .role(DocumentRole.RESPONSE)
+                .uploader(specialistUser)
+                .dossier(dossier)
+                .build();
+        
+        com.isdox.back.domain.Document requestDoc = com.isdox.back.domain.Document.builder()
+                .originalFilename("request.pdf")
+                .storagePath("path/to/request.pdf")
+                .role(DocumentRole.REQUEST)
+                .uploader(operatorUser)
+                .dossier(dossier)
+                .metadata(java.util.List.of(new com.isdox.back.domain.DocumentMetadataField("nume", "Citizen Name", null)))
+                .build();
+
+        dossier.getDocuments().add(responseDoc);
+        dossier.getDocuments().add(requestDoc);
+        dossier = dossierRepository.save(dossier);
+
+        RegistryEntry registryEntry = RegistryEntry.builder()
+                .dossier(dossier)
+                .registrationNumber(100L)
+                .registrationYear(2026)
+                .registrationDate(LocalDate.now())
+                .registeredBy(operatorUser)
+                .sender("Initial Sender")
+                .summary("Initial Summary")
+                .build();
+        registryEntryRepository.save(registryEntry);
+        clearTenant();
+
+        String specialistToken = generateTokenForUser(specialistUser);
+        String payload = "{\"status\": \"SOLVED\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SOLVED"));
+
+        setTenantId(testInstitution.getId());
+        Dossier updated = dossierRepository.findById(dossier.getId()).get();
+        assertThat(updated.getStatus()).isEqualTo(DossierStatus.SOLVED);
+        assertThat(updated.getRegistryEntry().getDispatchDate()).isEqualTo(LocalDate.now());
+        assertThat(updated.getRegistryEntry().getRecipient()).isEqualTo("Citizen Name");
+        clearTenant();
+    }
+
+    @Test
+    void updateDossierStatus_toSolved_shouldFailWhenNoResponseDocument() throws Exception {
+        setTenantId(testInstitution.getId());
+        
+        User specialistUser = User.builder()
+                .email("specialist7@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-7")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.IN_WORK)
+                .assignedSpecialist(specialistUser)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String specialistToken = generateTokenForUser(specialistUser);
+        String payload = "{\"status\": \"SOLVED\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/v1/dossiers/{id}/status", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Cannot transition to SOLVED without at least one RESPONSE document attached.")));
+    }
+
+    @Test
+    void dispatchResponseEmail_shouldSucceedWhenAuthorizedAndResponseExists() throws Exception {
+        setTenantId(testInstitution.getId());
+        
+        User specialistUser = User.builder()
+                .email("specialist8@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-8")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.SOLVED)
+                .assignedSpecialist(specialistUser)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+
+        com.isdox.back.domain.Document responseDoc = com.isdox.back.domain.Document.builder()
+                .originalFilename("response.pdf")
+                .storagePath("path/to/response.pdf")
+                .role(DocumentRole.RESPONSE)
+                .uploader(specialistUser)
+                .dossier(dossier)
+                .build();
+        
+        dossier.getDocuments().add(responseDoc);
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        // Prepare dummy file in MinIO
+        storageService.uploadDocumentPreview("path/to/response.pdf", "dummy content".getBytes(), "application/pdf");
+
+        String specialistToken = generateTokenForUser(specialistUser);
+        String payload = "{\"recipient\": \"citizen@example.com\", \"subject\": \"Response Subject\", \"body\": \"Email body\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/dossiers/{id}/emails", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isNoContent());
+
+        verify(javaMailSender, timeout(5000)).send(ArgumentMatchers.any(jakarta.mail.internet.MimeMessage.class));
+    }
+
+    @Test
+    void dispatchResponseEmail_shouldFailWhenNotSolved() throws Exception {
+        setTenantId(testInstitution.getId());
+
+        User specialistUser = User.builder()
+                .email("specialist9@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-9")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.IN_WORK)
+                .assignedSpecialist(specialistUser)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String specialistToken = generateTokenForUser(specialistUser);
+        String payload = "{\"recipient\": \"citizen@example.com\", \"subject\": \"Response Subject\", \"body\": \"Email body\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/dossiers/{id}/emails", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + specialistToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Emails can only be dispatched for SOLVED dossiers.")));
+    }
+
+    @Test
+    void dispatchResponseEmail_shouldFailWhenNotAssignedSpecialist() throws Exception {
+        setTenantId(testInstitution.getId());
+
+        User specialistUser = User.builder()
+                .email("specialist10@example.com")
+                .firstName("Spec")
+                .lastName("Ialist")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-10")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .build();
+        specialistUser = userRepository.save(specialistUser);
+
+        User otherUser = User.builder()
+                .email("specialist11@example.com")
+                .firstName("Other")
+                .lastName("User")
+                .passwordHash(passwordEncoder.encode("TestP@ss123!"))
+                .identityType(IdentityType.CI)
+                .identityNumber("ID-SPEC-11")
+                .isActive(true)
+                .createdAt(Instant.now())
+                .institutionId(testInstitution.getId())
+                .roles(Set.of(UserRole.SPECIALIST))
+                .build();
+        otherUser = userRepository.save(otherUser);
+
+        Dossier dossier = Dossier.builder()
+                .status(DossierStatus.SOLVED)
+                .assignedSpecialist(specialistUser)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+        dossier = dossierRepository.save(dossier);
+        clearTenant();
+
+        String otherUserToken = generateTokenForUser(otherUser);
+        String payload = "{\"recipient\": \"citizen@example.com\", \"subject\": \"Response Subject\", \"body\": \"Email body\"}";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/api/v1/dossiers/{id}/emails", dossier.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherUserToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Only the assigned specialist can dispatch the response email.")));
     }
 }
