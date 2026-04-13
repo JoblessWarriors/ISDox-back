@@ -30,6 +30,10 @@ clients:
     base-url: "http://localhost:8089"
     mock-enabled: true
     process-path: /classification/process
+  llm:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    llm-path: /rag/process
 
 app:
   cors:

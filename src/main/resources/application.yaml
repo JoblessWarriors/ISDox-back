@@ -46,6 +46,8 @@ clients:
     process-path: /extraction/process
   classification:
     process-path: /classification/process
+  llm:
+    llm-path: /rag/process
 
 app:
   mail:

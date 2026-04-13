@@ -5,11 +5,14 @@ import lombok.EqualsAndHashCode;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.TenantId;
+import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -40,7 +43,9 @@ public class ChatMessage {
     @Column(nullable = false)
     private String content;
 
-    private UUID referencedDocId;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "referenced_dossier_ids", columnDefinition = "jsonb")
+    private List<UUID> referencedDossierIds;
 
     @TenantId
     @Column(name = "institution_id")
