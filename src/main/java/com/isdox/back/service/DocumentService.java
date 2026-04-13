@@ -6,9 +6,11 @@ import com.isdox.back.domain.DocumentMetadataField;
 import com.isdox.back.domain.DocumentType;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.User;
+import com.isdox.back.domain.enums.AuditAction;
 import com.isdox.back.domain.enums.DocumentRole;
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.UserRole;
+import com.isdox.back.security.SecurityUser;
 import com.isdox.back.dto.document.DocumentProcessingResult;
 import com.isdox.back.dto.document.DocumentResponseDTO;
 import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
@@ -60,6 +62,7 @@ public class DocumentService {
     private final DocumentValidator documentValidator;
     private final DossierValidator dossierValidator;
     private final ImageProcessingService imageProcessingService;
+    private final AuditLogService auditLogService;
 
     @Transactional
     public DocumentResponseDTO uploadDocument(UUID dossierId, MultipartFile file, UUID documentTypeId, UUID uploaderId) {
@@ -207,9 +210,20 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
-    public Map<UUID, String> getDossierDocumentUrls(UUID dossierId) {
-        dossierValidator.validateExists(dossierId);
+    public Map<UUID, String> getDossierDocumentUrls(UUID dossierId, SecurityUser currentUser, String ipAddress) {
+        Dossier dossier = dossierValidator.fetchDossier(dossierId);
         
+        auditLogService.logAction(
+                dossier.getInstitutionId(),
+                currentUser.getUser().getId(),
+                currentUser.getUsername(),
+                AuditAction.VIEW,
+                "Dossier",
+                dossier.getId().toString(),
+                "Viewed documents",
+                ipAddress
+        );
+
         return documentRepository.findByDossierId(dossierId).stream()
                 .filter(doc -> doc.getStoragePath() != null && !doc.getStoragePath().isEmpty())
                 .collect(Collectors.toMap(
