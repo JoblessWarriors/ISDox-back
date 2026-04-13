@@ -13,6 +13,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class DossierSpecification implements Specification<Dossier> {
@@ -59,7 +60,7 @@ public class DossierSpecification implements Specification<Dossier> {
             Join<Dossier, Document> documentJoin = root.join("documents", JoinType.INNER);
             
             if (StringUtils.hasText(criteria.cnp())) {
-                String cnp = criteria.cnp().replace("\"", "\\\"");
+                String cnp = escapeJsonString(criteria.cnp());
                 String jsonPath = String.format("$[*] ? (@.key like_regex \"^(cnp|cod numeric personal)$\" flag \"i\" && @.value == \"%s\")", cnp);
                 predicates.add(criteriaBuilder.isTrue(
                         criteriaBuilder.function("jsonb_path_exists", Boolean.class, 
@@ -68,7 +69,8 @@ public class DossierSpecification implements Specification<Dossier> {
                 ));
             }
             if (StringUtils.hasText(criteria.name())) {
-                String name = criteria.name().replace("\"", "\\\"");
+                String regexEscapedName = escapePosixRegex(criteria.name());
+                String name = escapeJsonString(regexEscapedName);
                 String jsonPath = String.format("$[*] ? (@.key like_regex \"^(name|nume|numele|nume/prenume)$\" flag \"i\" && @.value like_regex \"%s\" flag \"i\")", name);
                 predicates.add(criteriaBuilder.isTrue(
                         criteriaBuilder.function("jsonb_path_exists", Boolean.class, 
@@ -80,7 +82,7 @@ public class DossierSpecification implements Specification<Dossier> {
 
         buildRbacPredicate(root, criteriaBuilder).ifPresent(predicates::add);
 
-        // Required because joining documents might produce duplicates
+
         if (StringUtils.hasText(criteria.cnp()) || StringUtils.hasText(criteria.name())) {
             query.distinct(true);
         }
@@ -88,15 +90,25 @@ public class DossierSpecification implements Specification<Dossier> {
         return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
     }
 
-    private java.util.Optional<Predicate> buildRbacPredicate(Root<Dossier> root, CriteriaBuilder cb) {
+    private String escapeJsonString(String input) {
+        if (input == null) return null;
+        return input.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    private String escapePosixRegex(String input) {
+        if (input == null) return null;
+        return input.replaceAll("([\\\\.\\[\\]^$*+?{}()|])", "\\\\$1");
+    }
+
+    private Optional<Predicate> buildRbacPredicate(Root<Dossier> root, CriteriaBuilder cb) {
         List<Predicate> rolePredicates = new ArrayList<>();
 
         if (currentUser.getRoles().contains(UserRole.SUPER_ADMIN) || currentUser.getRoles().contains(UserRole.INSTITUTION_ADMIN)) {
-            // No strict RBAC filters applied for these roles via this mechanism, or we could scope by institution
+
             if (currentUser.getRoles().contains(UserRole.INSTITUTION_ADMIN)) {
-                return java.util.Optional.of(cb.equal(root.get("institutionId"), currentUser.getInstitutionId()));
+                return Optional.of(cb.equal(root.get("institutionId"), currentUser.getInstitutionId()));
             }
-            return java.util.Optional.empty();
+            return Optional.empty();
         }
 
         if (currentUser.getRoles().contains(UserRole.ARCHIVIST)) {
@@ -121,9 +133,9 @@ public class DossierSpecification implements Specification<Dossier> {
         }
 
         if (rolePredicates.isEmpty()) {
-            return java.util.Optional.empty();
+            return Optional.empty();
         }
 
-        return java.util.Optional.of(cb.or(rolePredicates.toArray(new Predicate[0])));
+        return Optional.of(cb.or(rolePredicates.toArray(new Predicate[0])));
     }
 }

@@ -58,6 +58,10 @@ public class ImageProcessingService {
         try (InputStream inputStream = file.getInputStream();
              ImageInputStream imageInputStream = ImageIO.createImageInputStream(inputStream)) {
 
+            if (imageInputStream == null) {
+                throw new BusinessValidationException("Failed to process image: Unsupported or invalid image format");
+            }
+
             Iterator<ImageReader> readers = ImageIO.getImageReaders(imageInputStream);
             if (!readers.hasNext()) {
                 throw new BusinessValidationException("Unsupported image format");

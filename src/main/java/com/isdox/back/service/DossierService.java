@@ -1,7 +1,6 @@
 package com.isdox.back.service;
 
 import com.isdox.back.converter.DossierConverter;
-import com.isdox.back.domain.Department;
 import com.isdox.back.domain.Document;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.User;
@@ -72,11 +71,7 @@ public class DossierService {
 
         List<UUID> userDepartmentIds = new ArrayList<>();
         if (currentUser.getUser().getRoles().contains(UserRole.SPECIALIST)) {
-            User managedUser = userRepository.findById(currentUser.getUser().getId())
-                    .orElseThrow(() -> new UnauthorizedActionException("User not found"));
-            userDepartmentIds = managedUser.getDepartments().stream()
-                    .map(Department::getId)
-                    .toList();
+            userDepartmentIds = userRepository.findDepartmentIdsByUserId(currentUser.getUser().getId());
         }
 
         DossierSpecification spec = new DossierSpecification(criteria, currentUser.getUser(), userDepartmentIds);

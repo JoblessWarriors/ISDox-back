@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,6 +21,9 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
 
     @Query(value = "SELECT * FROM app_users WHERE id = :id", nativeQuery = true)
     Optional<User> findByIdGlobal(@Param("id") UUID id);
+
+    @Query(value = "SELECT department_id FROM user_departments WHERE user_id = :userId", nativeQuery = true)
+    List<UUID> findDepartmentIdsByUserId(@Param("userId") UUID userId);
 
     boolean existsByDepartmentsId(UUID departmentId);
 }
