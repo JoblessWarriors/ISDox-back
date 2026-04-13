@@ -2,12 +2,8 @@ package com.isdox.back.controller;
 
 import com.isdox.back.domain.enums.DossierStatus;
 import com.isdox.back.domain.enums.UserRole;
-import com.isdox.back.dto.dossier.DossierResponseDTO;
-import com.isdox.back.dto.dossier.DossierStatusUpdateDTO;
-import com.isdox.back.dto.dossier.BulkDossierStatusUpdateDTO;
-import com.isdox.back.dto.dossier.EmailDispatchRequestDTO;
+import com.isdox.back.dto.dossier.*;
 import com.isdox.back.exception.ErrorResponse;
-import com.isdox.back.repository.specification.DossierSpecification;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.service.DocumentService;
 import com.isdox.back.service.DossierService;
@@ -63,9 +59,13 @@ public class DossierController {
             @Parameter(description = "Filter by Department ID") @RequestParam(required = false) UUID departmentId,
             @Parameter(description = "Filter by Assigned Specialist ID") @RequestParam(required = false) UUID assignedSpecialistId,
             @Parameter(description = "Filter by Creator ID") @RequestParam(required = false) UUID createdBy,
-            @Parameter(description = "Filter by Created After timestamp") @RequestParam(required = false) Instant createdAfter,
-            @Parameter(description = "Filter by Created Before timestamp") @RequestParam(required = false) Instant createdBefore,
-            @Parameter(description = "Filter by Registration Year") @RequestParam(required = false) Integer registrationYear,
+            @Parameter(description = "Filter by Created After timestamp (alias: startDate)") @RequestParam(required = false) Instant createdAfter,
+            @Parameter(description = "Filter by Created Before timestamp (alias: endDate)") @RequestParam(required = false) Instant createdBefore,
+            @Parameter(description = "Filter by Start Date (maps to createdAfter)") @RequestParam(required = false) Instant startDate,
+            @Parameter(description = "Filter by End Date (maps to createdBefore)") @RequestParam(required = false) Instant endDate,
+            @Parameter(description = "Filter by Registration Number") @RequestParam(required = false) Long registrationNumber,
+            @Parameter(description = "Filter by CNP") @RequestParam(required = false) String cnp,
+            @Parameter(description = "Filter by Name") @RequestParam(required = false) String name,
             @ParameterObject Pageable pageable,
             @AuthenticationPrincipal SecurityUser currentUser
     ) {
@@ -78,9 +78,14 @@ public class DossierController {
             }
             createdBy = currentUser.getUser().getId();
         }
+        
+        Instant actualCreatedAfter = startDate != null ? startDate : createdAfter;
+        Instant actualCreatedBefore = endDate != null ? endDate : createdBefore;
 
-        DossierSpecification spec = new DossierSpecification(id, status, departmentId, assignedSpecialistId, createdBy, createdAfter, createdBefore, registrationYear);
-        Page<DossierResponseDTO> dossiers = dossierService.getDossiers(spec, pageable);
+        DossierSearchCriteria criteria = new DossierSearchCriteria(
+                id, status, departmentId, assignedSpecialistId, createdBy, actualCreatedAfter, actualCreatedBefore, registrationNumber, cnp, name
+        );
+        Page<DossierResponseDTO> dossiers = dossierService.getDossiers(criteria, pageable, currentUser);
         return ResponseEntity.ok(dossiers);
     }
 

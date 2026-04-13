@@ -201,6 +201,78 @@ class DossierIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
+    void getDossiers_shouldSupportMetadataFiltering() throws Exception {
+        setTenantId(testInstitution.getId());
+        Dossier dossier1 = Dossier.builder()
+                .status(DossierStatus.DRAFT)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+
+        com.isdox.back.domain.Document doc1 = com.isdox.back.domain.Document.builder()
+                .originalFilename("id.pdf")
+                .storagePath("path/to/id.pdf")
+                .role(com.isdox.back.domain.enums.DocumentRole.EXTERNAL_ATTACHMENT)
+                .uploader(operatorUser)
+                .dossier(dossier1)
+                .metadata(java.util.List.of(
+                        new com.isdox.back.domain.DocumentMetadataField("cnp", "1234567890123", null),
+                        new com.isdox.back.domain.DocumentMetadataField("name", "John Doe", null)
+                ))
+                .build();
+        dossier1.getDocuments().add(doc1);
+        dossierRepository.save(dossier1);
+
+        Dossier dossier2 = Dossier.builder()
+                .status(DossierStatus.IN_WORK)
+                .createdAt(Instant.now())
+                .createdBy(operatorUser.getId())
+                .institutionId(testInstitution.getId())
+                .build();
+
+        com.isdox.back.domain.Document doc2 = com.isdox.back.domain.Document.builder()
+                .originalFilename("id2.pdf")
+                .storagePath("path/to/id2.pdf")
+                .role(com.isdox.back.domain.enums.DocumentRole.EXTERNAL_ATTACHMENT)
+                .uploader(operatorUser)
+                .dossier(dossier2)
+                .metadata(java.util.List.of(
+                        new com.isdox.back.domain.DocumentMetadataField("cnp", "9876543210987", null),
+                        new com.isdox.back.domain.DocumentMetadataField("name", "Jane Smith", null)
+                ))
+                .build();
+        dossier2.getDocuments().add(doc2);
+        dossierRepository.save(dossier2);
+        clearTenant();
+
+        // Filter by CNP
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers")
+                        .param("cnp", "1234567890123")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(dossier1.getId().toString()));
+
+        // Filter by Name (Case-insensitive via regex flag in specification)
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers")
+                        .param("name", "jane smith")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(dossier2.getId().toString()));
+
+        // Filter by non-existent CNP
+        mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/dossiers")
+                        .param("cnp", "0000000000000")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + operatorToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(0));
+    }
+
+    @Test
     void deleteDossier_shouldSucceedForDraftDossier() throws Exception {
         setTenantId(testInstitution.getId());
         Dossier dossier = Dossier.builder()
