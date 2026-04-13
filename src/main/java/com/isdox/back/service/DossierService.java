@@ -1,12 +1,15 @@
 package com.isdox.back.service;
 
 import com.isdox.back.converter.DossierConverter;
+import com.isdox.back.domain.Department;
 import com.isdox.back.domain.Document;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.AuditAction;
 import com.isdox.back.domain.enums.DossierStatus;
+import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
+import com.isdox.back.dto.dossier.DossierSearchCriteria;
 import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.DossierNotFoundException;
 import com.isdox.back.exception.UnauthorizedActionException;
@@ -64,9 +67,19 @@ public class DossierService {
     }
 
     @Transactional(readOnly = true)
-    public Page<DossierResponseDTO> getDossiers(DossierSpecification spec, Pageable pageable) {
+    public Page<DossierResponseDTO> getDossiers(DossierSearchCriteria criteria, Pageable pageable, SecurityUser currentUser) {
         log.info("Fetching dossiers with filters");
 
+        List<UUID> userDepartmentIds = new ArrayList<>();
+        if (currentUser.getUser().getRoles().contains(UserRole.SPECIALIST)) {
+            User managedUser = userRepository.findById(currentUser.getUser().getId())
+                    .orElseThrow(() -> new UnauthorizedActionException("User not found"));
+            userDepartmentIds = managedUser.getDepartments().stream()
+                    .map(Department::getId)
+                    .toList();
+        }
+
+        DossierSpecification spec = new DossierSpecification(criteria, currentUser.getUser(), userDepartmentIds);
         Page<Dossier> dossiers = dossierRepository.findAll(spec, pageable);
 
         return dossiers.map(DossierConverter::toDossierResponseDTO);
