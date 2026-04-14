@@ -46,6 +46,9 @@ clients:
   classification:
     base-url: http://ai-service:8000
     mock-enabled: true
+  llm:
+    base-url: http://localhost:8004
+    mock-enabled: true
 
 logging:
   level:
