@@ -50,23 +50,21 @@ public class ChatService {
         return toChatSessionResponseDTO(savedSession);
     }
 
-    @Transactional
     public ChatResponseDTO processMessage(UUID sessionId, String content, User user) {
         log.info("Processing chat message for Session {} and User {}", sessionId, user.getId());
 
         ChatSession session = chatSessionValidator.getAndValidateSessionOwnership(sessionId, user);
-        
+
         saveUserMessage(session, content);
-        
+
         LlmRagResponseDTO aiResponse = getAiResponse(content, user);
-        
+
         List<Dossier> referencedDossiers = fetchReferencedDossiers(aiResponse);
-        
+
         saveAiMessage(session, aiResponse);
 
         return buildChatResponse(aiResponse, referencedDossiers);
     }
-
     private void saveUserMessage(ChatSession session, String content) {
         ChatMessage userMessage = ChatMessage.builder()
                 .session(session)

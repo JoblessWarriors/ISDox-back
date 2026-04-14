@@ -47,6 +47,8 @@ public class ChatController {
             description = "Sends a prompt to the AI and receives text and referenced dossiers",
             responses = {
                     @ApiResponse(responseCode = "200", description = "AI Response successfully generated"),
+                    @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                    @ApiResponse(responseCode = "403", description = "Not authorized to access this session", content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
                     @ApiResponse(responseCode = "404", description = "Chat session not found", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             }
     )
