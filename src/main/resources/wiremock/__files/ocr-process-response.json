@@ -1,0 +1,1519 @@
+{
+  "text": "Către,\nPrimarul Municipiului Timişoara\nCERERE\nPENTRU EMITEREA AUTORIZATIEI DE CONSTRUIRE / DESFIINTARE\nSubsemnatul -)HERBAILILIANA-DANIELA\nCNP2681217200012cu domiciliul²/ sediul\nIn județu!H'Smunicipiul/orasul/comuna_HSAAsatul\nsectorul\ncod poştal\nstrada BASARABA\nnr._32,bl.\n, sc.__,et._, ap.____, telefon/fax\ne-mail\nin calitate de/reprezentant al\nCUI\n1\nIn conformitate cu prevederile Legii nr. 50/1991, privind autorizarea executări jucrărilor de construcții,\nrepublicată, cu modificările și completärile ulterioare, solicit emiterea autorizațiel de construire/desfințare\npentru imobilul - teren şi/sau construcții- situat în județulTs\n, municipiul/oraşul/comuna\nTIHISOARA,satul\n)\nsectorul\n-\n_, cod poștal\nstr. Arthur Rubinstein\nnr._25, bl., sc., et._, ap._\nCartea funciară3). 40\nFişa bunului imobil\nsau nr. cadastral\nÎn vederea executări lucrărilor de *4):\nEIAJARE CASA EXISTENTA DPTPTE\nREZULIAND CASA PI. HAX. 2 FAMIL\nTU REGIM DE INALTIME DO+P+ 2E\nin valoare de\n5).\nDocumentația tehnicã - D.T. pentru autorizarea executări lucrärilor de construire (D.T.A.C. + D.T.O.E.),\nrespectiv desființarea construcților (D.T.A.D.) nr.)2O\ndin2014\na fost elaborată\nde s. Fabiica deproiece .cu sediul in judetulitis\nmunicipiul/oraşul/comuna\nITMISOARA\n, sectorul/satul\ncod poştal\n,str.PetroMaior\nnr.2, bl., sc.\n_ et. ap.respectiv de _RACU SAINarhitect/conductor arhitect cu drept de\nsemnătură, Inscris în Tabloul Național al Arhitecților cu nr.26\n, in conformitate cu prevederile\nLegii nr. 184/2001 privind organizarea și exercitarea profesiei de arhitect, republicată, aflat in evidența Filialei\nteritorialeARTIMIS\na Ordinului Arhitecțitor din România. Proiectul de arhitecturã din\ncadrul Documentației tehnice - D.T. (D.T.A.C. + D.T.O.E.) a fost luat În evidenta Filialei teritoriale\nTTHIS\n_ a Ordinului Arhitecților din România cu nr.\ndin\n\") Se completeazã, după caz:\n-preşedintele consiliului judetean;\n- primarul general sl municipiutui Bucuresti\n- primarul sectorului .. al municipiului. Bucureşti;\n- primarul municipiului:\n-primarul oraşului;\n-primarul comunei\n1",
+  "boxes": [
+    {
+      "text": "Către,",
+      "confidence": 0.9924300312995911,
+      "bbox": [
+        [
+          178,
+          84
+        ],
+        [
+          237,
+          88
+        ],
+        [
+          235,
+          113
+        ],
+        [
+          176,
+          109
+        ]
+      ]
+    },
+    {
+      "text": "Primarul Municipiului Timişoara",
+      "confidence": 0.9945110082626343,
+      "bbox": [
+        [
+          250,
+          110
+        ],
+        [
+          499,
+          112
+        ],
+        [
+          499,
+          132
+        ],
+        [
+          249,
+          129
+        ]
+      ]
+    },
+    {
+      "text": "CERERE",
+      "confidence": 0.9887204766273499,
+      "bbox": [
+        [
+          356,
+          154
+        ],
+        [
+          442,
+          156
+        ],
+        [
+          441,
+          181
+        ],
+        [
+          355,
+          179
+        ]
+      ]
+    },
+    {
+      "text": "PENTRU EMITEREA AUTORIZATIEI DE CONSTRUIRE / DESFIINTARE",
+      "confidence": 0.977651059627533,
+      "bbox": [
+        [
+          196,
+          182
+        ],
+        [
+          600,
+          184
+        ],
+        [
+          600,
+          205
+        ],
+        [
+          196,
+          203
+        ]
+      ]
+    },
+    {
+      "text": "Subsemnatul -)HERBAILILIANA-DANIELA",
+      "confidence": 0.8182089328765869,
+      "bbox": [
+        [
+          105,
+          223
+        ],
+        [
+          619,
+          223
+        ],
+        [
+          619,
+          246
+        ],
+        [
+          105,
+          246
+        ]
+      ]
+    },
+    {
+      "text": "CNP2681217200012cu domiciliul²/ sediul",
+      "confidence": 0.8311092257499695,
+      "bbox": [
+        [
+          70,
+          247
+        ],
+        [
+          488,
+          247
+        ],
+        [
+          488,
+          267
+        ],
+        [
+          70,
+          267
+        ]
+      ]
+    },
+    {
+      "text": "In județu!H'Smunicipiul/orasul/comuna_HSAAsatul",
+      "confidence": 0.8876947164535522,
+      "bbox": [
+        [
+          65,
+          267
+        ],
+        [
+          589,
+          265
+        ],
+        [
+          589,
+          289
+        ],
+        [
+          65,
+          291
+        ]
+      ]
+    },
+    {
+      "text": "sectorul",
+      "confidence": 0.9998480081558228,
+      "bbox": [
+        [
+          68,
+          292
+        ],
+        [
+          125,
+          292
+        ],
+        [
+          125,
+          309
+        ],
+        [
+          68,
+          309
+        ]
+      ]
+    },
+    {
+      "text": "cod poştal",
+      "confidence": 0.941586971282959,
+      "bbox": [
+        [
+          169,
+          292
+        ],
+        [
+          256,
+          292
+        ],
+        [
+          256,
+          308
+        ],
+        [
+          169,
+          308
+        ]
+      ]
+    },
+    {
+      "text": "strada BASARABA",
+      "confidence": 0.9755914807319641,
+      "bbox": [
+        [
+          339,
+          291
+        ],
+        [
+          520,
+          291
+        ],
+        [
+          520,
+          307
+        ],
+        [
+          339,
+          307
+        ]
+      ]
+    },
+    {
+      "text": "nr._32,bl.",
+      "confidence": 0.8117769360542297,
+      "bbox": [
+        [
+          618,
+          289
+        ],
+        [
+          728,
+          289
+        ],
+        [
+          728,
+          312
+        ],
+        [
+          618,
+          312
+        ]
+      ]
+    },
+    {
+      "text": ", sc.__,et._, ap.____, telefon/fax",
+      "confidence": 0.8569723963737488,
+      "bbox": [
+        [
+          95,
+          311
+        ],
+        [
+          352,
+          311
+        ],
+        [
+          352,
+          331
+        ],
+        [
+          95,
+          331
+        ]
+      ]
+    },
+    {
+      "text": "e-mail",
+      "confidence": 0.99788498878479,
+      "bbox": [
+        [
+          514,
+          313
+        ],
+        [
+          562,
+          310
+        ],
+        [
+          563,
+          331
+        ],
+        [
+          515,
+          334
+        ]
+      ]
+    },
+    {
+      "text": "in calitate de/reprezentant al",
+      "confidence": 0.9855467081069946,
+      "bbox": [
+        [
+          102,
+          333
+        ],
+        [
+          288,
+          332
+        ],
+        [
+          288,
+          350
+        ],
+        [
+          102,
+          351
+        ]
+      ]
+    },
+    {
+      "text": "CUI",
+      "confidence": 0.9781877398490906,
+      "bbox": [
+        [
+          65,
+          352
+        ],
+        [
+          102,
+          352
+        ],
+        [
+          102,
+          372
+        ],
+        [
+          65,
+          372
+        ]
+      ]
+    },
+    {
+      "text": "1",
+      "confidence": 0.3785208761692047,
+      "bbox": [
+        [
+          131,
+          352
+        ],
+        [
+          154,
+          352
+        ],
+        [
+          154,
+          368
+        ],
+        [
+          131,
+          368
+        ]
+      ]
+    },
+    {
+      "text": "In conformitate cu prevederile Legii nr. 50/1991, privind autorizarea executări jucrărilor de construcții,",
+      "confidence": 0.9672327041625977,
+      "bbox": [
+        [
+          102,
+          374
+        ],
+        [
+          723,
+          376
+        ],
+        [
+          723,
+          393
+        ],
+        [
+          102,
+          390
+        ]
+      ]
+    },
+    {
+      "text": "republicată, cu modificările și completärile ulterioare, solicit emiterea autorizațiel de construire/desfințare",
+      "confidence": 0.963013231754303,
+      "bbox": [
+        [
+          66,
+          393
+        ],
+        [
+          725,
+          394
+        ],
+        [
+          725,
+          414
+        ],
+        [
+          66,
+          413
+        ]
+      ]
+    },
+    {
+      "text": "pentru imobilul - teren şi/sau construcții- situat în județulTs",
+      "confidence": 0.9392179250717163,
+      "bbox": [
+        [
+          66,
+          415
+        ],
+        [
+          498,
+          412
+        ],
+        [
+          498,
+          432
+        ],
+        [
+          66,
+          435
+        ]
+      ]
+    },
+    {
+      "text": ", municipiul/oraşul/comuna",
+      "confidence": 0.9425452947616577,
+      "bbox": [
+        [
+          560,
+          416
+        ],
+        [
+          724,
+          417
+        ],
+        [
+          724,
+          434
+        ],
+        [
+          560,
+          433
+        ]
+      ]
+    },
+    {
+      "text": "TIHISOARA,satul",
+      "confidence": 0.8795488476753235,
+      "bbox": [
+        [
+          71,
+          434
+        ],
+        [
+          287,
+          435
+        ],
+        [
+          287,
+          455
+        ],
+        [
+          71,
+          454
+        ]
+      ]
+    },
+    {
+      "text": ")",
+      "confidence": 0.9656822085380554,
+      "bbox": [
+        [
+          332,
+          442
+        ],
+        [
+          343,
+          442
+        ],
+        [
+          343,
+          451
+        ],
+        [
+          332,
+          451
+        ]
+      ]
+    },
+    {
+      "text": "sectorul",
+      "confidence": 0.9460378289222717,
+      "bbox": [
+        [
+          421,
+          437
+        ],
+        [
+          499,
+          437
+        ],
+        [
+          499,
+          455
+        ],
+        [
+          421,
+          455
+        ]
+      ]
+    },
+    {
+      "text": "-",
+      "confidence": 0.9814644455909729,
+      "bbox": [
+        [
+          514,
+          440
+        ],
+        [
+          530,
+          440
+        ],
+        [
+          530,
+          452
+        ],
+        [
+          514,
+          452
+        ]
+      ]
+    },
+    {
+      "text": "_, cod poștal",
+      "confidence": 0.91377192735672,
+      "bbox": [
+        [
+          559,
+          437
+        ],
+        [
+          665,
+          439
+        ],
+        [
+          664,
+          457
+        ],
+        [
+          558,
+          455
+        ]
+      ]
+    },
+    {
+      "text": "str. Arthur Rubinstein",
+      "confidence": 0.9209104180335999,
+      "bbox": [
+        [
+          67,
+          456
+        ],
+        [
+          317,
+          456
+        ],
+        [
+          317,
+          476
+        ],
+        [
+          67,
+          476
+        ]
+      ]
+    },
+    {
+      "text": "nr._25, bl., sc., et._, ap._",
+      "confidence": 0.7908868789672852,
+      "bbox": [
+        [
+          391,
+          457
+        ],
+        [
+          693,
+          459
+        ],
+        [
+          693,
+          480
+        ],
+        [
+          391,
+          477
+        ]
+      ]
+    },
+    {
+      "text": "Cartea funciară3). 40",
+      "confidence": 0.7926743626594543,
+      "bbox": [
+        [
+          67,
+          478
+        ],
+        [
+          334,
+          478
+        ],
+        [
+          334,
+          494
+        ],
+        [
+          67,
+          494
+        ]
+      ]
+    },
+    {
+      "text": "Fişa bunului imobil",
+      "confidence": 0.974065363407135,
+      "bbox": [
+        [
+          104,
+          499
+        ],
+        [
+          225,
+          499
+        ],
+        [
+          225,
+          516
+        ],
+        [
+          104,
+          516
+        ]
+      ]
+    },
+    {
+      "text": "sau nr. cadastral",
+      "confidence": 0.9964522123336792,
+      "bbox": [
+        [
+          425,
+          500
+        ],
+        [
+          536,
+          500
+        ],
+        [
+          536,
+          517
+        ],
+        [
+          425,
+          517
+        ]
+      ]
+    },
+    {
+      "text": "În vederea executări lucrărilor de *4):",
+      "confidence": 0.9532153606414795,
+      "bbox": [
+        [
+          103,
+          520
+        ],
+        [
+          336,
+          520
+        ],
+        [
+          336,
+          537
+        ],
+        [
+          103,
+          537
+        ]
+      ]
+    },
+    {
+      "text": "EIAJARE CASA EXISTENTA DPTPTE",
+      "confidence": 0.8736459016799927,
+      "bbox": [
+        [
+          131,
+          536
+        ],
+        [
+          625,
+          537
+        ],
+        [
+          625,
+          560
+        ],
+        [
+          131,
+          559
+        ]
+      ]
+    },
+    {
+      "text": "REZULIAND CASA PI. HAX. 2 FAMIL",
+      "confidence": 0.8874983191490173,
+      "bbox": [
+        [
+          140,
+          559
+        ],
+        [
+          616,
+          560
+        ],
+        [
+          616,
+          579
+        ],
+        [
+          140,
+          578
+        ]
+      ]
+    },
+    {
+      "text": "TU REGIM DE INALTIME DO+P+ 2E",
+      "confidence": 0.8949642181396484,
+      "bbox": [
+        [
+          141,
+          578
+        ],
+        [
+          580,
+          580
+        ],
+        [
+          580,
+          601
+        ],
+        [
+          141,
+          599
+        ]
+      ]
+    },
+    {
+      "text": "in valoare de",
+      "confidence": 0.9731671214103699,
+      "bbox": [
+        [
+          102,
+          624
+        ],
+        [
+          192,
+          624
+        ],
+        [
+          192,
+          641
+        ],
+        [
+          102,
+          641
+        ]
+      ]
+    },
+    {
+      "text": "5).",
+      "confidence": 0.8503759503364563,
+      "bbox": [
+        [
+          196,
+          618
+        ],
+        [
+          220,
+          624
+        ],
+        [
+          215,
+          644
+        ],
+        [
+          191,
+          638
+        ]
+      ]
+    },
+    {
+      "text": "Documentația tehnicã - D.T. pentru autorizarea executări lucrärilor de construire (D.T.A.C. + D.T.O.E.),",
+      "confidence": 0.9688354134559631,
+      "bbox": [
+        [
+          100,
+          642
+        ],
+        [
+          721,
+          644
+        ],
+        [
+          721,
+          663
+        ],
+        [
+          100,
+          661
+        ]
+      ]
+    },
+    {
+      "text": "respectiv desființarea construcților (D.T.A.D.) nr.)2O",
+      "confidence": 0.880177915096283,
+      "bbox": [
+        [
+          63,
+          663
+        ],
+        [
+          435,
+          662
+        ],
+        [
+          435,
+          683
+        ],
+        [
+          63,
+          684
+        ]
+      ]
+    },
+    {
+      "text": "din2014",
+      "confidence": 0.9974909424781799,
+      "bbox": [
+        [
+          474,
+          665
+        ],
+        [
+          570,
+          665
+        ],
+        [
+          570,
+          683
+        ],
+        [
+          474,
+          683
+        ]
+      ]
+    },
+    {
+      "text": "a fost elaborată",
+      "confidence": 0.9824457764625549,
+      "bbox": [
+        [
+          626,
+          665
+        ],
+        [
+          721,
+          665
+        ],
+        [
+          721,
+          682
+        ],
+        [
+          626,
+          682
+        ]
+      ]
+    },
+    {
+      "text": "de s. Fabiica deproiece .cu sediul in judetulitis",
+      "confidence": 0.8183640241622925,
+      "bbox": [
+        [
+          63,
+          682
+        ],
+        [
+          601,
+          683
+        ],
+        [
+          601,
+          707
+        ],
+        [
+          63,
+          706
+        ]
+      ]
+    },
+    {
+      "text": "municipiul/oraşul/comuna",
+      "confidence": 0.9718513488769531,
+      "bbox": [
+        [
+          66,
+          709
+        ],
+        [
+          220,
+          709
+        ],
+        [
+          220,
+          723
+        ],
+        [
+          66,
+          723
+        ]
+      ]
+    },
+    {
+      "text": "ITMISOARA",
+      "confidence": 0.8370100855827332,
+      "bbox": [
+        [
+          237,
+          704
+        ],
+        [
+          392,
+          704
+        ],
+        [
+          392,
+          724
+        ],
+        [
+          237,
+          724
+        ]
+      ]
+    },
+    {
+      "text": ", sectorul/satul",
+      "confidence": 0.9600295424461365,
+      "bbox": [
+        [
+          483,
+          708
+        ],
+        [
+          576,
+          708
+        ],
+        [
+          576,
+          725
+        ],
+        [
+          483,
+          725
+        ]
+      ]
+    },
+    {
+      "text": "cod poştal",
+      "confidence": 0.9640153646469116,
+      "bbox": [
+        [
+          65,
+          728
+        ],
+        [
+          134,
+          728
+        ],
+        [
+          134,
+          745
+        ],
+        [
+          65,
+          745
+        ]
+      ]
+    },
+    {
+      "text": ",str.PetroMaior",
+      "confidence": 0.867375910282135,
+      "bbox": [
+        [
+          221,
+          726
+        ],
+        [
+          386,
+          723
+        ],
+        [
+          386,
+          743
+        ],
+        [
+          221,
+          747
+        ]
+      ]
+    },
+    {
+      "text": "nr.2, bl., sc.",
+      "confidence": 0.8577941060066223,
+      "bbox": [
+        [
+          554,
+          723
+        ],
+        [
+          722,
+          725
+        ],
+        [
+          722,
+          748
+        ],
+        [
+          553,
+          746
+        ]
+      ]
+    },
+    {
+      "text": "_ et. ap.respectiv de _RACU SAINarhitect/conductor arhitect cu drept de",
+      "confidence": 0.8983422517776489,
+      "bbox": [
+        [
+          76,
+          743
+        ],
+        [
+          723,
+          742
+        ],
+        [
+          723,
+          769
+        ],
+        [
+          76,
+          770
+        ]
+      ]
+    },
+    {
+      "text": "semnătură, Inscris în Tabloul Național al Arhitecților cu nr.26",
+      "confidence": 0.9493060111999512,
+      "bbox": [
+        [
+          61,
+          768
+        ],
+        [
+          483,
+          765
+        ],
+        [
+          483,
+          786
+        ],
+        [
+          61,
+          789
+        ]
+      ]
+    },
+    {
+      "text": ", in conformitate cu prevederile",
+      "confidence": 0.974559485912323,
+      "bbox": [
+        [
+          536,
+          769
+        ],
+        [
+          720,
+          770
+        ],
+        [
+          720,
+          787
+        ],
+        [
+          536,
+          786
+        ]
+      ]
+    },
+    {
+      "text": "Legii nr. 184/2001 privind organizarea și exercitarea profesiei de arhitect, republicată, aflat in evidența Filialei",
+      "confidence": 0.9756514430046082,
+      "bbox": [
+        [
+          65,
+          791
+        ],
+        [
+          721,
+          791
+        ],
+        [
+          721,
+          808
+        ],
+        [
+          65,
+          808
+        ]
+      ]
+    },
+    {
+      "text": "teritorialeARTIMIS",
+      "confidence": 0.8462020754814148,
+      "bbox": [
+        [
+          63,
+          810
+        ],
+        [
+          258,
+          810
+        ],
+        [
+          258,
+          829
+        ],
+        [
+          63,
+          829
+        ]
+      ]
+    },
+    {
+      "text": "a Ordinului Arhitecțitor din România. Proiectul de arhitecturã din",
+      "confidence": 0.9621122479438782,
+      "bbox": [
+        [
+          310,
+          811
+        ],
+        [
+          720,
+          812
+        ],
+        [
+          720,
+          828
+        ],
+        [
+          310,
+          827
+        ]
+      ]
+    },
+    {
+      "text": "cadrul Documentației tehnice - D.T. (D.T.A.C. + D.T.O.E.) a fost luat În evidenta Filialei teritoriale",
+      "confidence": 0.9737832546234131,
+      "bbox": [
+        [
+          64,
+          831
+        ],
+        [
+          720,
+          832
+        ],
+        [
+          720,
+          849
+        ],
+        [
+          64,
+          848
+        ]
+      ]
+    },
+    {
+      "text": "TTHIS",
+      "confidence": 0.7251690626144409,
+      "bbox": [
+        [
+          77,
+          847
+        ],
+        [
+          157,
+          847
+        ],
+        [
+          157,
+          872
+        ],
+        [
+          77,
+          872
+        ]
+      ]
+    },
+    {
+      "text": "_ a Ordinului Arhitecților din România cu nr.",
+      "confidence": 0.9711713194847107,
+      "bbox": [
+        [
+          177,
+          852
+        ],
+        [
+          460,
+          853
+        ],
+        [
+          460,
+          870
+        ],
+        [
+          177,
+          869
+        ]
+      ]
+    },
+    {
+      "text": "din",
+      "confidence": 0.9996150135993958,
+      "bbox": [
+        [
+          538,
+          854
+        ],
+        [
+          565,
+          854
+        ],
+        [
+          565,
+          870
+        ],
+        [
+          538,
+          870
+        ]
+      ]
+    },
+    {
+      "text": "\") Se completeazã, după caz:",
+      "confidence": 0.8963597416877747,
+      "bbox": [
+        [
+          64,
+          906
+        ],
+        [
+          188,
+          906
+        ],
+        [
+          188,
+          918
+        ],
+        [
+          64,
+          918
+        ]
+      ]
+    },
+    {
+      "text": "-preşedintele consiliului judetean;",
+      "confidence": 0.861735999584198,
+      "bbox": [
+        [
+          99,
+          915
+        ],
+        [
+          241,
+          914
+        ],
+        [
+          241,
+          927
+        ],
+        [
+          99,
+          928
+        ]
+      ]
+    },
+    {
+      "text": "- primarul general sl municipiutui Bucuresti",
+      "confidence": 0.869733452796936,
+      "bbox": [
+        [
+          99,
+          924
+        ],
+        [
+          278,
+          923
+        ],
+        [
+          278,
+          936
+        ],
+        [
+          99,
+          937
+        ]
+      ]
+    },
+    {
+      "text": "- primarul sectorului .. al municipiului. Bucureşti;",
+      "confidence": 0.7443907856941223,
+      "bbox": [
+        [
+          99,
+          934
+        ],
+        [
+          337,
+          934
+        ],
+        [
+          337,
+          947
+        ],
+        [
+          99,
+          947
+        ]
+      ]
+    },
+    {
+      "text": "- primarul municipiului:",
+      "confidence": 0.9036832451820374,
+      "bbox": [
+        [
+          99,
+          943
+        ],
+        [
+          196,
+          943
+        ],
+        [
+          196,
+          956
+        ],
+        [
+          99,
+          956
+        ]
+      ]
+    },
+    {
+      "text": "-primarul oraşului;",
+      "confidence": 0.9203459024429321,
+      "bbox": [
+        [
+          98,
+          954
+        ],
+        [
+          179,
+          953
+        ],
+        [
+          179,
+          964
+        ],
+        [
+          98,
+          965
+        ]
+      ]
+    },
+    {
+      "text": "-primarul comunei",
+      "confidence": 0.8969681262969971,
+      "bbox": [
+        [
+          100,
+          963
+        ],
+        [
+          179,
+          962
+        ],
+        [
+          179,
+          973
+        ],
+        [
+          100,
+          974
+        ]
+      ]
+    },
+    {
+      "text": "1",
+      "confidence": 0.9988253712654114,
+      "bbox": [
+        [
+          388,
+          991
+        ],
+        [
+          396,
+          991
+        ],
+        [
+          396,
+          1000
+        ],
+        [
+          388,
+          1000
+        ]
+      ]
+    }
+  ],
+  "metadata": {
+    "filename": "cerere.jpg",
+    "content_type": "image/jpeg",
+    "preprocessed": true,
+    "num_boxes": 65,
+    "lang": "ro",
+    "source": "document_service",
+    "document_type": "jpg",
+    "total_pages": 1,
+    "pages": [
+      {
+        "page_number": 1,
+        "sensitive_elements": {
+          "stamps": [
+            {
+              "class_id": 0,
+              "class_name": "stamp",
+              "confidence": 0.8169,
+              "bbox": [
+                666.19,
+                377.45,
+                743.88,
+                456.89
+              ],
+              "bbox_norm": [
+                0.7903,
+                0.7189,
+                0.8824,
+                0.8703
+              ],
+              "image_extracted": "8vLy8PDw8vLy7u7u7e3t7u7u7u7u7u7s7O3n7e7m7O7j7vDl7e3j7Ozi7Ozi7e3j7e3l7Ozk7ezn7ezo8e3q7+vq8e3u7urr8Ors8Ofs8Ofs8Oru7+ru9fP28vH27/D08vH27u7w7+/x8fHz8vDz8+7y8uzw7Oft8ev18u/48fD48/L67+708fL28vTz7vDt7vDr7e/q7+7p7+/n7+zj8O3k7u7m7e3l7O3n7e7o6+zm7e7p7e7p7+/t7u7u7Ozs7+3u7evs7e3t7u7u6+vp7+/t7Ozs7e3t7+/v7Ozs7u7u7u7u7e3t7+/v8PDw8PDw7+/v7e3t7e3t7e3t7e3t7Ozs6+3q6uvm6uvl6+rl7e7m6enf7e3j7+zj6+vh6+vh7uvk8Ovl8+rl8ujm8ujn8efo+O3z+O3z9+7z9ezx8+3x6ePn7+nr8Ovv8O7x8e/06+nu7ezy8O/17u/07O/25ez05+355vD65PH55fL44+7w6fPy8Pn07fTt7/Tt7fDp6+7l7O3l6+zk6uzh6+3i6Orf7O7h7O7h7Ozg7e3l6uvm7e3r6urq6+vr7e3t7Ozs7Ozs7Ozs7Ozs7Ozs6+vr6+vr7e3t6+vr7Ozs7u7u6urq7u7u7+/t7e3t7+/v7e3v7e3t7u7u7u7u7e3t7O3v7Ozs7u7u7u3r7O3o7e7o7u7m7+zj7e3j7+zj8e3k9O3l9uvl9uvn9urq8ujp+O3z+O729/D39vH39O/1+fT7+fL59/L58/L67e317u747O/44OTv3eTu3+nz3+342+v60+Xz1ur12+/45fj+1uXo4vDw6PLx6/Tx6O7q6/Ht6vHq6/Lr6vHp7PLm6O7g7vDj7e/h7u/h7+/j7u3o7u/q7u7u7e3t7+/v7e3t7e3t7u7u7e3t7+/v7e3t7e3t7u7u7Ozs7u7u7e3t7e3t7+/v6urq6+vr6urq7Ozs7Ozs7Ozs7e3v7e3v7Ovw7Ovw7Ovw7Ovw7Ozu6+vp6+rm7Ozk7e3j7+3h7+vg8+zi8ufj8ufl8+no8Ofq8u3x9PL37/D07/L38PD65eTy4+X04OPy0tjoxMvbusPSrbbFm6e1i5ioh5eniZqsk6W5kaa5m7DDrMHStcjWyNrm2efy3erz4Orz3eju5vH15/Pz5vLw5fLr5/Pp5e3i6+/h7e/h7O3f7e7g7e3j7ezn7Ozq6+vr7Ozq7Ozs6+vr7Ozu6+vr7Ozs6+vr6urq7e3t6+vr6+vr7Ozs6enp7e3t7u7u7e3t7u7u7u7u7Ozs7u7u7e3v7Ovw7u3z6Ofv8u/44+Lq6unv7u7w7u3r7Ozk6+vh7u7i8Ozh8e3k8enn7ujo7enq5+Xo7/D17/T65ez04erztrzKj5aocniOX2d+UFtxRVFnQVBjQ1JlRldpQlVmQVNnRlhsSF1yRVlxQlRsQFJqQVNnR1hqWWh7aneIgIudprLAzdnl1+bt3+7z4fHx5/Px5u/q6/Dq6uvj6ebd7uvi7+zl7u3o7e3r7Ozs7e3r7e3t7Ozs7e3t7Ozs7u7u7Ozs7e3t7u7u6+vr7e3t7e3t7Ozs7u7u7e3t7e3t7e3t7e3t7e3t7+/v7+/x7u3y8O309fL76OLu8e759fT67e3v7Ozq7O3n7e3l7+/l6uri3dzY9/f57e7z5uvx5u315e34zNbinKW0XGV2OENXLDdNN0FcTFdzbXuWanqUdIaefI6kfJGmdImccoSYcoSYcYOZcIKab3+ZcYGbdIKcZHOKX2uDSVVrOENZN0JWUV5vf4+fscHQzNzp3+z16fL57O/06enr8uzs/fXz9O7u7+vq7evs6+vr7+3u7+3u7e3t7u7u7Ozs7u7s7e3t7e3t7u7u7Ozs7Ozs7+/v6+vr7+/v7Ozs7e3t7Ozs6urq6+vr7e3t7Ozu7u3y5uPu+vb/4t7s6ub04+Lq7u3y7e3r7O3n6+vj7O3l6+zm8vb14+js3ebt2uTu5PD8oa+8SldoOEVYNEBWQU1naHaRaniVa3qXY3KPU2N9TmB4TmB0SVxtQlVjRlhmSVloRlZlSFdqTVxzUWB3UmF4Xm2EbnyWcX+Za3ePWWV9P05lPEtgSllug5Kly9fnyNDd3uDt7+344tvj6d/n7+nt8Ovv7evu7Ozs7+3u7Orr6+vr7Ozs6+vp7e3r7Ozs7Ozs7e3t6+vr7Ozs7Ozs6urq7e3t7u3r7+7s7u7s7u7s7O7r7vDv7e7y7e318fD+29jpvbrL8vD+5OLt8/L37u7s6uvl7Ozk7/Dq6u/r7vb45e715e/5vcnXb3uLOEdaNURZQ1FrXmyHdYSjWWiJTFt6QVBtSVlzYnKJgpOlkqKvkJ+mm6mssLu9qbS2qbe6qrnAlaawgZGgcYKSWmyAQ1VrQVNpTFx1Z3WPdYOda3qRVmV8SFRqYGh7hoyct7nI7uz649/t8Or28/D58O307u3y7Ozu7+/x7e3v7u7u7u7u7O7t7O7t7e3v7Ozs7u7u7e3r7u7u7+/v6+vr7+/v7ezo7e7p6+zn6uzn6e3s6e7x6O/36O7+3uD3d3mSZmd82drs4eHr8fHz7u7s7O3n6evm7PHt5e3v5O300t7qh5OjT1psMT1TRVVucoGeeomqZHSWQVF1VWWHb4CekKG7sMLYyNvszeDu1ufx0uDj1N7f7/n44evq1OLi3e3t4O/22OnzxtjmwNPkpLnKhpuuboCUUWJ2UF90bn2SiJSqb3yPQElaQklZY2Z3u73M6un56ej46Or36+737O/06uvt6uzr6evo7Ozq7e3r7O7t7vDv6+vt6enr7e3t6urq7Ozs7e3t6+vr7e3t6uvl6erl7/Lp5+7m3efm3+z05/T/y9b0h5G1PUVqdHuYz9bo5uvx5efm6Onk6evm6O7u3ujq2uTtq7fFWmV5NUFZVGB6Z3WSWGaJVGOKW2yXcIOtjqLHwtX1yd32laq/g5qqlKu50Ov2rMLNaniBkJuh2uXn4+7w5fP2zt3idIGJV2NvVmN0obLC1+r5yd/sp7vGv9Hdmam4gJCfXW18WWd0aXeEa3eFX2Z2Vl1viZCiv8bY09zr5O744+zz4+vt4efj5uvk6+7n6+7n6uro7e3t7e3v7Ozu7Ozu6+vr7Ozs7e3t6+vt7u7w7/Dr7+/t5ujl5+3t5/H70Nzyp7PZX2yZNEBwgo641N/74+//6fH06+/u8vfz7PDv2eLntsDKYm1/LztRRE9rhZKyXWqMQlB1VmWQo7TglafVW26ZQFR3ZHeVfpCoNUpdN05gepSjzOj2mbC+M0NQT1xl5O732uXr3+z0qLW+RE5YY2x7cHuNZHOGmKm5QFRfSV1mZ3mD0+Xx5vb/zt7rj5+sWGh1WGZzcn6OfoqaP0pcRlJigIyay9fj5vD55O7w4Onk5ezk6vDm7O/m7e3r8vLy7u7w7e3v7+/x7Ozu7+/v7e3t7Ozu7+/x6+vr6+rw5+fx3N/yyc/vd3+tSlKQOkOEQ0yDxND40t705vP83Obo5O3s5u/s5e3vxMzXUFhrLjhTO0Zmc4GmU2KLOkl0XW6ai5zKdIa0N0hzJzlfKTlbXG2Lf46rOkpjT2F5eY2ltMzkhZuyLTxPO0dXt8DP6vL/4ev1rbfBSlJfucLTztnvlqK4Ul9yOUlZZnaFUWNxnq+/ucraoLLA2ev5uszaaXuJWWl4gY6eeISSV2BvRlBcbniCz9ni5fDy8fv60dvT5+zl6e7n6evq6+zu7O3v6uvt6+vt6urq6+vt7Ozu6+vt7Ozu8O/19fP/6Ob7srPPYmWOTFOJVVyiWmGlYGeb0dz8xtLi6PX75vDy5e/x4Onu5O32bXWIMz1YQEptcX2jTVqGQE57f4/AkKDRUGGPTV6JZHaaQVFzM0Jjf46tqrjTS1lzLDtSQFBnm6/IY3SOLTlPNT1Qlpuv2+Dz4efzpau3U1lnrrXFsLbMiJCnPkZbg46i1+T1c4CRhZKjeoqaUWFxucvZ3e7+0+T0tMTUU2BwhI2ckJila3OAU1tmkJqj4uvy4evt7vf27fLu7/Hu7O3v7u/z7+7z7Ozu7+/x7Ozu7u7w7u7w7Ozu7u7w19Tnu7fQjoumY2SCdXmeqbDen6XjZmymfIGp6/H/1+Dp5O/x3unt2ebutr/OYmp/PkdmYmyQX2uTSFOAT1yJWmiXVmaXaHajP010WGeIp7bVwdDtcH+cYG6Jx9Pra3aMS1ZoYm+AeomeUl50ZGyBiY6kgIGW19bo6uz4wMPMU1diUVVhSUxfam+DP0VbnKS5sLjNXGR3XmZ5O0NWOEBTg46gX26Bs8LVz9zvwczeeoGRcHaEgoiWe4GPY2t2iJCbwcXO5Ofu6u3y7e7y6+rv7ezx7evw7Ozu7u7w7Ozu7e3v7e3v7Ozu7u3yrKi/aGR/eneSu73W2+L+1+H/q7PkTlSEkpe15ev75ezy2+Xn3ObvfIiWQEhdMjtYZnCUQU13Mz5rOUZzRlN/O0h0VGWRucjxW2iKLzpWM0JZoK/Ej561Qk5kiZWln6m1RE5YUF1mfoyXmqa0t77O4uX27On66eX06Ofv19ffo6athIeQiIqXt7rLSE1gQUhbTVVqS1JlPENVLzRHPEFUOD9RO0ZYr7zPgIufnKS34un7srnJZWt5Ymh2kpqnZmx6bXF9sLK+6ur08O/38/L65uXr5+Xo7Ozu7u7w6enr6+vt7Ozu6urs7ezxxcLXm5itvLvL2uDu4e7+3Oz/nKrNRU9yqKzFyczb5+v03OPrucHOOEBTMTlQVl98VF6CMDxmNUJuUl+LRlR5KjhbVWeLxtn5YnKLLTpNMz9PQktalZ+rY213nais0t7eoK+sv8/Mzt7d2+np4enr5+vu4uDl4t3j3tzh6unu4+Tp0tXc6/D22N/nk5uoVV5vWWBzb3aJNj1PNTtLMzdDMjhEZWx8dn+QQ0pdSlFkoam86PH/tL3MgouaeH+Pk5mpam1+amx7zs3b9/X/4N/n6+zx7Ozu7e3t7e3t7e3v7u7w7e3v7Ozu7+/x19Xi2Nbk8PD66vH52efy2uv9iJe4O0VopqrF6ez/8PP/zNLgeX6RLzVLUFp1U158NUFnUV+GeYeul6fLQlFuJzhSWmuFsMLYeIeaMz9NTFRfSlFbtrrDxc3QxM3K5/Tt4fHn3Ozi3+7n5fLr4ujk7Ozq9vDy+O/y7+nt6ujr7+/x3uLh4+fm5uzs4ervytPc1NzpsbjIWmFxPEJSODxIPkJOdHqKTlVnOT9VSlBmY26Cztvu3en5v8vbd36RlZquiIqhXF1ynJut7uz66ur07/D16ers6uzr7Ozs6+vt7Ozu6+vt6+vt7u7u8/Pz8fD17e7z5eny4Oz63Ov/iZW/O0NxpajR3N//x8vonKC5O0BWNz1VOEFeOUZogpC1iZe8Y3KTZXaQl6zBcoeYN0lXcoKPoKq0Z25419rjwMDI5OXq7fHy7vLx7PXw4/Dp5fLr5vLu7PXy8fPy9fHy8unu8ebs9Ovw7ujq9vXw8PLn6u7g6O7i7fTs6/Tx1t/k3OXuxcvZrLLCjZChYmV4RUpdQ0pdRUtliI+rmKS+iJeudYKVprHDwMjdhoykkpOxoaG9c3GHtbTE7+367+725ebo6uzr7e3v6+vt7Ozu7Ozu6urs7e3v8/Ts3t7c6uvv6Oz14Oz8ztz5jZfIQUh/jI/Cj5K9XWGEMTVSQERdQkhiQktqjZq8qrjbQVBvNENaVmd5epCdzOPrlqmvP05Rp7K0ztPX7O3y4+Lo7ezx8fL0+fv66vDu6/by4+7q6fTw5+3t8PDy8ezw9+319uvz9u3y9e/v7uvk7vDi6u3c5ena3OLU4+ri+P7+3eLo5eny6uz54uTzqKm7Q0lZX2Z5hYymj5i1TFhyOUhfS1hrVmFzuMDVyM7mlZaykZGtlpSqeXiKrq276ur07PDz7u/x7+/x7Ozu7+/x7u7w7ezx8O/09Pbp3d7Z6Onr6Oz32+b6zdf6ipPKPkSCW2CYREh3MzZZMjNPaGqDNztWeH+cwczqo7HOLz5VOEVVQlBZXXF4tc3RwNbUmK2oytfQ8Pn08PLx9/f58O/08vP37/D07PH06/P16PLz6fHz7vP27e7y7Orv8u307+jv8+7y9fHw6+rl7vDl6+3g7O7h7vHm6Ovk9Pbz6+zu5+Xq3tvi5uPsz83YjI6bTFFkdHqSbnaNOENXQk1fcn6OTVZno6q92+D0xsjdf4CUn56wbW9+bnB/zNDb5erw4eXo5+jq5+fp5uXq8vH26unv7ezy3t7c6unu9fX/7/L/4ej/tb7lZ3CpMzh4UFaQS09/LjNTUFRtXF53c3eQ09r20Nn2fIiiVWF3LDhGLDlBXnF4TWJlj6Wi4/bw6PXs8fjx8/X09/X49fP49vT59PP48vP18Pb27/X18PT19PX38/T29PP49/X69vT39/X49vT17O3o7/Dq7u/n9vfv9/jy9fbw9vb09/b08Orq8ejp8+rv7ejv1tbimJuqhYyfS1NmRk5hPEVWTVZnR1BhvsPW09np3N/wlZemmJqpjpCfWVxtjZOh3+bw5+zy7e7y8PDy6+rw7ez07ez08PD67Of70c3ky8nfm522bXOTaXKdWmCaP0WDVl2TLDNfXGKCeoCYWV50w8je0dbzqrHOWmWBO0dfS1ZoOERSN0VQZXN8wdPT3+/s6fTu8PXx8vDz8+708uvy9vD09/Py8/Lu8/Lu8vPu8vHt8/Lu8/Lu8/Lw9PPx8/Hy9PLz8vLy7Orr7+7s6+ro8vLw9PTy8vLw8vLw9vLv9evp8OXj7ePk8+3x7u315Ojz0djorrrKfoqaP0tbW2R1ZG1+ZWp9c3aHs7XE2dvonZ+soKOyio+iWmFzvcPP4OTt5ufs5+bs8fL36Ojw7Oz27Oz2q6TGgHmbVlFvaGmFqK/MyNH4p67iUFeOMDhnPkduh5KuQUxgqK/CnKG1SU9pNDtYa3aUW2mDOENXRlJieYKR3uvz1+Xm4u7q8Pby8vTx9PDx9O7y9Ovw9u3w9/Lu9vHr9fLr9fLr9PHq9fLr9PHq9PHs9fLt8vHt8/Pz8vL07Orr7+3u6+nq8vDx8/Pz8/Pz9PLz9PDt7uTi9uvn+O7t8evt5+bs6e327Pb/zdnlfoyZZXOAcXqLTFNlgomZZGp4XmBvubvKw8XUam1+n6S4gomciI6c6u758vL63t3j7u727e316+v17e33WE96WlJ3nJix297x5vH/1+P9lZ7FREt3LjhcbnmXWmZ+UF1ux9DhXmV4MDdRZW6NjJm5cH6ZXWl/TFhow83Z6fL55/Hw6O/o8PPs9PTs9vHt+fHv9Ovs9+/t9/Ls9/Pq9/Pq+fXs+PTr+fXs9vLp9fLr9vPs8/Lt9PTy8/Pz7e3t7u7u7+3u9PLz9fX18/Pz9fP09fHw6+bj+fHu+vLw+fX29/b829/o3Obv3uvz4e/4mqizUFlob3aG3eXwfIKQXWBxxsnc2NvseX+PeoGUqbDCcXeH2Nzo9/f/8PD47u726Ojw7Ovz7+/3npa919Dv7er74+fw4e720eHu0Nr1W2SDO0RhgY2nTVxvg5Oi0d3rW2N2QEdhu8Thoa/MPExmdoOW2eXxzNfd4Ojq8/n18Pbs8vXq9PTq9fLr9/Tv9O/s9PDv9PHs9PHq9vPu9fLr9vPs9fLr9fLt9fLt9fTv8vHt9PTy8/Pz7Ozs7u7u6+vr8vLy9PT08vLy9PLz8vDx8+/s8e3q7eno5ePk4+Tp7PP50tvg4vDz1eLonKmxTFRfdX2Ks7vGo6u4naK1tbzP3OP1oqm7c3qMrbLFeXyNoaOw5ubw8PD49PP74N/n6eju7ezx6eT65+Xy7/Dy7PXw1OTh4vT2laGvOENXQEthWmZ8doeX0+Xxt8XSeISUPUVcQ0pkX26FO0xgfYuY4e703ujp5u/q7vbr7fXo7fPl7PDi7vHm9Pfu8fHv7e/u7e7w7/Dy8PLx7vDv6+3s8fPy8vLy7e3t7u7u7e3t8/X06+3s7u7w5eXl8fHx7+/t8vLy8fHx8vLy8PDu7e3r8PDu6+3q7e/u7/X14Ojq7ff55vDy7Pb4y9TZlJujcXeDdXuJg4qaZG1+aHOFwMvdztrqo6q8dXiLk5SmdnSCv73K7uz36OXw7u317Ovw7e3t7Ovz8vL09fjv5vDl3u/n0OLiVGFqLjdIMj1RS1hrvM3dsMLOQVFeOUZWQ0tgRE9lVGN2i5ys0+Tu4/L17/n68vv24Ori4uzj6O/n7fTs8vny6vDs6/Tz4ens6e706O3z8/j89Pn86/P28fn88/j88vf7+fz/+Pz/8/T29/n4/f39+fn5+fv6/v///Pz89/n4+/367e/s8PXx9fr28vb19/379//96vPy9P795/Dv8fr5+f7/8/j83+PsZ217XGNzk5ytzdrryNjo5/T/4ej6pqm6o6KyWFVmjIiX9fH/6ufy9fT88PDy8fHv8/P18fPu4+nd4u3f4/LroK+yN0NRNj5TMjxVe4qf3fD/eo2bOEhVVWNwQE1eMD9Smq28wNPh4PP61ujss77Ex9LW4u3x5/L23+ru3unt6vX75fD23uvz4/D46/b87fj85O306fT65/X45vT31uTn4+7y4erv3OHl8fX47/Hw4ODg5OTk6Ojo5eXl9Pb15ujl5+no7vLx2+Hf2+Th4erp4ern5u/s2uPe6fLt4erl2+Hd5urp2t7htrnAaW15ZGp6fYSWdoGTb36Rvsvc1Nvry87dl5ambWp7eXaH5uTy6efy7e7z7e7w7e/q6+zn8PPs9/3v6/Xq09/dcX6GMTlOTlVxQElooK7L2Oj/cIOUWGh46fb/pLHEQ1Jlg5Wj2Oz35fj/sL/GRE5XXmhyydXh1uLwaXN/ZnB8p7PBqLTEnKq3yNbhl6Ssl6SqqbO8ztvj4vH45fb95/j/4fD31N7n09ri7PH19/j86+zu9PX38fHz9fb49vf59/j69vr99Pn88vr89Pz+8Pr78fv68fv68Pv38/z38vv27PLw7fHy6ezx4OPsi4+bV11tSU5hRk5hVWJ1tMHS3+f08/f/j46ek5Chcm+AurnH7u766uvw7e7w7/Hs5ufh5Ofe7PLm5O7mrre8Vl1vLTJQcXWbPkNtqLHauMXnna3HOUlgiZitoavEWGN5dIGRz+Dq3ev0fYqTMDhDMjxIhI+hqLPHNj1PMThKYmp/VWB0TVhqd4ORNEFKNUJKPUdRSFVeeIaRtMLN0+TseIaPU11nXGVucHd/yc3W7vH419rhra6zmJmenZ6jvL/G5urz4Ofxtb7FwsvSxs3T0dvd1uDi2eXl1+Hg2uTl4Ors4unv5ur18PT/x8jafYCTSk9iSE9ifoab3OT35+/65en0kpSjn56wZGN1jIub5+b05ubu6ers7O7r7vDv5erm5+7n3ufmm6StNTxPS1BwdHeiOj5tgIezucPnlqTBZnSOQ09nREtnQEhfZW5/z9nlztjiaHF6LzZALjRCZGx/eYGWMDVIMTZJT1VtRExjOkJVTlpqKjZCMDxIR1NfMT9KMj5MYnB9hJKfMD5LQktaO0JSNz5ObXWCqrC8X2NuQUhQOD9HPEBJRUxWcHiFm6OwQkpVRU5XSVJbT1liVGFnVmRnV2VoX2puaXR6anN8f4WRsrjG2NvshIeaU1Zpb3SIm6C2naS2xs3X7PP7n6Gwpaa6cnWIZWh51tjl6Ovy6u7x7vDv7O767/T68vz+2+bqcHqEMzxNcHeTYmiMUFV/PkVvOkBgP0ZgTVVqOkBWVlx2uL7Wur3Q6+/7197oUllhMzg+NDhBQERQQEZUMjVEMzlJVVxvRU1iO0NWRk9gLTZHSFRixtblUWNxKTVFO0dXXWh6LjlLYWl8a3OIUlx1ZnGHUFlqMTpJMT1Je4iRUV5nMDxIMzxLaG+BLzdENj5LRE5aRlRfRldhQ1ReP05VMD1FM0BJP0lTS1Vhk5uo193rhYiZU1ZpYGN2ZWp9jJKgusHJ4ejwusDQjZKmjpOnWV9vxcnV7vP57fX37/X10NLr6fD/1N3syNTgS1djNkFTfIOfUFl6XmWPMztiLzZTSU9nOD1RPUJVPUJYkpSp5OPz6ObzxcXPU1ZfMzY9NThBNDZCNDZCMzdDMzZHXWR3R05hQEdaS1JlKzRFSFNlv8/fYHCAKzZIOEBTbnaNMDhPMDhPPUReQUtmfIafPEdbLDhIUl9vy9vqobG+NkNTLTVIT1ZoLTNBOEBLZHB8eYmWpbnEwtbhnK23NUNMUV1pkJ2mqLW+0tzm5Oz3hIqYT1JjX2J1t7rL4ef17fT+8fj/xMvddHuOnqW4WmFzt73J5Ovx6PDy7PLyx8r12uD/0934v8reO0RVRU1id4CdTFR5eH+tKzJcLjVSNDxRRk1fVFpqQUJUfHqI9vH46uXrzMbQX1xnNTVBNTdENDZCMjRBNjhHNDdIVltvREldREldR0xfKzJFTlZpxM/jT1puLjRKREpitrvYXmOAMjhSKzFJLjRMUVdvOkBWKjJHcX6RzNvutsPWQUxgKzNGTVRmLjRAMzpEOEVOOEtSjKKt1e33r8DKNkRNaHV+2ebu6fT68Pn/4ejwoKayX2JxlZip4uX27fD/6ez76O7+vcTXanCGoKi9ZWx+qK664OXr7PH07vLzZGiVb3eegYqpbXeSMjhOQEhfTld2S1R7iZK9MjtkdX6bhIyfgoqXTlJdfX2F1tTZ8Ors3dfZ2dPdWVVjPkBPPkFQLzVBNjxIPUNRNDpKTFJiNTxMQUdXO0JSLDVGOEFSWGBzMztOMThLZWuBZGqEQUhibnSKVFtuMDdJPkVXPkdYKzZITllrusfYgYyeNT1QLDVGVFtrLjRAPkdQZ3Z9Znl/pr/E2vH3scLJNkNLdH6H4Orz3Obo6fP04ens2N/niIyYaWx7jpGgpai3pai3rrHCrrPJh42lmqK3dHuOmJ6q7fL46u/y7fHwlaC8eIOha3aUR1BtLzRRLzRRLjRYMTphQU11WmeKq7fP4+/92eLr7/P06erk5OTc8u3p6ubn4d7pwcDQpqy6rLXEbXmHjZuofY6YbHqFjJafXGZvcn+IW2lyNEBMMj5KMjxIOkRQd4GNz9vniZWlKTVFJjI+KDU+Kjc/aXZ+dYOMKzlELDZCNkBMMTtFKjQ+TFZgaHJ8LTdBRVJazuHn2e7xzeXnyt/ivs7OND9BiZCY4Ofv5Ozu6/Tx4ern3eXnzNDZi4+aRUhRQkVOPkBMREdWgIWZkZetk5uyiI+ijpSg6vH36fHz7PLy6ff/4O3/2+f/kJm2MzhWSk9vQkdtOEFoYm+RsL7Z4+7/4ev35+zy8/Xy9Pbo7/Di8O/q6ujt29vn4uX25Ov77Pj/5fX/2+352e324/b97fz/2+rt4/T70uPqqLnBo7G6laGtsb7H3erz6vj/x9XgeIaRQVJaVWZtbH6Cu83RwdTac4SMQk9YMjxFNkNLSFdepbS7fYuUNEFKX212zt/m4PP36/7/0ePlqri4OkRGho2V2d3m4urs5/Dt4Onm8vv65uvxpamyTlFYUVRbam10mp6pp629iI+igoqfiI+igomT6PDz7fX37vT04Ozs3erw3en3naW8OT5bb3WXW2OKXGaKyNLt4+v/2+Dz6Or38fD26+rm5ebW5OfW4uThoaSrfX+OrK/AlZysj5mllaKrpba+s8XP1Ojv3e/z1efp0eTq0uXs0uTuydrk4/H+5vT/0eLs3e741OTx2ur3vc/Zyd3m1Ovx3PP52Oz1zN7qpLW/k6Ssq77FtsnQ2+71vc7Wj5upvMXU4e354/D51+Tq3+ruytPYXGNprLO92N/p4erv6/X35e3v4Ojru8DGeX2GWl5npaqw1Nnd9Pn/2N7qg4qccXmMj5aod32J5+zy6u/y7fPz6PLq5/Hw6vP8k5qqPEJYbXKPYWqLgImo3ej84Of56er85ePx5uHo8+/s6uvZ6e3c0dfXSVBaNDpKR0xgOUBSMzpKMTtFMUBHOEpUj6Os3vP44vX5mKmwUmNrRVViOUlWWWd0rLrHytrpp7fGZXOAaHaDf4+chJagoLS9yd3mxdfjpLbClaWylqextsjSzODp2uz2yNnjw8zb2eDw19/sz9fi2eLr3uXt1Nvj0djg5Oz309vm5u/26/T57PP56fD25OjxwsbP2t7n5uvx5+zv3ubp2+TtiZCgaXGEm6K1d32J6u/17fL27fHy8/nv6e/t4+vumqGrOkBMbHKCZW2AhI+h1eHx0djqm5mvlpGl0srV5uLh6+/e7vfmxMzORExZLjVIbHKIhIqgMjlMLDRBPUlVeYuZwdfk3fT8y97lQlBZLjpGNkJSQ09fMDlKPkdYqrXJTlltLTZHMThILzlFLDZCKjZCi5mmWmZ2LjpILTZFLDhENUNQVmRxwNDfZ3SEU1pqv8XV3OLwZ217Z215ytHbc3qCbHV8eICLiJKct8DJ2eLp6fD23uXr5Ovz7vX96O/12+Pm8/z719/hztbhlZyucHiNpay/fYOR4ejw6e707fH07PHq6O7s7vP3i4+YPEBJc3qEYWt3hZGf2OT0s7zNWltwQj1RmJKe6unn6vHf5/LhsLy8N0FNLDRHb3eMusLXNz9SKC8/cHyI1efz1ev20Obxk6WvMT1JQ0xbjZiqn6q+T1hpO0JUp6/GTFRpMDVIVlxqWF5qNDpGLjZDXWR0NDtLMjlJPURUQktaMDlIMT1NipamRVFhOUJRlZysydHeRk5bRUtZhYuXPUVQMTlEND5KOUNPVl5pm6Kq6fD27fT65u313eTs6vH34ens6PDy3ubp4+v2k5qsb3eMmaG2e4GR4ejy5uvx6+/y6+/w6e7y8PX7h46WO0JMdn6JZ3OBfY2cyNjodH+RNjtONDNDdnV97O7r6PHe4/Desb+/Mj9ILDVEcnuMvcnZNEBQJi8+gI6Z1ejv4vb9zuLpd4mTLjpIeoWX0N/2fIuiTVZnXmV1pKzBR09iLzVFVVtnV11pNjxILzVBTFJgLzVDPkVVh46gqbLDN0BPKzRDTVZlPkdWNEJPqLjF1OXvQE5ZUVppf4aWOD9PPkVVUFdpOUBSNTtHXGNr1tvh5Onv6vH55ez07PH38PX75u7x6O/15u77m6S1eoKXl5+0foSU4+n15+v07O/07fD16Oz17fT8jpWfOkBMc3uIaXaGeYmZ1ub2pLHBV11tS01Zl5id6uzn4uvW5vLetL+7ND9FLzlCeIKMvMjWNUFPJDA+g5Ga3/L42u/y2Ovxd4iQMDxKcn2PrLvSTVlvMThKMTdHf4eaPUVYLjdGMjpHMjpHMDhFNDpGUlhkLDJAX2V1ytHj0drrTFRhLTVCQ0tYOEJOQE5bsMLOvM7aPU1aT1trfoWXNz5QTVRmlZyvSE9hMzlFVlpj4+fw4uft7/P85+zyxsvRy9DW6e705Ov12OLuj5iphIyhj5eqhoyc6vD86Oz37O/06Ovw6e326e/7mZ+rNz9KbHaCY29/bXqK0t/v6fP/y9HdztHa3+Hg4eTb6/Dc7vbhs7iyOj9CMjk/hZCWw83XMjtKJzA/iZaf3/P00ufo2u3xp7a9Mz1JNj9Qe4aYaXGEMzlHLzVDdn+QN0NTKDVFeIaTV2NxLjdGNDxJU1toLjRCR01buL/PwMjVOT9NLjRAVV1oO0VRO0dVtsPTw9DgOEVVS1RlbXODMjhIMDdHLjVFMzpKOkBMe3+K19vk4ubv7PH30dTbZWhvWl9lqq+17vX/1d7tjpmrj5eseoKVgYeX5Or25en16u307O/26e346/H9oqi2Nz9KaHJ+aXWFa3eH3uj04+z16ez19vf7+/v58vTp8vXk9vjqysvFV1lYUFZWpKyvx9DZQEpWMz1Jl6St5vj42e3r2uzszNnfT1diMjlJNTxMMzpKMDZENTtJho+eN0NRJzVCpbXCi5mmMz9LMztIa3OANDpINz1LYmh2bnSAMzlFNDpGc3uGQUlWN0BPiZKjkZ2tND1OV15wcHaGNDpKQ0tYVF5qY215g4uW09rk6+/48/f/5OfwwsXMT1JZQ0ZNgYaM3eTuztfmi5Omn6e8e4KVj5Wj5Or26Oz47O/26+735+v26e/7pq67MjhGaG9/cXmMbneI09rk4OPo6+zu4+Ph5uXh6ejj6Ojg6Ojg6+rlpKWgv8G+3+Xl2+Lqlp6pgIiVucPM3u3q5PXv3Orq3ejsjZSePkRQOT9POD5OQkVUUFZilJypP0lTMj9IsL3FmqStPEVOMTlEhoyYPUNRMDZEMTdDMjlDLzZARUtX0NjjTlZjMTdHPkRUQklZMDdJaG+BdHuNMjlJcHqGytjj0uDp1uPs6vP84unx8fX+4+bv0dTdW15nRklQi46V4ubxzdTkcXiLm6G5eX+Vl52t6e355+n16+716u326fD65+/6s7vINz1LZWx8g4ydUltq0djg3+Pm9ff25eXj7+/t4ODg9/f55OTm5+jj6eri7/Ln6/Dp7PH16O/57PL+5/D16PXu5vPp6fTu6/Tz6O3zvb/LtbfDqau3xsjUxsrT1NjhuL/Hkpmf2eHkqbG0am9zYGRtyM/ZkJaiSU9bOkBMOUBKTlVfpKu18fj/cHaCMjhGNTtJMTdFQEdXrrfIgYqZMjxIhpCa3u/24fL55vP75vH37vX97fH66e346u75nKCphYmSuL3D8/f/vcTUc3qNnKK4cHeKoqi45ur26Oz37O/26u/15u315u75xM7aQ0tYTFRhho+eWGJuucDK6/D03+Pk6u7v4OXp3eHs1djp1dnl6ers6Ovi5uvX7vXj6+/u6e706+/45+/x5/Lk6PPi6PDj7fTt6u7x7u/08e/04uDl8fD16Ont7/Dy8vP12drc6evq7u7u29vd4eLn4ebs4ejw1+DpvcfTtb/J1t3n29/o4OPq3N/mtbzEn6ixmaOtt8TN1uLuv8zVkp2jwc/S4fDz5/n72+ju6fL56fD66Oz36e345Ov14Ofv4unv5u316fL7rbTEdX6PkZirZWx+usLP6/H95u336/D06Ovy5u315e341d/rX2d0NTxMgYqZa3KCnaOx2+Ls4+vu5+/ypq23Yml5S1FnWF1w1djd0NbM6e7Y6u/Z7O7p6Ozv6ezz6e3u6fHi6/Pe6/Li6vDm6e3s3+Pm09PT8PDw4eHh8vL04uLk7e7w2tvd8PDy8/Hy2NbX8vH28/T56e324uv0ztrm4Oz46/L87fD39PP43t/h4ebq7vb57/j93unt5/L45fD05PDw5fHv1eTh3uzs3ejs5/D35u335ur25u335Ovz6/L65e7z4ejw7PX+oKe3iZCieH+RW2JyytDe6vD85ez26u/17fD36fD46fL73eXyeYCQNTxOZWx+d36Rn6S46O7+5O32f4iPQkhUMjdKOz9YP0FWur/F4ufh7PHd8PPg7/Dq7+/x8O/17vDv7/Hj7/Lf7/Lh7vHm7vTy5u7w5/Dv6/TzlZmaiYqOvcLI7fH64ubxys3WxsXNyMXM5OLl5uXq7O/42ODr2OTw3ur28vn/4eXo5eXl8O/t9vj14ufj4efl9vz67vTy8fr35/Dr6vTs5vHp5/Lu7/f56fD26e346e357fH88fX+8PT93uXt5uvx9fz/n6WzlJmscHWIZGl80tXm7/P/6+/67PH37O3x6O3x6vH33ufwiZGeQEdZR05hg4qdhYuh1Nvut8HNQEpUPURUNTpNTE5lR0leoqmz3OLg2d/R7fHi7O3n6+vr7u7w8fDu7+/j8e/g7/Di7O7j6e/r4+3s6fXzl6OhSU5SQUZMX2dyvcfT5O38cXeHUVNgZ2VweHd91NTczdHdlJypusbU4e737PX85Ons7e/u8fLt8/Lu6Onk6Onk7/Hs7O7p7vDr8vfw4unh8fvy5fDo6/P16u/15Ojz4+fz6+/67/P86Oz13uLr5Ojz9Pj/jI+ek5anYmV4dXaK3+Dy7vD/6ev47O/47e/u6e7q6fLt5e3vucDKVFpqMThKcnmMZGt+wMjb2uX3ZXGBREtdNjtPQEVZSE1gh4+c0dzg5vHp5vDl6O3m8PHs7Ozq6+rm8u3n8e3k8uvl7uvm6/Ds3unl3Ojmgo6ORU5TVF1mTVlnvsvcy9jrV2J2WF9xWl1uP0NPsbTDpay8U1xti5el2+ny3Ovw4+7w7vf26e7q6unl8e3q8Ozr7urp7u3p7/Dq6+7l5evh4+3i2uXd5e3v2t7nrbG8xsjVyc3Y1dnk3uXv6vD82uDuys3cgYSThoiXXV5wu7rM5uX16Of35uX16ej27vDt6/Dp6vLn6/Tv4+rwh42bNj1PSE9iYml8l5+y097yvsndaG6EZmt/ZGl9Q0pcYGl6ztvk09/f8/745u3m5+rj8PHs9fTw8u3q8uro9Orp8+7r7/Hu5e7r093ckJycWGFoQkpVLztLscDTscDVR1NpT1dsPkVYNjtOuL3QkJepUFlqnqq25vT93Ovy2+rt6fXz6e/t7ezq8uzs8evt8Ors8u7t5uXh6+zm8fft4+3k3unj3+fqrbS+UFJfTlBdVVlkZ2t2r7XBw8nX3OH0oaS3jI2faGp5iIeV5eTy6ef14+Dx5+T15+T17e7p6u3k6fHk5O7l6fH0w8nVTFFkO0JVcnmMeICTytXp2uX7v8feWmB4NTpQQUZalZyvnKW02uPq5/Hy7/Xz7vPt9PTy5eTi7+np8Ofo8efo8Ofo7evs+Pr5zNXUYmptaW14SE5cLzhJf4qcfomdU15ykJutanKFQUhbmp+ygYaZS1JilJypzdfgztvh0uDh5fHv6O7s7Ort7+nt7+br8ejr8u7v5+fl9vjz7PPs6PHs5e/uy9LavMLOZmh1OjxJRkpVZGt1pKq4z9XlyMrfenyRi4yeX15ss7G+8vD75+fz4N/t5ePx6ef17u/q7fDl6fHi5/Hm4Ojq6fL7d36OOUBSc3qMU1tutL/T2eT6pq7FLzdOZGqAp6zAcXiLYWh4rrbB5u/07vb44ujm8vb1+Pj48e/w8evt8ejr9Ovu8Ors7uzv4uPnoqWqW15nWlxpZWt5jpWlbXaHa3SF1t/wrrXHUVZpbnGEa25/QkVUUFZifIONmKGotcDC6PLx7vT07uzv8uzw8+rv8evv8vDz5+jq8vb36vPy7/n45vDysbjCmp6qkpShUlRhTlJdr7bA2uDu5On8m52ybnCFjo2fcXB+2Nbh9/X/6ur07u768O778vD97e/q6/Hn6fHk7Pbt4Orr2OPpx9HdVV5tXWZ1ZW5/YGt9w87iqLPHOUFWSE9iU1psRUpdV11tZ296m6St2uXp3ujq6vL17vP27e7y7+3w8Ors9Ovu7efr6+Tr9PL35eTq29ri0c/a4+bv3eHq2eDq09rk6O780tXkurvNvb/OxsjVr7G+nZ2pra+7vcHKwcjO7PH07PDx7Orr8Ozt7urr7+3w7/D05uvv7fX45e7z3ejsn6qwcHeBZGh0b3F+eXuIaGp3o6ez3uTyur/Sd3mOp6m+dnWFp6a08PD66+v17e338vL87ev28e/68/Xw7/Tt8Pfv4u3l8vz91+Lm3+z0rrvERU9bgYqZUVlsa3aIz9rsk5+veYKTdn2PTFNjRk1dRExZO0NQqbO81OHn7/r/5e7z5eru7/Dy7evs7Ojp7ujs9O309O309fD38u/28fD18/T55Ofs8fT75Ojx3uLt4+Xy7u374N/t7u765OTw7Or38PD87vH67vH47fD17e7w8O/t6Ofl8O/t7Ozu7fD1197k6PH42uTtxc/YiZOcUFZiWV1pamx5WVtonJ6r19vn19rpeX+Ppqi9g4SYb25+6en15OTu7Oz07u726ury7+728O/37/Hu7vPt6vHq6fTu8Pr53evr3OvuxNPYR09cdHuLjpapTFhoxNDe1uLu2+Tzl56uSVBgp66+maCyS1Jkh5Gd5fL72unw4u/17fX46Ozt4+Xi6unn+fX07efp8Onw7ebt6+nq6enp+fr82t7h7/L5pKewcXN/qKq21dXh7e336+n26+n25uby7e357+/77e337u/08PHz+fn3+fr15ufi5+no7PH3zNXe4+33sbvFZG54anN8WFxnP0FNbnJ+oqayqKy35ur2vcDPeXyNnp+zaGl7j46c5OTw6Ofv7ezy7u3z9fT67ezy7u3z+Pr59vv39Pr26PHs7vn15fTv3e3q5PT0doCKOD9PmqGzbHWGmKSw6fX/wcvXf4iXY2x94ur9rbPJaG+Cf4iZn6u32Obv5fT57Pb48vv68/j0+Pr17Ozq+Pf1+fX2+fX29/f1+Pr38vb37fL2xMjRT1FdR0lWZGZzvr7I8PD46unx8vH55+fx7u748O757u317/D16uvt5ujl+fv25erk8Pb2vcTKkZmkqLK+jpikMztIOkBMQ0dTP0NPS09bys7a7/b/3OLuiY2ZpKe2hoeZUVNixMTQ6ur07u3z7evw8O/0+Pj68fD19fX36+3s6e3s6vDs5e7p6/bu6vfu4PHn4PHrvcfQP0ZWSE9hj5ipb3uJ2OTw0+HsprTBSFBjWWF2jpatiZGmS1Zosr7OtsLOxdLa4+7y6vT17PXw6/Lr6vHq7vPt7/Hs7vDr7vPv7fPx7/f54unv1t3ngYSTTlFiVlhns7O97Ovx7Ozu8/P17ezx7u3z7/D17e7z7O3y6e3u8PXx6vHq1t/c5/Hyq7a8V2FqSlRekZunho2dWF9xTFFkeHuMtrnI0dXh3+XxpKq2hYmViY2ZVlhlgYOP6enz7e317+7z7e3v8vL09/f38fHz8vLy8vTz8vTz9Pj37/Xx4+3l2ubc6vft4O/q5u/2oqq3PkNWUVhqjJWkZXF90+Hs4/H+yNPlq7PGhY2iOUFWjJereYSWNj9QhpCcqbO83+jt7PT25u/s6PHu6vPw7PLu6vDs7PLw6vPy4urs7fT6wsbRRUlVYGJxs7XC6Ofv7Ovw/Pr77e3r7u7u8fHx8/T47fH08PT37PDz5/Dv6fLx6PLzzdjcw83WrbrDQ01XO0VRa3KElZquhoufam2Av8LR1NjkkpaiYWdzj5OfTlJekpSg7O/439/p6uvw9fX39/f38PDw6urq7Ozs8fHx7e3t7O7t7e/u7fHw5+zo5Onl7PLu6/Hx6O3z6ev4j5KjQEZWgIeXZXF/aniFwtDb2+fz5e/7ZGt9P0ZZk5uyNj5TSVBjWF9xSlFjnaWy3+bw9fr/5ezy5+/y6fH04+vu5e3v6fHz3OHk7fL2p6qxR0pTX19pkpCb5OHo6efq9fHw8/Lu6+zn6uzn4ubl6e/t7/Xz5u7w3+bu5O324OnylJ6oXGZwusbSaXN/ND5KNDtNUVZppai70tPl4OLxur7KeX2JnaGtdHiDeX2I3uLt6+736enz6uvw8O/07+3w7e3t7e3t7e3t7u7u7u7u7+/v7+/x7vDv7vDv7/Hu7vDt7PDx7O3y4uLs293qaWx7VV1qjZmnV2Vyipij0d7nydbfcHqGOUJTR09kSlJpZWuBPEFVREpgTlVoqK6+5+353ubx2uPs3ufw4Orz5fD22+Tp4Ojr9Pn92t3ig4SJfH2CmZie1NPY7Ort6+ro8fLt5ujj5uvn5/Dt4+7q4Ovn4+3vw8vWusLPnaWyfISPMz1Jcn6KlqKuQEpWdn2Ne4CToqW26ev60NLhgYOQh4uXnKCrX2NurbG68fX+6e705unu7/D07+/x7e3t7u7u7+/v7e3t8PDw7u7u7+/v7e3t7e3t7e3t7e/s7e/s7e/s6urs8fL25Ofu2NzlVV1oX2l1f4uZb32KkZ2p1eHtvMrTeYeSdIGSb3qOR01jMzlPSlFkRUxfbneGZm9+d4ORusbU2+n2wtDb2+ny3Onx6vX75+725+v07O/27vL15+vs6e3u6+/u4OXh6O7q5/Dv3Obn6Pb20+HiusjJkJuhjJSfXGRxPkRQU1pkNDxHNkBKb32IbXmFwsva4+n54OP0xsnYhIeWkpaih4mVV1tmmJyl5+706fHz5/Dv5+vs6+zu7vDv7Ozs7u7u7+/v7Ozq7u7s7u7u7Ozs8O7v7+3u7+/v7u7u7e3r7e3r7+/t4uLi7e7w2t/juL/JOEBLQ01ZhZGfeYKRiJSizNrl4vD73en3VF9xYGh7lZ2yP0dce4OWVl9wNkJQVmNzd4SUhZWkbX2Km6m21eHtvMbQ2ODr5Or24eXu8fb85Ons7fb15e7r5vHtxM7Nrbe5nKerv87TlaSrR1RdT1llSE9fZ219SU9bMzlFNDxHRlNcUGFrv83aydLj5ez+rrHEf4KVkZSjdHiEV1llen6H5uvx3OTm6/Tx7PXw4ufj7O7r7vDt6+vr7u7u7e3t7Ozs7u7u7uzt7+3u7u7u7u7u7uzv7+3u8O7v7+7s8fDs5eTg+Pj25OXn3+Psf4WRPEJQRkxchIudaG+BeIGQwcrZ1N3stMDOydbmp7TFR1JojZWqO0RVNT5PX2p8fImaRFBgPEhYTFlpiJSkZm9+bnWFipCgrbPBxMzX7fb75fHx5PDu3OfpjpmdXWZtTVdgbHaAdICOQEhbpKzBWV91XmN3bHKCPkZTN0NRYnB9jJ6s0eHx2eT4tbvRgIKbiYmhjI2hWFppd3uG19zi4ufq6e/r9Pvz6PDl5Oni6+3o7+/v7e3t7u7u7+/v7Ozs7+/x8O7v7+3u7+/v7e3t7u7w7+3w8O7v7+7s7Ovm9fXt0tHM8/Px5ufs0NPcfoKOQURTXmR0cneKVVxsbXSEv8fU5fH91+f0maq6f46hZHGEMj1PQ09fX2x/gI2gMj1PTVlpVmFzbnmLQktcNz5QTFFkb3SHjJSh5e/44O7v3uzt1OLlaXR6OEFKTFRfQkpXVl9wOkJZu8LckJauTFJoi5SlWWV1f4+ejJ6s3fD/w9TklaC0anCIm522qanBYmN3fH6N1trl4+js6/Hv8fvy3OTX2+PU6/Hl7O/o7u7s7evs7e3t7u7u7e3t8PDy7Ozs7u7u7u7u7u7u7e3t7e3t7e3t7u7s7Ovm7+/n8fLq6+zm7+/v4+Tp0tXef4OOO0FNZ217ipKfYGh1bniCy9fj5PT/zeDuxNfmT2ByLj5OWml8lKO4eomeSlVnOURWb3qOwMvdd4CROUBSkZapZmx8maGu2OLs3uzv3uzv2OPpdn+IOUJLUlplOEBNWWJxQkpfjJSrc3mRXWV6mKW2rb/Nwdfk2/P/0+n3k6S0Z3KEio+joaO4bG2BYGJxzM7a7vL76fH06fLt5/Pn6fTj6/bl6fHi6+7l7u/q7e3t7u7u7u7u7Ozs7u7u8/Pz8/Pz8/Pz8fHx8fPy8vTz8vLy8/Px8/Lu8vHs8vLq9PTs9/Pw8/Hy5+br4+btmaCqSlJdS1VhcHqGdH6KXmp2jp6rtcnUyt3rrsHPhJWlbH2PeomeUmF2VWB0QkpdbnaL2ODzZGt9TlRk3uHye36NpKe24uj0qbK5l6Cn5u33srjETVNfYmh0RU1aW2RzgIudUl1xXWN5kZmuytns0OPyscjWj6ezcYSTeIiYg4ydbXKFX2JzdHaDxsrV7PH36PDz6vPy6vXv6PTo5PHf6fTj6fHi6/Hn7u/q7Ozq7u7u7u7u7e3r7+/t9PT08/Pz9PT08/Pz8/Px8/Px8/Pz8/Pz9PL19fP09vHu9O/r+PDt4trX8+/u9fb66/L4rrvEbXuIQE1dVWFxq7fHe4mWZXWCe4uYv9Hd2+v44/P/zNjua3aMMTdNPENWlp2ww8rdV1ptbG1/5+n4gH+Pq6q66Of3q625o6Wx0dPi3eDvhoyajpSiusLPcnyIytbkytbm0tns4Oj91+T3hZaoUGNyWWx7gZGgc4CQQklZZGp4qKy35+zy2uLl2+Tj8/z76fLv5/Lq6PTq5fHj5/Lk6fHm6e7n7u7s6+vr7e3t7u7u7Ozs7u7u9PT08/Pz8/Pz8/Pz9PTy9PTy9PT08/P19PH49PL3+PL0+fHv9+7p+O/q7+rn7Ozs5Ozv4O311+f0h5emQ05gSlZmdoKQlqSvaniDZHJ9g5Geydbn0NvxkZiyPkRac3qNztXoydDig4iboaSz7vD/oaOwxMPT7Ov77Or45uXz4OLx3uHyvL/QsrnJ6vH/xc7d3+j54uv80djrpqzCgYygZnOGhpOkkp+vX2t7TldmfISRwMfR7fL43OHk7vf04+zn8Pn06vPu6fPr6vXt6fPq6vTp7fLr7e/q7+/t7e3t7u7u7+/v7e3t8PDw7u7u7u7u7u7u7u7u7u7u7+/v7+/x7e3v7ezy7erx8erx8+rt8efl8erk6eTg39/d7vT05vH13Orz0uDtjJioOUJTPUdTX2l1i5WhaHSCWmV3Z3KIlJu3m6K+maG4wsrf5Oz/3eb3xc7f2+Pw4Ob02uDs4uby293q6+r46+r46+384uX24+b32uHzztXo4Oj70dftsbbMen6XXWF6anCGjJSnbXaHTVZlS1JiiJCd4+n18PT95unu7fPz6vDs8Pfw6vHq5u3m6vDs6/Tv6vHq7/bv7e/s7Ozq7u7u7Ozs7e3t7+/v7e3t7+/v7u7u7e3t7u7u7u7u7u7u7+/v7u7w7u7w7u3y7+708ezy8e3u8ezp7+rm8u/q8PDu6+/u6PDy5u/05e/42+Puu8POiJGaWWJrSVNdY2x7e4OWhY2kgIehe4WegoylhI+ljpuupbLDrLnKucXVw8/d0Nno0dnmz9Xj0dTjzM7dxcfWuLvMrLHElJuuf4WbeoCWd3uUgISdkJKriYuib3GGVFdqYGN0fIKQrrK+4OTv5eny7O/25Ojr7vLx5+zo6/Dq7fLs6u/r6/Ds6/Ds6u/r7PHt7e/u7Ozs7+/v7Ozs7e3t7e3t7e3t7+/v7+/v7+/v8PDw7+/v7+/v8PDw8PDw7+/v7+/x7u7w7+/x7u7u8O/r7+7q8O/t8PDu7e/u7PDv7PDx7vL17vP37fL27/T67fT8vMbPV2RtNkJQMDxMUV1td4KUoazCs7/VgI+kV2Z7VmV6WWh9WGd6W2h7YWx+Z2+CYml7YGV4XmR0Ymd6X2R4gIaeqrDIqrDIk5iuYGJ3P0BVRUNYV1Zoqai46ej26Oj09fX97e7z6+zw7e7w7e7w7O7t7O7t7O7r7e/s7e/u7O7t7/Hw7O7t7e/u7Ozs7e3t7+/v7u7u7e3t7+/v7Ozs7+/v9fX19fX19vb29fX19PT09fX19fX19PT08/Pz9fX19Pb19ff29fXz9fXz9PT09vb29Pb19Pbz9fXz8vTx8vfz7/Py6/Hx3ubp5O/zztvhq7jAgI2WOkZSKjZEMDtPRVJleIecobDFoK/EnKvAlaS7hZSpgIuhgIidipGknaK2p6y/n6S3mp+zkJWrX2R6PUJWNTpNSUxdf36OpKKw1tTi7+v5393o6unx7u3y5eXl7e/s9Pbz7/Hu7O7t7e3t7Ozs7Ozs7e3t7u7u7u7u7Ozs7+/v7u7u7e3t8PDw7Ozs7e3t7Ozs7e3t7+/v8fHx8fHx8vLy8PDw8fHx8vLy8vL08fHz8fHx8fHx8PDw8PDu8fHx8PDw8vLy8fHx7u7u8vLy8PLt7/Lr5+zl9Pnz8/n15/Hw3+vr4O7v5O/z2OLrsrzGdICMVWFvPEhYLzpMN0JWPEdbSFNnV2J4YWyCY2mBYWd/a3CGaWuAV1ptR0pbPD9QNzpJU1ZlYGRwen6Jt7nF3tzn+ff/9fP+5eTs9PH48/H05OTi7u/p8fLq7/Do6uvm7u7s7e3t7Ozs7+3w7uzv7evu7uzv7e3t7e3t7Ozs7e3t7u7u7Ozs7u7u7+/v6urq7+/v7+/v7e3t7+/v7+/v7e3t7+/v7+/x7u7w7e3t7u7u7u7u7+/t7+/v7+/v7u7u7e3t7u7w7O7r7vHq7PLo6O7i7fXq4unh6/Xt6PPv6PLx6PDy6vL15/D14Onw4+z12uTtwMjToqq3m6OwkpmphYycdHuNdnuPenyRf4CVjI2hlZOooaCyrK67xMbS3uHq4+bv8PP67u/07u3z7+706Oft7ezx7+3w8fDu6eri8/Xq5ujb5efc8PHr8fLt7u7u7e3t7+3w7+3w7uzv8e/y7e3t8PDw7u7u7e3t7u7u7Ozs7u7u7e3t7Ozs7+/v7u7u7e3t7u7u7e3t7Ozs7e3t7u7u7Ozs7e3v7e3t7e3t7e3t7Ozs7e3t7u3r7e3r7Ozs7O7r6/Dp8Pjr7fXm7/fo8fns8Pbs7fLs7vPv8PLx8/X08PT18Pb28Pb27vT07fX37/f56u/z6u/z6/D06e705+n15ef04+L05OP15uP26eb36un36ur08PD47u/07e7y8PH16+zw7+/x6urs7e3t7u3r7Ovm7vDl7vDi7/Hj8fPm6+7l7u/q7u7u7evu7u7w7Ozu7uzt7+3u7e3t7u7u7e3t7Ozs7u7u7Ozs7+/v7u7u7Ozs7+/v7+/v7u7u7+/v7u7u7u7u7+/v7+/v7u7u7u7w8PDy7e3t7+/v7e3t7e3t7+/t7+/t7u7u7e/s6/Dp7vbr7/fo7fXm7PLm9fjv7O3n7ezq7urp7urp7Ovp8fHv9Pbz8vTx8vTx8fPw7e/s8fPw6uzp7O7t6unu6Ofv5uTx5+Xz5uLx6Obz5ePw6ur07e7z7O3x7e7y7u/x6uvt7vDv7u7u7Ozq8O/r7e3l7O7j7O7h6+3g7vDl7O3n7+/t7+/v7e3t7+/x7u7u7u7u7+/v7+/v7+/v7e3t7e3t8PDw7u7u7u7u7+/v7e3t7+/v7+/v7u7u7u7u7u7u7u7u7+/v7+/v7u7u7u7u8PDw7+/v7+/v7O7t7O7t7vDv7u7u7u7u7vDv7/Hu8/jy8Pry7/nw8fbv9PXv8e3q8+3t8uns9ezv8+rr9O7u9vLv9PPv9vLv8u7r8/Lt+fjz9fHu8u7t8+/w8Ovv7+3y7uvy6ejw6+ry6unx7Ovz8fD47+727/D18PH17e7w7vDv7e3t7+/t7u/q7O3n7/Dq7e7p7e7p8PHs7u7u7+/v7+/v7e/s7vDv7e/u7e/u7/Hw7e/u8PLx7u7u7+/v8fHx7e3t7+/v8PDw7u7u8PDw"
+            }
+          ],
+          "signatures": [
+            {
+              "class_id": 1,
+              "class_name": "signature",
+              "confidence": 0.7974,
+              "bbox": [
+                108.19,
+                138.28,
+                184.69,
+                219.05
+              ],
+              "bbox_norm": [
+                0.1283,
+                0.2634,
+                0.2191,
+                0.4172
+              ],
+              "image_extracted": "7u7u8PDw7+/v7u7u7vDv7vDv7u7s7/Dr7e7m8PHp8PDo7+/n7ezn7+7p7+/n7u3o7u3p7+/t8e/y7u3y8O7z8O7z8u3z8+3x8ujw8+nx8uvy8ezy7Ovw7e7z6ervAAEF7Ovw6ejt7ezx6+nu7ujs8ujw8efw7+Xu7OLt6eHs6uPr6eLp8O7x8vDz7+/x8vLy7e3r7ezo8u/q8ezo7+zn7ezo7u3p8fHv7Ozq7e3t7u7u7u7u8PDy7u7w7e3v7+/v7u7u7u7u7+/v7u7u7+/v7u7u7u7u7+/v7Ozs8PDw7+/v7Ozs8PDw8fHx8vLy7+/v7e3t7vDv7O7t7u7s7O3o7e7o7e7m8PDm7e3j7e3l7e3l7e3j7e3j7ezn7Ovn8e3s8u7v8ezw8+3x8evv8ejt8+jw8ufv8+ny8uvz9/L48/H28O/0AQAF7+7z7+7z8vH28vD19O308uvy7eXw8+359e/79fL79fL78O/18fL08vTz7vDv7vDt7vDr7u/p8u/o8O3m8O3m7u3o7Ovm7e7o7/Dr7O3o8PHs7u7s8PDy7+/x7Ozs7u7u7e3t7e3t7+/v7Ozs7+/v7Ozs7e3t7u7u7u7u7e3t7u7u7e3t7u7u8PDw8fHx7e3t7e3t7u7u7u7u7e3t7u7s6+zn6+zm6+zk7u7m6+vj7u7m7u7k6+vh7uvi7+zj8Ovl8uvl8urn8+no8efo+fDz+O3z+O/09+319uz06uTo8Ors8ezwAgAD8vDz6+rv7u3yqqmuAAAC29/i5u3z5/D3rbS8SE9V5/L24vDx6fXz7/r07/bu8fnu6/Hn6e/l6+7l7O3l6uvj7O7j6uzh7vDl7O7h7O7h7O7j7O3n7u7s6+vr6+vr7u7uTU1Nx8fH7Ozs7Ozs7u7u7e3t7Ozs7u7u6+vr7e3t7u7up6enAgIC7+/v8PDw7+/v7u7u8PDw7+/v7u7u7u7u7u7u7+/v7u/q7u/p7+7p7+/n7u7m7+/l8e/j8u7j9e7k9ezl+O3n9+zo9Orr+O/y+PL29vH39/L49vH3+vX7+fT69vT3AgEG7u/07vH47O/2nqOpAAMGanR24O313uz1oK21Q1BW3vD05vj62Ojo5vLw6PPr7Pbt6O/n7PPr7fTs7vPs7PLo7/Lp6+7j7fHj7/Hj7fDf8PLl7e7m7/Dr8PDu7+/v8PDwT09PyMjI8PDw7u7u7+/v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4ejg5Ovj6O3m7vXt8fjx6vDs7fPz4ufr6u/z6u7xAAIF9vv+6vL08fn88vr98/j8+Pz/+vv/9PX3+Pj4+/v7+Pj4+fn5/v7++/v5+fn5+/v77/Hw8vTz9vr58ff19fv59f776vPw8/z55/Dv8Pn4+f7/8vf73+Psa297XGJyk5ytzdrry9jp6fX/3+j3pqm6oKKxV1ZmiomX9fP/6Obx9/T71dXXUVFP8/Tv5ung4e3f4/PpoK+yNkRRNz1XNTxYfYmf3/D/eoyaOEhVVmJyQUxeNkFVnKy8wdXg4fT72ebus77EyNPZ4u3x6PH24Onu3+jt7fb95e/44Orz5u/47fb97/f6AAMF6PH26vX55/X41uPp4u3z4uvy3uPp8vP38PDw4eHh5eXn6enr5ePk9fP06Ojo6enp7/Dy3eHi3uTk4uvq4+zr5u/s2+Tf6vPu4evj3OLe5urp29/itrnCaGp3Zmx8fIWWdYCScX6Rv8rc1N3uy87flpinbWx8eniG5uLx6ub07ezy7u7u7u/q8PHp9/3x6/Xq0t7ab3yEMTlOT1R0Qkhqoq3J1+f+cIGTV2d36fb/pLHCQ1BjhJSj2ev15fj/sL3GRE5YW2dzyNTg1uLuanSAZW97qbLBqLTEnam5ydXhmKKrmqOoAAQG0Nvh4fD35/b96fj/3+32093m0tnh7O/29Pj76uvt8/T47/D09vb49/f59/j69/j89fn88/j88vr97ff48Pr78fv67/r28Pv18fr16vDs7PLy6Ovw4OLujI6dVlxsR05gRk5jVWB0tcDS3uX18vX/jpCdkpGhcW5/vLnK7uz56unv7e3t8PHs5Ofc7fPp5O3orri6Vl1tLTJPcXWbPkNtp7HVusfnna3GOUlgipmwoKzCV2R3dIGRzt/n3O30gIqULzlFMzxLhJCgqLTENj9QMDlKYmt8V19yTVhqdoSRNEFJN0BFAAMISFVdeYeQssPN0+TueIaPVF5oXWRucXiCx87Y7PP71NnfrK+0lZmcm56ju8DE5+zy4OfvuL/HwsvSxM/T0Nvd1ODg2OTk2ePi2ePi4uvq4urt5urz8vb/xsnYfIKSSk9iSE5kgIea3eT25+/85OjzkpSgnZ+uZWR2jIub5+fz5ufs6ers7e/s5+rj6O3n3ufmm6StNTxPS1BudHeiOT1qgIexuMLlmKO/ZnSOQk5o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7/T65+zw5u3z5e73m6SzeoKVmJ2wf4WV4+fz6Ovy7e7y6O3z7PP9j5WhOT9Nc3uIaXWDeYmY1+f2prLAV19sTE5dlpae6ezj4+vc5PDktL+5Nz5EMDhDdoKOvMrXN0FNJzE7g5Ga4PH43fL11+rueYiPLjxJb36Rr7zPUVtnAAINMThKf4aYP0ZYLzZGMjlJMjpHMTdDNDpGUlhmKzJCXmV3ytHj0tnrTFNjLjRCRkxaOkJPQU1bscPPvc/bP0tXUVlmfoWXNT5PTVZnkZ2rSFJeMTlEVVli4uft4uXu7vL75+v0xsrTzNHX6O3z5u312eHujpmrg46kkZethImc6+795+v27u/06Oz16/L8mp6qOT9NbHODYm5+bXiK0t7u6fH+zdHdz9Lb4eHj4+Xa7e/h7vTotLmzOz9CNDhBhpCZwc3ZNDtLKC8/iZWh4fL60uTo3O7yqLW9Mz1JND9RfISXa3F9AAIMLjVFdn+QOUJTKTVFeIWVV2VyMDhFNTtHVFpoLjRCR01dusDQwsjYOT9NLjRCVlxqPUNRPkdWtcLTw9DhO0RTTFNjbnGCMzhLMTZJLzZGMztIOUFMeYCK19vk5Ofu7O/00tXeZmlyXF9mqq637PP9197ukJitkJive4GXgoea5un65en07e7z6e346vD8oqi2Nz1LaXCCa3SFanWH3eb15Ov16ezz9PX6+/v58vLo9PXn9PbryczFVlhXUVVYoaqvxc/YQUhYMzpKlqKu5/b93Ovu2+rtzdfgT1dkMThKNDtLNjpGAAEMMztIhY6dOUJRJjRBo7XBiZmmND5INDpGbXOBMzlHODtKY2dzb3N/NTlFMzlFdHqIQUdVOUBQiZGkkpqtNTxOWF5ucnWGMzlJREpaVFtrY215goyW0trl6fD48vX65ufsw8PLUFBYQ0ZNgYWO3OLuztXljJKonqa9eoGUjpOm5ej55+v27u/05O"
+            }
+          ],
+          "has_stamp": true,
+          "has_signature": false,
+          "stamp_count": 1,
+          "signature_count": 1,
+          "detection_latency_ms": 416.7,
+          "detection_error": null
+        },
+        "ci_classification": {
+          "is_ci": true,
+          "ci_type": "CI_GEN2_2021_PLUS",
+          "confidence": 0.7,
+          "signals": [
+            "text:carte_identitate",
+            "text:identity_card",
+            "text:doc_nr_2L7D",
+            "text:cnp_pin_label",
+            "text:data_expirarii",
+            "text:holders_signature",
+            "text:given_names",
+            "text:date_of_birth_expiry",
+            "visual:landscape_card",
+            "visual:thick_blue_border",
+            "visual:nfc_chip"
+          ],
+          "latency_ms": 69.31,
+          "error": null
+        }
+      }
+    ]
+  },
+  "processing_time_ms": 54200.35934448242
+}

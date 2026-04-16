@@ -8,5 +8,12 @@ public record DocumentProcessingResult(
         Integer pageCount,
         String documentType,
         String documentRole,
-        List<ExtractedMetadataFieldDTO> extractedFields
+        List<ExtractedMetadataFieldDTO> extractedFields,
+        Boolean hasStamp,
+        Boolean hasSignature,
+        Integer stampCount,
+        Integer signatureCount,
+        Boolean isCi,
+        String ciType,
+        Float ciConfidence
 ) {}

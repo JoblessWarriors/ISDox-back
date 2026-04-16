@@ -1,6 +1,5 @@
 package com.isdox.back.service;
 
-import com.isdox.back.clients.extraction.dto.ExtractedMetadataFieldDTO;
 import com.isdox.back.domain.Document;
 import com.isdox.back.domain.DocumentMetadataField;
 import com.isdox.back.domain.DocumentType;
@@ -9,6 +8,7 @@ import com.isdox.back.domain.User;
 import com.isdox.back.domain.enums.AuditAction;
 import com.isdox.back.domain.enums.DocumentRole;
 import com.isdox.back.domain.enums.DossierStatus;
+import com.isdox.back.domain.enums.FraudRiskLevel;
 import com.isdox.back.domain.enums.UserRole;
 import com.isdox.back.security.SecurityUser;
 import com.isdox.back.dto.document.DocumentProcessingResult;
@@ -246,6 +246,16 @@ public class DocumentService {
             documentType = documentTypeRepository.findByName(aiResult.documentType()).orElse(null);
         }
 
+        FraudRiskLevel riskLevel = FraudRiskLevel.LOW;
+        String riskReport = null;
+
+        if (documentType != null && ("Contract".equalsIgnoreCase(documentType.getName()) || "Official Request".equalsIgnoreCase(documentType.getName()))) {
+            if (!Boolean.TRUE.equals(aiResult.hasSignature())) {
+                riskLevel = FraudRiskLevel.MEDIUM;
+                riskReport = "Missing signature on a required document type.";
+            }
+        }
+
         return Document.builder()
                 .dossier(dossier)
                 .role(isSpecialistResponse ? DocumentRole.RESPONSE : determineRole(aiResult.documentRole()))
@@ -254,7 +264,9 @@ public class DocumentService {
                 .storagePath(storagePath)
                 .extractedText(aiResult.fullText())
                 .pageCount(aiResult.pageCount() != null ? aiResult.pageCount() : 1)
-                .metadata(mapToMetadataFields(aiResult.extractedFields()))
+                .metadata(buildMetadataFields(aiResult))
+                .fraudRiskLevel(riskLevel)
+                .fraudReport(riskReport)
                 .uploader(uploader)
                 .build();
     }
@@ -263,18 +275,36 @@ public class DocumentService {
         return DocumentRole.REQUEST.name().equalsIgnoreCase(aiRole) ? DocumentRole.REQUEST : DocumentRole.EXTERNAL_ATTACHMENT;
     }
 
-    private List<DocumentMetadataField> mapToMetadataFields(List<ExtractedMetadataFieldDTO> extractedFields) {
-        if (extractedFields == null) {
-            return new ArrayList<>();
+    private List<DocumentMetadataField> buildMetadataFields(DocumentProcessingResult aiResult) {
+        List<DocumentMetadataField> metadataFields = new ArrayList<>();
+
+        if (aiResult.extractedFields() != null) {
+            metadataFields.addAll(aiResult.extractedFields().stream()
+                    .map(field -> new DocumentMetadataField(
+                            field.key(),
+                            field.value() != null ? field.value() : "",
+                            field.bbox()
+                    ))
+                    .toList());
         }
 
-        return extractedFields.stream()
-                .map(field -> new DocumentMetadataField(
-                        field.key(),
-                        field.value() != null ? field.value() : "",
-                        field.bbox()
-                ))
-                .toList();
+        if (Boolean.TRUE.equals(aiResult.hasStamp())) {
+            metadataFields.add(new DocumentMetadataField("has_stamp", "true", null));
+            metadataFields.add(new DocumentMetadataField("stamp_count", String.valueOf(aiResult.stampCount()), null));
+        }
+
+        if (Boolean.TRUE.equals(aiResult.hasSignature())) {
+            metadataFields.add(new DocumentMetadataField("has_signature", "true", null));
+            metadataFields.add(new DocumentMetadataField("signature_count", String.valueOf(aiResult.signatureCount()), null));
+        }
+
+        if (Boolean.TRUE.equals(aiResult.isCi())) {
+            metadataFields.add(new DocumentMetadataField("is_ci", "true", null));
+            metadataFields.add(new DocumentMetadataField("ci_type", aiResult.ciType(), null));
+            metadataFields.add(new DocumentMetadataField("ci_confidence", String.valueOf(aiResult.ciConfidence()), null));
+        }
+
+        return metadataFields;
     }
 
     private boolean isDocumentUnchanged(Document document, DocumentUpdateRequestDTO dto) {
