@@ -52,10 +52,19 @@ public class DocumentAnalyzerService {
         if (ocrResponse.metadata() != null && ocrResponse.metadata().pages() != null) {
             for (var page : ocrResponse.metadata().pages()) {
                 if (page.sensitiveElements() != null) {
-                    hasStamp = hasStamp || Boolean.TRUE.equals(page.sensitiveElements().hasStamp());
-                    hasSignature = hasSignature || Boolean.TRUE.equals(page.sensitiveElements().hasSignature());
-                    stampCount += page.sensitiveElements().stampCount() != null ? page.sensitiveElements().stampCount() : 0;
-                    signatureCount += page.sensitiveElements().signatureCount() != null ? page.sensitiveElements().signatureCount() : 0;
+                    boolean pageHasStampFlag = Boolean.TRUE.equals(page.sensitiveElements().hasStamp());
+                    int pageStampCount = page.sensitiveElements().stampCount() != null ? page.sensitiveElements().stampCount() : 0;
+                    int pageStampsSize = page.sensitiveElements().stamps() != null ? page.sensitiveElements().stamps().size() : 0;
+
+                    boolean pageHasSignatureFlag = Boolean.TRUE.equals(page.sensitiveElements().hasSignature());
+                    int pageSignatureCount = page.sensitiveElements().signatureCount() != null ? page.sensitiveElements().signatureCount() : 0;
+                    int pageSignaturesSize = page.sensitiveElements().signatures() != null ? page.sensitiveElements().signatures().size() : 0;
+
+                    hasStamp = hasStamp || pageHasStampFlag || pageStampCount > 0 || pageStampsSize > 0;
+                    hasSignature = hasSignature || pageHasSignatureFlag || pageSignatureCount > 0 || pageSignaturesSize > 0;
+
+                    stampCount += Math.max(pageStampCount, pageStampsSize);
+                    signatureCount += Math.max(pageSignatureCount, pageSignaturesSize);
                 }
                 if (page.ciClassification() != null) {
                     if (Boolean.TRUE.equals(page.ciClassification().isCi()) && page.ciClassification().confidence() != null && page.ciClassification().confidence() > maxCiConfidence) {
