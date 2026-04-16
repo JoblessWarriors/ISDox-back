@@ -13,15 +13,7 @@ clients:
   ocr:
     base-url: "http://localhost:8089"
     mock-enabled: true
-    process-image-path: /ocr/process
-    process-document-path: /document/process
-    image-extensions:
-      - jpg
-      - jpeg
-      - png
-      - webp
-      - bmp
-      - tiff
+    process-path: /ocr/process
   extraction:
     base-url: "http://localhost:8089"
     mock-enabled: true

@@ -1,7 +1,6 @@
 package com.isdox.back.clients.ocr;
 
-import com.isdox.back.clients.ocr.dto.OcrDocumentResponseDTO;
-import com.isdox.back.clients.ocr.dto.OcrImageResponseDTO;
+import com.isdox.back.clients.ocr.dto.OcrResponseDTO;
 import com.isdox.back.clients.ocr.config.OcrServiceConfig;
 import com.isdox.back.clients.mock.MockServerManager;
 import lombok.extern.slf4j.Slf4j;
@@ -31,34 +30,19 @@ public class OcrServiceClient {
         this.config = config;
     }
 
-    public OcrImageResponseDTO performImageOcr(MultipartFile file) {
-        log.info("Requesting OCR Image processing for: {}", file.getOriginalFilename());
+    public OcrResponseDTO performOcr(MultipartFile file) {
+        log.info("Requesting OCR processing for: {}", file.getOriginalFilename());
 
         return restClient.post()
                 .uri(uriBuilder -> uriBuilder
-                        .path(config.getProcessImagePath())
+                        .path(config.getProcessPath())
                         .queryParam(PREPROCESS_PARAM, PREPROCESS_VALUE)
                         .queryParam(LANG_PARAM, LANG_VALUE)
                         .build())
                 .accept(MediaType.APPLICATION_JSON)
                 .body(createMultipartBody(file))
                 .retrieve()
-                .body(OcrImageResponseDTO.class);
-    }
-
-    public OcrDocumentResponseDTO performDocumentOcr(MultipartFile file) {
-        log.info("Requesting OCR Document processing for: {}", file.getOriginalFilename());
-
-        return restClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .path(config.getProcessDocumentPath())
-                        .queryParam(PREPROCESS_PARAM, PREPROCESS_VALUE)
-                        .queryParam(LANG_PARAM, LANG_VALUE)
-                        .build())
-                .accept(MediaType.APPLICATION_JSON)
-                .body(createMultipartBody(file))
-                .retrieve()
-                .body(OcrDocumentResponseDTO.class);
+                .body(OcrResponseDTO.class);
     }
 
     private MultiValueMap<String, ?> createMultipartBody(MultipartFile file) {

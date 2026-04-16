@@ -2,15 +2,11 @@ package com.isdox.back.service;
 
 import com.isdox.back.dto.document.DocumentProcessingResult;
 import com.isdox.back.clients.classification.dto.ClassificationResponseDTO;
-import com.isdox.back.clients.extraction.dto.MetadataExtractionRequestDTO;
 import com.isdox.back.clients.extraction.dto.MetadataExtractionResponseDTO;
-import com.isdox.back.clients.ocr.dto.OcrDocumentResponseDTO;
-import com.isdox.back.clients.ocr.dto.OcrImageResponseDTO;
+import com.isdox.back.clients.ocr.dto.OcrResponseDTO;
 import com.isdox.back.clients.classification.ClassificationServiceClient;
 import com.isdox.back.clients.extraction.ExtractionServiceClient;
 import com.isdox.back.clients.ocr.OcrServiceClient;
-import com.isdox.back.clients.ocr.config.OcrServiceConfig;
-import com.isdox.back.util.FileUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
@@ -29,47 +25,66 @@ public class DocumentAnalyzerService {
     private final ExtractionServiceClient extractionServiceClient;
     private final ClassificationServiceClient classificationServiceClient;
 
-    private final OcrServiceConfig ocrConfig;
-
     public DocumentProcessingResult processDocumentAndExtractData(MultipartFile file) {
         String filename = file.getOriginalFilename();
         log.info("Orchestrating AI processing for file: {}", filename);
 
-        String fullText;
-        Integer pageCount;
-        OcrImageResponseDTO imageOcr = null;
-        OcrDocumentResponseDTO documentOcr = null;
-
         log.info("Executing OCR processing");
-        if (isImage(filename)) {
-            imageOcr = ocrServiceClient.performImageOcr(file);
-            fullText = imageOcr.text();
-            pageCount = 1;
-        } else {
-            documentOcr = ocrServiceClient.performDocumentOcr(file);
-            fullText = documentOcr.fullText();
-            pageCount = documentOcr.totalPages();
-        }
+        OcrResponseDTO ocrResponse = ocrServiceClient.performOcr(file);
+
+        String fullText = ocrResponse.text();
+        Integer pageCount = ocrResponse.metadata() != null ? ocrResponse.metadata().totalPages() : 1;
 
         log.info("Executing Classification");
         ClassificationResponseDTO classification = classificationServiceClient.classifyDocument(file);
 
         log.info("Executing Metadata Extraction");
-        MetadataExtractionRequestDTO extractionRequest = new MetadataExtractionRequestDTO(imageOcr, documentOcr);
-        MetadataExtractionResponseDTO extractionResponse = extractionServiceClient.extractMetadata(extractionRequest); 
+        MetadataExtractionResponseDTO extractionResponse = extractionServiceClient.extractMetadata(ocrResponse);
+
+        boolean hasStamp = false;
+        boolean hasSignature = false;
+        int stampCount = 0;
+        int signatureCount = 0;
+        boolean isCi = false;
+        String ciType = "none";
+        float maxCiConfidence = 0.0f;
+
+        if (ocrResponse.metadata() != null && ocrResponse.metadata().pages() != null) {
+            for (var page : ocrResponse.metadata().pages()) {
+                if (page.sensitiveElements() != null) {
+                    hasStamp = hasStamp || Boolean.TRUE.equals(page.sensitiveElements().hasStamp());
+                    hasSignature = hasSignature || Boolean.TRUE.equals(page.sensitiveElements().hasSignature());
+                    stampCount += page.sensitiveElements().stampCount() != null ? page.sensitiveElements().stampCount() : 0;
+                    signatureCount += page.sensitiveElements().signatureCount() != null ? page.sensitiveElements().signatureCount() : 0;
+                }
+                if (page.ciClassification() != null) {
+                    if (Boolean.TRUE.equals(page.ciClassification().isCi()) && page.ciClassification().confidence() != null && page.ciClassification().confidence() > maxCiConfidence) {
+                        isCi = true;
+                        maxCiConfidence = page.ciClassification().confidence();
+                        ciType = page.ciClassification().ciType();
+                    }
+                }
+            }
+        }
+
+        String finalDocumentType = classification != null ? classification.documentType() : null;
+        if (isCi && maxCiConfidence > 0.8f) {
+            finalDocumentType = ciType;
+            log.info("Overriding document type to {} based on CI classifier confidence: {}", ciType, maxCiConfidence);
+        }
 
         return new DocumentProcessingResult(
                 fullText,
                 pageCount,
-                classification != null ? classification.documentType() : null,
+                finalDocumentType,
                 classification != null ? classification.documentRole() : null,
-                extractionResponse != null ? extractionResponse.fields() : Collections.emptyList()
+                extractionResponse != null ? extractionResponse.fields() : Collections.emptyList(),
+                hasStamp,
+                hasSignature,
+                stampCount,
+                signatureCount,
+                isCi,
+                ciType,
+                maxCiConfidence
         );
-    }
-
-    private boolean isImage(String filename) {
-        String extension = FileUtil.getExtension(filename);
-        return extension != null && ocrConfig.getImageExtensions() != null
-                && ocrConfig.getImageExtensions().contains(extension);
-    }
-}
+    }}
