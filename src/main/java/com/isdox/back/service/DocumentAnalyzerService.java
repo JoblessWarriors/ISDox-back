@@ -1,10 +1,10 @@
 package com.isdox.back.service;
 
 import com.isdox.back.dto.document.DocumentProcessingResult;
-import com.isdox.back.clients.classification.dto.ClassificationResponseDTO;
+import com.isdox.back.clients.segmentation.dto.SegmentationResponseDTO;
 import com.isdox.back.clients.extraction.dto.MetadataExtractionResponseDTO;
 import com.isdox.back.clients.ocr.dto.OcrResponseDTO;
-import com.isdox.back.clients.classification.ClassificationServiceClient;
+import com.isdox.back.clients.segmentation.SegmentationServiceClient;
 import com.isdox.back.clients.extraction.ExtractionServiceClient;
 import com.isdox.back.clients.ocr.OcrServiceClient;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ public class DocumentAnalyzerService {
 
     private final OcrServiceClient ocrServiceClient;
     private final ExtractionServiceClient extractionServiceClient;
-    private final ClassificationServiceClient classificationServiceClient;
+    private final SegmentationServiceClient segmentationServiceClient;
 
     public DocumentProcessingResult processDocumentAndExtractData(MultipartFile file) {
         String filename = file.getOriginalFilename();
@@ -35,8 +35,8 @@ public class DocumentAnalyzerService {
         String fullText = ocrResponse.text();
         Integer pageCount = ocrResponse.metadata() != null ? ocrResponse.metadata().totalPages() : 1;
 
-        log.info("Executing Classification");
-        ClassificationResponseDTO classification = classificationServiceClient.classifyDocument(file);
+        log.info("Executing Segmentation");
+        SegmentationResponseDTO segmentation = segmentationServiceClient.segmentDocument(ocrResponse);
 
         log.info("Executing Metadata Extraction");
         MetadataExtractionResponseDTO extractionResponse = extractionServiceClient.extractMetadata(ocrResponse);
@@ -76,7 +76,21 @@ public class DocumentAnalyzerService {
             }
         }
 
-        String finalDocumentType = classification != null ? classification.documentType() : null;
+        String finalDocumentType = null;
+        String finalDocumentRole = null;
+        String finalDepartment = null;
+
+        if (segmentation != null && segmentation.classifiedPages() != null && !segmentation.classifiedPages().isEmpty()) {
+            var firstPage = segmentation.classifiedPages().getFirst();
+            finalDocumentType = firstPage.docSubtype() != null && !firstPage.docSubtype().isBlank() ?
+                    firstPage.docSubtype() : firstPage.docType();
+            finalDocumentRole = firstPage.role();
+        }
+
+        if (segmentation != null && segmentation.dossiers() != null && !segmentation.dossiers().isEmpty()) {
+            finalDepartment = segmentation.dossiers().getFirst().department();
+        }
+
         if (isCi && maxCiConfidence > 0.8f) {
             finalDocumentType = ciType;
             log.info("Overriding document type to {} based on CI classifier confidence: {}", ciType, maxCiConfidence);
@@ -86,7 +100,8 @@ public class DocumentAnalyzerService {
                 fullText,
                 pageCount,
                 finalDocumentType,
-                classification != null ? classification.documentRole() : null,
+                finalDocumentRole,
+                finalDepartment,
                 extractionResponse != null ? extractionResponse.fields() : Collections.emptyList(),
                 hasStamp,
                 hasSignature,
@@ -96,4 +111,5 @@ public class DocumentAnalyzerService {
                 ciType,
                 maxCiConfidence
         );
-    }}
+    }
+}

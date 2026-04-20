@@ -43,8 +43,8 @@ clients:
   extraction:
     base-url: http://ai-service:8000
     mock-enabled: true
-  classification:
-    base-url: http://ai-service:8000
+  segmentation:
+    base-url: http://ai-service:8002
     mock-enabled: true
   llm:
     base-url: http://localhost:8004

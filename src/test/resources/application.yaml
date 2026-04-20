@@ -18,10 +18,10 @@ clients:
     base-url: "http://localhost:8089"
     mock-enabled: true
     process-path: /extraction/process
-  classification:
+  segmentation:
     base-url: "http://localhost:8089"
     mock-enabled: true
-    process-path: /classification/process
+    process-path: /segment/ocr
   llm:
     base-url: "http://localhost:8089"
     mock-enabled: true

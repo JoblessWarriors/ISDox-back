@@ -1,0 +1,89 @@
+{
+  "filename": "cerere.webp",
+  "total_pages": 1,
+  "classified_pages": [
+    {
+      "page_number": 1,
+      "doc_type": "cerere",
+      "doc_subtype": "cereri_eliberare_certificate_stare_civila",
+      "doc_type_confidence": 0.444,
+      "doc_type_method": "regex",
+      "nomenclator_id": null,
+      "department": "necunoscut",
+      "department_confidence": 0.45,
+      "retention": "none",
+      "role": "request",
+      "is_boundary": true,
+      "boundary_signals": [
+        "first_page"
+      ],
+      "raw_text_preview": "Către,\nPrimarul Municipiului Timişoara\nCERERE\nPENTRU EMITEREA AUTORIZATIEI DE CONSTRUIRE / DESFIINTARE\nSubsemnatul -)HERBAILILIANA-DANIELA\nCNP2681217200012cu domiciliul²/ sediul\nIn județu!H'Smunicipiu",
+      "classification_trace": {
+        "tiers": [
+          {
+            "tier": "regex",
+            "doc_type": "cerere",
+            "confidence": 0.444,
+            "nomenclator_id": null,
+            "skipped": false,
+            "skip_reason": null,
+            "latency_ms": 12.81
+          },
+          {
+            "tier": "similarity_enrich",
+            "doc_type": null,
+            "confidence": 0,
+            "nomenclator_id": null,
+            "skipped": true,
+            "skip_reason": "below_threshold:0.46",
+            "latency_ms": 147.08
+          },
+          {
+            "tier": "llm",
+            "doc_type": "cerere",
+            "confidence": 0.9,
+            "nomenclator_id": null,
+            "skipped": false,
+            "skip_reason": null,
+            "latency_ms": 17503.01
+          }
+        ],
+        "final_method": "regex",
+        "similarity_scores": [
+          {
+            "id": "eco_3",
+            "desc": "Documentatii privind obtinerea de fonduri (nerambursabile) p",
+            "score": 0.463
+          },
+          {
+            "id": "jur_6",
+            "desc": "Documente privind exercitarea drepturilor si obligatiilor ce",
+            "score": 0.462
+          },
+          {
+            "id": "jur_3",
+            "desc": "Cereri pentru intocmirea actelor notariale ce sunt in compet",
+            "score": 0.458
+          },
+          {
+            "id": "per_3",
+            "desc": "Documente privind activitatea de personal, state de functii,",
+            "score": 0.453
+          }
+        ]
+      }
+    }
+  ],
+  "dossiers": [
+    {
+      "dossier_index": 0,
+      "request_page": 1,
+      "request_doc_type": "cerere",
+      "department": "stare_civila",
+      "retention": "none",
+      "attachment_pages": [],
+      "attachment_doc_types": []
+    }
+  ],
+  "processing_time_ms": 17731.8
+}

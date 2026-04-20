@@ -8,6 +8,7 @@ public record DocumentProcessingResult(
         Integer pageCount,
         String documentType,
         String documentRole,
+        String department,
         List<ExtractedMetadataFieldDTO> extractedFields,
         Boolean hasStamp,
         Boolean hasSignature,

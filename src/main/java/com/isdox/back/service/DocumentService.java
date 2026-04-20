@@ -17,8 +17,10 @@ import com.isdox.back.dto.document.DocumentUpdateRequestDTO;
 import com.isdox.back.exception.BusinessValidationException;
 import com.isdox.back.exception.DocumentNotFoundException;
 import com.isdox.back.exception.UserNotFoundException;
+import com.isdox.back.repository.DepartmentRepository;
 import com.isdox.back.repository.DocumentRepository;
 import com.isdox.back.repository.DocumentTypeRepository;
+import com.isdox.back.repository.DossierRepository;
 import com.isdox.back.repository.UserRepository;
 import com.isdox.back.service.validator.DocumentValidator;
 import com.isdox.back.service.validator.DossierValidator;
@@ -31,6 +33,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -57,6 +60,8 @@ public class DocumentService {
     private final UserRepository userRepository;
     private final DocumentRepository documentRepository;
     private final DocumentTypeRepository documentTypeRepository;
+    private final DossierRepository dossierRepository;
+    private final DepartmentRepository departmentRepository;
     private final StorageService storageService;
     private final DocumentAnalyzerService documentAnalyzerService;
     private final DocumentValidator documentValidator;
@@ -110,6 +115,15 @@ public class DocumentService {
 
         try {
             DocumentProcessingResult aiResult = documentAnalyzerService.processDocumentAndExtractData(file);
+
+            if (dossier.getDepartment() == null && aiResult.department() != null && !aiResult.department().isBlank()) {
+                String normalizedDepartment = formatSnakeToTitleCase(aiResult.department());
+                departmentRepository.findByNameIgnoreCase(normalizedDepartment).ifPresent(department -> {
+                    dossier.setDepartment(department);
+                    dossierRepository.save(dossier);
+                    log.info("Set department {} on dossier {}", department.getName(), dossier.getId());
+                });
+            }
 
             Document document = buildDocument(dossier, uploader, originalFilename, storagePath, aiResult, documentTypeId, isSpecialistResponse);
             document.setFirstPagePreviewPath(firstPagePreviewPath);
@@ -243,7 +257,8 @@ public class DocumentService {
             documentType = documentTypeRepository.findById(explicitlyProvidedTypeId)
                     .orElseThrow(() -> new BusinessValidationException("DocumentType not found with ID: " + explicitlyProvidedTypeId));
         } else if (aiResult.documentType() != null) {
-            documentType = documentTypeRepository.findByName(aiResult.documentType()).orElse(null);
+            String normalizedDocType = formatSnakeToTitleCase(aiResult.documentType());
+            documentType = documentTypeRepository.findByName(normalizedDocType).orElse(null);
         }
 
         FraudRiskLevel riskLevel = FraudRiskLevel.LOW;
@@ -272,7 +287,12 @@ public class DocumentService {
     }
 
     private DocumentRole determineRole(String aiRole) {
-        return DocumentRole.REQUEST.name().equalsIgnoreCase(aiRole) ? DocumentRole.REQUEST : DocumentRole.EXTERNAL_ATTACHMENT;
+        if ("request".equalsIgnoreCase(aiRole)) {
+            return DocumentRole.REQUEST;
+        } else if ("attachment".equalsIgnoreCase(aiRole)) {
+            return DocumentRole.EXTERNAL_ATTACHMENT;
+        }
+        return DocumentRole.EXTERNAL_ATTACHMENT;
     }
 
     private List<DocumentMetadataField> buildMetadataFields(DocumentProcessingResult aiResult) {
@@ -337,6 +357,16 @@ public class DocumentService {
                 document.setType(null);
             }
         }
+    }
+
+    private String formatSnakeToTitleCase(String input) {
+        if (input == null || input.isEmpty()) {
+            return input;
+        }
+        return Arrays.stream(input.split("_"))
+                .filter(word -> !word.isEmpty())
+                .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase())
+                .collect(Collectors.joining(" "));
     }
 }
 
