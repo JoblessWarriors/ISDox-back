@@ -1,13 +1,13 @@
 {
   "request": {
     "method": "POST",
-    "urlPattern": "/classification/process.*"
+    "url": "/segment/ocr"
   },
   "response": {
     "status": 200,
     "headers": {
       "Content-Type": "application/json"
     },
-    "bodyFileName": "classification-response.json"
+    "bodyFileName": "segmentation-response.json"
   }
 }

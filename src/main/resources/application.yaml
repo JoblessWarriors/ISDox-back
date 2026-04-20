@@ -36,8 +36,8 @@ clients:
     process-path: /ocr/process
   extraction:
     process-path: /extraction/process
-  classification:
-    process-path: /classification/process
+  segmentation:
+    process-path: /segment/ocr
   llm:
     llm-path: /rag/process
 

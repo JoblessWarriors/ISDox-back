@@ -2,7 +2,7 @@ package com.isdox.back.clients.mock;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import com.isdox.back.clients.classification.config.ClassificationServiceConfig;
+import com.isdox.back.clients.segmentation.config.SegmentationServiceConfig;
 import com.isdox.back.clients.extraction.config.ExtractionServiceConfig;
 import com.isdox.back.clients.llm.config.LlmServiceConfig;
 import com.isdox.back.clients.ocr.config.OcrServiceConfig;
@@ -32,14 +32,14 @@ public class MockServerManager {
 
     private final OcrServiceConfig ocrConfig;
     private final ExtractionServiceConfig extractionConfig;
-    private final ClassificationServiceConfig classificationConfig;
+    private final SegmentationServiceConfig segmentationConfig;
     private final LlmServiceConfig llmConfig;
 
     private WireMockServer wireMockServer;
 
     @EventListener(ApplicationReadyEvent.class)
     public void startMockServerIfNeeded() {
-        if (ocrConfig.isMockEnabled() || extractionConfig.isMockEnabled() || classificationConfig.isMockEnabled() || llmConfig.isMockEnabled()) {
+        if (ocrConfig.isMockEnabled() || extractionConfig.isMockEnabled() || segmentationConfig.isMockEnabled() || llmConfig.isMockEnabled()) {
             log.info("Starting Embedded WireMock Server for AI Services on port {}", MOCK_PORT);
             
             try {

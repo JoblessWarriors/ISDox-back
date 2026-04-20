@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -16,4 +17,6 @@ public interface DepartmentRepository extends JpaRepository<Department, UUID> {
 
     boolean existsByName(String name);
     boolean existsByCode(String code);
+    
+    Optional<Department> findByNameIgnoreCase(String name);
 }
