@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "urlPattern": "/extraction/process.*"
+    "urlPattern": "/extract/from-ocr.*"
   },
   "response": {
     "status": 200,

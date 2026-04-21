@@ -1,5 +1,6 @@
 package com.isdox.back.service;
 
+import com.isdox.back.clients.extraction.dto.ExtractedFieldDTO;
 import com.isdox.back.domain.Document;
 import com.isdox.back.domain.DocumentMetadataField;
 import com.isdox.back.domain.DocumentType;
@@ -298,14 +299,43 @@ public class DocumentService {
     private List<DocumentMetadataField> buildMetadataFields(DocumentProcessingResult aiResult) {
         List<DocumentMetadataField> metadataFields = new ArrayList<>();
 
-        if (aiResult.extractedFields() != null) {
-            metadataFields.addAll(aiResult.extractedFields().stream()
-                    .map(field -> new DocumentMetadataField(
-                            field.key(),
-                            field.value() != null ? field.value() : "",
-                            field.bbox()
-                    ))
-                    .toList());
+        if (aiResult.extractionResponse() != null) {
+            var extraction = aiResult.extractionResponse();
+            
+            if (extraction.standardFields() != null) {
+                mapStandardField(metadataFields, "cnp", extraction.standardFields().cnp());
+                mapStandardField(metadataFields, "nume_prenume", extraction.standardFields().numePrenume());
+                mapStandardField(metadataFields, "serie_buletin", extraction.standardFields().serieBuletin());
+                mapStandardField(metadataFields, "nr_buletin", extraction.standardFields().nrBuletin());
+                mapStandardField(metadataFields, "eliberat_de", extraction.standardFields().eliberatDe());
+                mapStandardField(metadataFields, "judet", extraction.standardFields().judet());
+                mapStandardField(metadataFields, "localitate", extraction.standardFields().localitate());
+                mapStandardField(metadataFields, "strada", extraction.standardFields().strada());
+                mapStandardField(metadataFields, "numar", extraction.standardFields().numar());
+                mapStandardField(metadataFields, "bloc", extraction.standardFields().bloc());
+                mapStandardField(metadataFields, "scara", extraction.standardFields().scara());
+                mapStandardField(metadataFields, "etaj", extraction.standardFields().etaj());
+                mapStandardField(metadataFields, "apartament", extraction.standardFields().apartament());
+                mapStandardField(metadataFields, "cod_postal", extraction.standardFields().codPostal());
+                mapStandardField(metadataFields, "telefon", extraction.standardFields().telefon());
+                mapStandardField(metadataFields, "email", extraction.standardFields().email());
+                mapStandardField(metadataFields, "nr_document", extraction.standardFields().nrDocument());
+                mapStandardField(metadataFields, "data_document", extraction.standardFields().dataDocument());
+                mapStandardField(metadataFields, "cui", extraction.standardFields().cui());
+            }
+
+            if (extraction.otherImportantInformation() != null) {
+                extraction.otherImportantInformation().forEach((key, field) -> 
+                        mapStandardField(metadataFields, key, field)
+                );
+            }
+
+            if (extraction.emptyFields() != null && !extraction.emptyFields().isEmpty()) {
+                extraction.emptyFields().forEach(emptyField -> metadataFields.add(new DocumentMetadataField(emptyField, "", null)));
+            }
+            if (extraction.feedback() != null && !extraction.feedback().isBlank()) {
+                metadataFields.add(new DocumentMetadataField("Feedback", extraction.feedback(), null));
+            }
         }
 
         if (Boolean.TRUE.equals(aiResult.hasStamp())) {
@@ -325,6 +355,16 @@ public class DocumentService {
         }
 
         return metadataFields;
+    }
+
+    private void mapStandardField(List<DocumentMetadataField> list, String key, ExtractedFieldDTO field) {
+        if (field != null && field.filled()) {
+            list.add(new DocumentMetadataField(
+                    field.displayLabel() != null ? field.displayLabel() : key,
+                    field.value() != null ? field.value() : "",
+                    field.bboxes() != null && !field.bboxes().isEmpty() ? field.bboxes().getFirst() : null
+            ));
+        }
     }
 
     private boolean isDocumentUnchanged(Document document, DocumentUpdateRequestDTO dto) {
@@ -369,4 +409,3 @@ public class DocumentService {
                 .collect(Collectors.joining(" "));
     }
 }
-

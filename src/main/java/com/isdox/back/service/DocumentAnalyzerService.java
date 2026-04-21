@@ -2,7 +2,7 @@ package com.isdox.back.service;
 
 import com.isdox.back.dto.document.DocumentProcessingResult;
 import com.isdox.back.clients.segmentation.dto.SegmentationResponseDTO;
-import com.isdox.back.clients.extraction.dto.MetadataExtractionResponseDTO;
+import com.isdox.back.clients.extraction.dto.ExtractionResponseDTO;
 import com.isdox.back.clients.ocr.dto.OcrResponseDTO;
 import com.isdox.back.clients.segmentation.SegmentationServiceClient;
 import com.isdox.back.clients.extraction.ExtractionServiceClient;
@@ -12,8 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.Collections;
 
 @Service
 @Primary
@@ -39,7 +37,7 @@ public class DocumentAnalyzerService {
         SegmentationResponseDTO segmentation = segmentationServiceClient.segmentDocument(ocrResponse);
 
         log.info("Executing Metadata Extraction");
-        MetadataExtractionResponseDTO extractionResponse = extractionServiceClient.extractMetadata(ocrResponse);
+        ExtractionResponseDTO extractionResponse = extractionServiceClient.extractMetadata(ocrResponse);
 
         boolean hasStamp = false;
         boolean hasSignature = false;
@@ -102,7 +100,7 @@ public class DocumentAnalyzerService {
                 finalDocumentType,
                 finalDocumentRole,
                 finalDepartment,
-                extractionResponse != null ? extractionResponse.fields() : Collections.emptyList(),
+                extractionResponse,
                 hasStamp,
                 hasSignature,
                 stampCount,

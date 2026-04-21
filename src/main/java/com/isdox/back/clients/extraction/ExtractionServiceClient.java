@@ -1,7 +1,7 @@
 package com.isdox.back.clients.extraction;
 
 import com.isdox.back.clients.ocr.dto.OcrResponseDTO;
-import com.isdox.back.clients.extraction.dto.MetadataExtractionResponseDTO;
+import com.isdox.back.clients.extraction.dto.ExtractionResponseDTO;
 import com.isdox.back.clients.extraction.config.ExtractionServiceConfig;
 import com.isdox.back.clients.mock.MockServerManager;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,7 @@ public class ExtractionServiceClient {
         this.config = config;
     }
 
-    public MetadataExtractionResponseDTO extractMetadata(OcrResponseDTO request) {
+    public ExtractionResponseDTO extractMetadata(OcrResponseDTO request) {
         log.info("Requesting metadata extraction");
 
         return restClient.post()
@@ -31,6 +31,6 @@ public class ExtractionServiceClient {
                 .accept(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
-                .body(MetadataExtractionResponseDTO.class);
+                .body(ExtractionResponseDTO.class);
     }
 }

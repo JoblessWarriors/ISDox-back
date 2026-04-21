@@ -35,7 +35,7 @@ clients:
   ocr:
     process-path: /ocr/process
   extraction:
-    process-path: /extraction/process
+    process-path: /extract/from-ocr
   segmentation:
     process-path: /segment/ocr
   llm:
