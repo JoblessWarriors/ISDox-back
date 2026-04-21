@@ -139,7 +139,7 @@ class RegistryEntryIntegrationTest extends BaseIntegrationTest {
         unregisteredDossier = dossierRepository.save(unregisteredDossier);
 
         List<DocumentMetadataField> metadata = new ArrayList<>();
-        metadata.add(new DocumentMetadataField(META_KEY_NAME, "John Doe", Collections.emptyList()));
+        metadata.add(new DocumentMetadataField(META_KEY_NAME, "John Doe", null));
 
         Document requestDocument = Document.builder()
                 .dossier(unregisteredDossier)
@@ -255,7 +255,7 @@ class RegistryEntryIntegrationTest extends BaseIntegrationTest {
             d = dossierRepository.save(d);
 
             List<DocumentMetadataField> metadata = new ArrayList<>();
-            metadata.add(new DocumentMetadataField(META_KEY_NAME, "Sender " + i, Collections.emptyList()));
+            metadata.add(new DocumentMetadataField(META_KEY_NAME, "Sender " + i, null));
 
             Document doc = Document.builder()
                     .dossier(d)
@@ -308,3 +308,4 @@ class RegistryEntryIntegrationTest extends BaseIntegrationTest {
         clearTenant();
     }
 }
+

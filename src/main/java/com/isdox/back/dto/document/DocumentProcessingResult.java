@@ -1,7 +1,6 @@
 package com.isdox.back.dto.document;
 
-import com.isdox.back.clients.extraction.dto.ExtractedMetadataFieldDTO;
-import java.util.List;
+import com.isdox.back.clients.extraction.dto.ExtractionResponseDTO;
 
 public record DocumentProcessingResult(
         String fullText,
@@ -9,7 +8,7 @@ public record DocumentProcessingResult(
         String documentType,
         String documentRole,
         String department,
-        List<ExtractedMetadataFieldDTO> extractedFields,
+        ExtractionResponseDTO extractionResponse,
         Boolean hasStamp,
         Boolean hasSignature,
         Integer stampCount,

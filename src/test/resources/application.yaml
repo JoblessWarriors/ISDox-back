@@ -17,7 +17,7 @@ clients:
   extraction:
     base-url: "http://localhost:8089"
     mock-enabled: true
-    process-path: /extraction/process
+    process-path: /extract/from-ocr
   segmentation:
     base-url: "http://localhost:8089"
     mock-enabled: true

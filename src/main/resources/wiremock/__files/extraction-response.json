@@ -1,39 +1,50 @@
 {
-  "fields": [
-    {
-      "key": "nume",
+  "standard_fields": {
+    "cnp": {
+      "value": "2168121721008",
+      "display_label": "CNP",
+      "box_indices": [1],
+      "bboxes": [[[604.0, 278.0], [710.0, 278.0], [710.0, 298.0], [604.0, 298.0]]],
+      "confidence": 0.99,
+      "filled": true
+    },
+    "nume_prenume": {
       "value": "HERBAI LILIANA - DANIELA",
-      "bbox": [[87, 219], [603, 210], [603, 236], [87, 245]]
+      "display_label": "Nume și Prenume",
+      "box_indices": [0],
+      "bboxes": [[[87.0, 219.0], [603.0, 210.0], [603.0, 236.0], [87.0, 245.0]]],
+      "confidence": 0.98,
+      "filled": true
     },
-    {
-      "key": "cnp",
-      "value": "21681217210010112",
-      "bbox": [[51, 244], [472, 237], [472, 258], [52, 265]]
-    },
-    {
-      "key": "judet",
-      "value": "TIMIS",
-      "bbox": [[50, 267], [205, 262], [206, 282], [51, 288]]
-    },
-    {
-      "key": "municipiu",
-      "value": "TIMISOARA",
-      "bbox": [[233, 698], [382, 695], [382, 716], [233, 719]]
-    },
-    {
-      "key": "strada",
-      "value": "BASARABA",
-      "bbox": [[324, 283], [505, 277], [506, 298], [324, 303]]
-    },
-    {
-      "key": "nr",
-      "value": "32",
-      "bbox": [[604, 278], [710, 278], [710, 298], [604, 298]]
-    },
-    {
-      "key": "obiectiv",
+    "serie_buletin": null,
+    "nr_buletin": null,
+    "eliberat_de": null,
+    "judet": null,
+    "localitate": null,
+    "strada": null,
+    "numar": null,
+    "bloc": null,
+    "scara": null,
+    "etaj": null,
+    "apartament": null,
+    "cod_postal": null,
+    "telefon": null,
+    "email": null,
+    "nr_document": null,
+    "data_document": null,
+    "cui": null
+  },
+  "other_important_information": {
+    "obiectiv": {
       "value": "ETAJARE CASA EXISTENTA DP+PTE",
-      "bbox": [[120, 533], [614, 525], [614, 548], [121, 556]]
+      "display_label": "Obiectiv",
+      "box_indices": [2],
+      "bboxes": [[[120.0, 533.0], [614.0, 525.0], [614.0, 548.0], [121.0, 556.0]]],
+      "confidence": 0.95,
+      "filled": true
     }
-  ]
+  },
+  "empty_fields": ["serie_buletin", "nr_buletin", "eliberat_de", "judet", "localitate", "strada", "numar", "bloc", "scara", "etaj", "apartament", "cod_postal", "telefon", "email", "nr_document", "data_document", "cui"],
+  "feedback": "Extraction successful but many standard fields are missing from the source document.",
+  "processing_time_ms": 1250.5
 }

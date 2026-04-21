@@ -1036,3 +1036,4 @@ class DossierIntegrationTest extends BaseIntegrationTest {
         assertThat(updatedDossier.getStatus()).isEqualTo(DossierStatus.ARCHIVED);
     }
 }
+
