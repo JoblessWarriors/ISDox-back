@@ -13,4 +13,10 @@ public record OcrMetadataDTO(
         @JsonProperty("document_type") String documentType,
         @JsonProperty("total_pages") Integer totalPages,
         List<OcrPageEnrichmentDTO> pages
-) {}
+) {
+    public OcrMetadataDTO {
+        if (pages == null) {
+            pages = java.util.List.of();
+        }
+    }
+}
