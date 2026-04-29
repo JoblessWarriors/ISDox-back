@@ -1,6 +1,8 @@
 package com.isdox.back.clients.ocr;
 
 import com.isdox.back.clients.ocr.dto.OcrResponseDTO;
+import com.isdox.back.clients.ocr.dto.FraudAnalysisRequestDTO;
+import com.isdox.back.clients.ocr.dto.FraudAnalysisResponseDTO;
 import com.isdox.back.clients.ocr.config.OcrServiceConfig;
 import com.isdox.back.clients.mock.MockServerManager;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +45,18 @@ public class OcrServiceClient {
                 .body(createMultipartBody(file))
                 .retrieve()
                 .body(OcrResponseDTO.class);
+    }
+
+    public FraudAnalysisResponseDTO performFraudAnalysis(FraudAnalysisRequestDTO requestDTO) {
+        log.info("Requesting Fraud Analysis for document: {}", requestDTO.filename());
+
+        return restClient.post()
+                .uri("/analyze")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(requestDTO)
+                .retrieve()
+                .body(FraudAnalysisResponseDTO.class);
     }
 
     private MultiValueMap<String, ?> createMultipartBody(MultipartFile file) {

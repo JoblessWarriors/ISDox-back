@@ -15,5 +15,9 @@ public record DocumentProcessingResult(
         Integer signatureCount,
         Boolean isCi,
         String ciType,
-        Float ciConfidence
+        Float ciConfidence,
+        String fraudRiskLevel,
+        Float fraudRiskScore,
+        Integer fraudTotalFindings
 ) {}
+

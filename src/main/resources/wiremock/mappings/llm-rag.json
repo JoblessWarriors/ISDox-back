@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "urlPath": "/rag/process"
+    "urlPath": "/search"
   },
   "response": {
     "status": 200,
@@ -11,3 +11,4 @@
     "bodyFileName": "llm-rag-response.json"
   }
 }
+

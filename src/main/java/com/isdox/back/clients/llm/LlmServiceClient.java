@@ -3,6 +3,7 @@ package com.isdox.back.clients.llm;
 import com.isdox.back.clients.llm.config.LlmServiceConfig;
 import com.isdox.back.clients.llm.dto.LlmRagRequestDTO;
 import com.isdox.back.clients.llm.dto.LlmRagResponseDTO;
+import com.isdox.back.clients.llm.dto.RagIngestRequestDTO;
 import com.isdox.back.clients.mock.MockServerManager;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -23,14 +24,25 @@ public class LlmServiceClient {
     }
 
     public LlmRagResponseDTO askQuestion(LlmRagRequestDTO requestDTO) {
-        log.info("Sending RAG prompt to LLM service for institution {}", requestDTO.getInstitutionId());
+        log.info("Sending RAG search to LLM service for institution {}", requestDTO.getInstitutionId());
 
         return restClient.post()
-                .uri(config.getLlmPath())
+                .uri("/search")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .body(requestDTO)
                 .retrieve()
                 .body(LlmRagResponseDTO.class);
+    }
+
+    public void ingestDocument(RagIngestRequestDTO requestDTO) {
+        log.info("Sending document {} to RAG ingest for institution {}", requestDTO.getDocumentId(), requestDTO.getInstituteId());
+
+        restClient.post()
+                .uri("/ingest/document")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(requestDTO)
+                .retrieve()
+                .toBodilessEntity();
     }
 }
