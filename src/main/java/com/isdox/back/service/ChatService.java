@@ -6,6 +6,7 @@ import com.isdox.back.clients.llm.dto.LlmRagResponseDTO;
 import com.isdox.back.converter.DossierConverter;
 import com.isdox.back.domain.ChatMessage;
 import com.isdox.back.domain.ChatSession;
+import com.isdox.back.domain.Document;
 import com.isdox.back.domain.Dossier;
 import com.isdox.back.domain.User;
 import com.isdox.back.dto.chat.ChatResponseDTO;
@@ -13,6 +14,7 @@ import com.isdox.back.dto.chat.ChatSessionResponseDTO;
 import com.isdox.back.dto.dossier.DossierResponseDTO;
 import com.isdox.back.repository.ChatMessageRepository;
 import com.isdox.back.repository.ChatSessionRepository;
+import com.isdox.back.repository.DocumentRepository;
 import com.isdox.back.repository.DossierRepository;
 import com.isdox.back.service.validator.ChatSessionValidator;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +36,7 @@ public class ChatService {
     private final ChatMessageRepository chatMessageRepository;
     private final LlmServiceClient llmServiceClient;
     private final DossierRepository dossierRepository;
+    private final DocumentRepository documentRepository;
     private final ChatSessionValidator chatSessionValidator;
 
     @Transactional
@@ -50,6 +53,7 @@ public class ChatService {
         return toChatSessionResponseDTO(savedSession);
     }
 
+    @Transactional
     public ChatResponseDTO processMessage(UUID sessionId, String content, User user) {
         log.info("Processing chat message for Session {} and User {}", sessionId, user.getId());
 
@@ -60,11 +64,19 @@ public class ChatService {
         LlmRagResponseDTO aiResponse = getAiResponse(content, user);
 
         List<Dossier> referencedDossiers = fetchReferencedDossiers(aiResponse);
+        
+        String aiText;
+        if (referencedDossiers.isEmpty()) {
+            aiText = "I'm sorry, I couldn't find any documents related to your query.";
+        } else {
+            aiText = "I found the following documents that might be relevant to your query:";
+        }
 
-        saveAiMessage(session, aiResponse);
+        saveAiMessage(session, aiText, referencedDossiers);
 
-        return buildChatResponse(aiResponse, referencedDossiers);
+        return buildChatResponse(aiText, referencedDossiers);
     }
+    
     private void saveUserMessage(ChatSession session, String content) {
         ChatMessage userMessage = ChatMessage.builder()
                 .session(session)
@@ -84,29 +96,43 @@ public class ChatService {
     }
 
     private List<Dossier> fetchReferencedDossiers(LlmRagResponseDTO aiResponse) {
-        if (aiResponse.getReferencedDossierIds() != null && !aiResponse.getReferencedDossierIds().isEmpty()) {
-            return dossierRepository.findAllById(aiResponse.getReferencedDossierIds());
+        if (aiResponse.getResults() != null && !aiResponse.getResults().isEmpty()) {
+            List<UUID> documentIds = aiResponse.getResults().stream()
+                    .map(result -> UUID.fromString(result.getDocumentId()))
+                    .distinct()
+                    .toList();
+            
+            List<Document> documents = documentRepository.findAllById(documentIds);
+            
+            return documents.stream()
+                    .map(Document::getDossier)
+                    .distinct()
+                    .toList();
         }
         return List.of();
     }
 
-    private void saveAiMessage(ChatSession session, LlmRagResponseDTO aiResponse) {
+    private void saveAiMessage(ChatSession session, String aiText, List<Dossier> referencedDossiers) {
+        List<UUID> dossierIds = referencedDossiers.stream()
+                .map(Dossier::getId)
+                .toList();
+                
         ChatMessage aiMessage = ChatMessage.builder()
                 .session(session)
                 .isUserMessage(false)
-                .content(aiResponse.getText())
-                .referencedDossierIds(aiResponse.getReferencedDossierIds())
+                .content(aiText)
+                .referencedDossierIds(dossierIds)
                 .build();
         chatMessageRepository.save(aiMessage);
     }
 
-    private ChatResponseDTO buildChatResponse(LlmRagResponseDTO aiResponse, List<Dossier> referencedDossiers) {
+    private ChatResponseDTO buildChatResponse(String aiText, List<Dossier> referencedDossiers) {
         List<DossierResponseDTO> dossierDTOs = referencedDossiers.stream()
                 .map(DossierConverter::toDossierResponseDTO)
                 .toList();
 
         return ChatResponseDTO.builder()
-                .text(aiResponse.getText())
+                .text(aiText)
                 .referencedDossiers(dossierDTOs)
                 .build();
     }
