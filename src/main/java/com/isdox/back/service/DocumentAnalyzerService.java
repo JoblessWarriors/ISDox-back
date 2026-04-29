@@ -39,6 +39,15 @@ public class DocumentAnalyzerService {
         log.info("Executing Metadata Extraction");
         ExtractionResponseDTO extractionResponse = extractionServiceClient.extractMetadata(ocrResponse);
 
+        log.info("Executing Fraud Detection");
+        com.isdox.back.clients.ocr.dto.FraudAnalysisRequestDTO fraudRequest = buildFraudRequest(ocrResponse, extractionResponse, segmentation, filename);
+        com.isdox.back.clients.ocr.dto.FraudAnalysisResponseDTO fraudResponse = null;
+        try {
+            fraudResponse = ocrServiceClient.performFraudAnalysis(fraudRequest);
+        } catch (Exception e) {
+            log.error("Fraud detection failed for document: {}", filename, e);
+        }
+
         boolean hasStamp = false;
         boolean hasSignature = false;
         int stampCount = 0;
@@ -107,7 +116,91 @@ public class DocumentAnalyzerService {
                 signatureCount,
                 isCi,
                 ciType,
-                maxCiConfidence
+                maxCiConfidence,
+                fraudResponse != null ? fraudResponse.riskLevel() : "NOT_ANALYZED",
+                fraudResponse != null ? fraudResponse.riskScore() : 0.0f,
+                fraudResponse != null ? fraudResponse.totalFindings() : 0
         );
+    }
+
+    private com.isdox.back.clients.ocr.dto.FraudAnalysisRequestDTO buildFraudRequest(
+            OcrResponseDTO ocr,
+            ExtractionResponseDTO extraction,
+            SegmentationResponseDTO segmentation,
+            String filename) {
+
+        var metadata = ocr.metadata();
+        var pages = metadata != null && metadata.pages() != null ? metadata.pages() : java.util.List.<com.isdox.back.clients.ocr.dto.OcrPageEnrichmentDTO>of();
+
+        var classifiedMap = new java.util.HashMap<Integer, com.isdox.back.clients.segmentation.dto.ClassifiedPageDTO>();
+        if (segmentation != null && segmentation.classifiedPages() != null) {
+            for (var cp : segmentation.classifiedPages()) {
+                classifiedMap.put(cp.pageNumber(), cp);
+            }
+        }
+
+        var pagePayloads = new java.util.ArrayList<com.isdox.back.clients.ocr.dto.FraudAnalysisPageDTO>();
+        for (var p : pages) {
+            int pgNum = p.pageNumber() != null ? p.pageNumber() : 1;
+            var cls = classifiedMap.getOrDefault(pgNum, null);
+            var sens = p.sensitiveElements();
+
+            pagePayloads.add(new com.isdox.back.clients.ocr.dto.FraudAnalysisPageDTO(
+                    pgNum,
+                    null, // imageBase64 not available
+                    sens != null && sens.stamps() != null ? sens.stamps() : java.util.List.of(),
+                    sens != null && sens.signatures() != null ? sens.signatures() : java.util.List.of(),
+                    cls != null ? cls.docType() : "alte",
+                    cls != null ? cls.nomenclatorId() : null
+            ));
+        }
+
+        if (pagePayloads.isEmpty()) {
+            var firstCls = (segmentation != null && segmentation.classifiedPages() != null && !segmentation.classifiedPages().isEmpty())
+                    ? segmentation.classifiedPages().getFirst() : null;
+            pagePayloads.add(new com.isdox.back.clients.ocr.dto.FraudAnalysisPageDTO(
+                    1,
+                    null,
+                    java.util.List.of(),
+                    java.util.List.of(),
+                    firstCls != null ? firstCls.docType() : "alte",
+                    firstCls != null ? firstCls.nomenclatorId() : null
+            ));
+        }
+
+        var sf = extraction != null ? extraction.standardFields() : null;
+        java.util.Map<String, String> extractedFields = new java.util.HashMap<>();
+        if (sf != null) {
+            putIfPresent(extractedFields, "document_date", sf.dataDocument());
+            putIfPresent(extractedFields, "cnp", sf.cnp());
+            putIfPresent(extractedFields, "serie_buletin", sf.serieBuletin());
+            putIfPresent(extractedFields, "nr_buletin", sf.nrBuletin());
+            putIfPresent(extractedFields, "nr_document", sf.nrDocument());
+            putIfPresent(extractedFields, "nume_prenume", sf.numePrenume());
+            putIfPresent(extractedFields, "judet", sf.judet());
+            putIfPresent(extractedFields, "localitate", sf.localitate());
+            putIfPresent(extractedFields, "cod_postal", sf.codPostal());
+            putIfPresent(extractedFields, "cui", sf.cui());
+            putIfPresent(extractedFields, "telefon", sf.telefon());
+            putIfPresent(extractedFields, "email", sf.email());
+            putIfPresent(extractedFields, "eliberat_de", sf.eliberatDe());
+        }
+
+        java.util.Map<String, String> pdfMetadata = new java.util.HashMap<>();
+        // Note: pdf metadata fields like creationDate, modificationDate, etc. are currently not available in OcrMetadataDTO
+
+        return new com.isdox.back.clients.ocr.dto.FraudAnalysisRequestDTO(
+                filename,
+                extractedFields.get("document_date"),
+                pdfMetadata,
+                extractedFields,
+                pagePayloads
+        );
+    }
+
+    private void putIfPresent(java.util.Map<String, String> map, String key, com.isdox.back.clients.extraction.dto.ExtractedFieldDTO field) {
+        if (field != null && field.value() != null) {
+            map.put(key, field.value());
+        }
     }
 }
