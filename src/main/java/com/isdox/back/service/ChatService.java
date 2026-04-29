@@ -76,7 +76,7 @@ public class ChatService {
 
     private LlmRagResponseDTO getAiResponse(String content, User user) {
         LlmRagRequestDTO aiRequest = LlmRagRequestDTO.builder()
-                .prompt(content)
+                .query(content)
                 .institutionId(user.getInstitutionId())
                 .build();
 

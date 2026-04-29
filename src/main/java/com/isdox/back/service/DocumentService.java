@@ -69,6 +69,7 @@ public class DocumentService {
     private final DossierValidator dossierValidator;
     private final ImageProcessingService imageProcessingService;
     private final AuditLogService auditLogService;
+    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public DocumentResponseDTO uploadDocument(UUID dossierId, MultipartFile file, UUID documentTypeId, UUID uploaderId) {
@@ -131,6 +132,8 @@ public class DocumentService {
 
             Document savedDocument = documentRepository.save(document);
             log.info("Successfully uploaded and processed document: {}", savedDocument.getId());
+
+            eventPublisher.publishEvent(new com.isdox.back.event.DocumentProcessedEvent(this, savedDocument, aiResult));
 
             return toDocumentResponseDTO(savedDocument);
         } catch (Exception e) {
@@ -263,14 +266,16 @@ public class DocumentService {
         }
 
         FraudRiskLevel riskLevel = FraudRiskLevel.LOW;
-        String riskReport = null;
-
-        if (documentType != null && ("Contract".equalsIgnoreCase(documentType.getName()) || "Official Request".equalsIgnoreCase(documentType.getName()))) {
-            if (!Boolean.TRUE.equals(aiResult.hasSignature())) {
-                riskLevel = FraudRiskLevel.MEDIUM;
-                riskReport = "Missing signature on a required document type.";
+        try {
+            if (aiResult.fraudRiskLevel() != null && !aiResult.fraudRiskLevel().equalsIgnoreCase("NOT_ANALYZED")) {
+                riskLevel = FraudRiskLevel.valueOf(aiResult.fraudRiskLevel().toUpperCase());
             }
+        } catch (IllegalArgumentException e) {
+            log.warn("Invalid fraud risk level returned from AI: {}", aiResult.fraudRiskLevel());
         }
+
+        String riskReport = aiResult.fraudTotalFindings() != null && aiResult.fraudTotalFindings() > 0 ?
+                String.format("AI Fraud Analysis reported %d findings. Score: %s", aiResult.fraudTotalFindings(), aiResult.fraudRiskScore()) : null;
 
         return Document.builder()
                 .dossier(dossier)

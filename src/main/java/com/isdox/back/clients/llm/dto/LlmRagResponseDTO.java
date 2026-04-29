@@ -1,5 +1,7 @@
 package com.isdox.back.clients.llm.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,6 +15,9 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LlmRagResponseDTO {
+    @JsonProperty("text")
     private String text;
+    @JsonProperty("referenced_dossier_ids")
+    @JsonAlias("referencedDossierIds")
     private List<UUID> referencedDossierIds;
 }

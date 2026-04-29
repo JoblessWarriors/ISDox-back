@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/analyze"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "risk_level": "LOW",
+      "risk_score": 0.1,
+      "total_findings": 0
+    }
+  }
+}
