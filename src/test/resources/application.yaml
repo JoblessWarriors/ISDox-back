@@ -1,8 +1,39 @@
+spring:
+  jpa:
+    properties:
+      hibernate:
+        tenant_identifier_resolver: com.isdox.back.security.tenant.CurrentTenantIdentifierResolverImpl
+
 security:
   jwt:
     secret-key: "VGhpcyBpcyBhIHZlcnkgbG9uZyBkdW1teSBzZWNyZXQga2V5IGZvciB0ZXN0aW5nIHB1cnBvc2VzIDEyMzQ1"
     expiration-time: 3600000
 
+clients:
+  ocr:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    process-path: /ocr/process
+  extraction:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    process-path: /extract/from-ocr
+  segmentation:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    process-path: /segment/ocr
+  llm:
+    base-url: "http://localhost:8089"
+    mock-enabled: true
+    llm-path: /rag/process
+
 app:
   cors:
     allowed-origins: "http://localhost:4200"
+  avatar:
+    allowed-content-types: image/jpeg,image/png,image/webp
+    max-file-size: 5242880
+  document:
+    supported-extensions: pdf,docx,jpg,png,webp,bmp,tiff
+  mail:
+    from-address: "noreply@isdox.com"

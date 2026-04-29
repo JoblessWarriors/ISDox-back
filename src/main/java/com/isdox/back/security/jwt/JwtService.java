@@ -1,4 +1,4 @@
-package com.isdox.back.security;
+package com.isdox.back.security.jwt;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Service
@@ -24,6 +25,11 @@ public class JwtService {
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    public UUID extractTenantId(String token) {
+        String tenantIdStr = extractClaim(token, claims -> claims.get("tenantId", String.class));
+        return tenantIdStr != null ? UUID.fromString(tenantIdStr) : null;
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {

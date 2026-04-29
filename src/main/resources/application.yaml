@@ -1,6 +1,19 @@
 spring:
   application:
     name: ISDox-back
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        tenant_identifier_resolver: com.isdox.back.security.tenant.CurrentTenantIdentifierResolverImpl
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
 
 security:
   jwt:
@@ -17,6 +30,25 @@ management:
       probes:
         enabled: true
       show-details: always
+
+clients:
+  ocr:
+    process-path: /ocr/process
+  extraction:
+    process-path: /extract/from-ocr
+  segmentation:
+    process-path: /segment/ocr
+  llm:
+    llm-path: /rag/process
+
+app:
+  mail:
+    from-address: ${MAIL_FROM_ADDRESS}
+  avatar:
+    allowed-content-types: image/jpeg,image/png,image/webp
+    max-file-size: 5242880 # 5MB
+  document:
+    supported-extensions: pdf,docx,jpg,png,webp,bmp,tiff
 
 logging:
   level:

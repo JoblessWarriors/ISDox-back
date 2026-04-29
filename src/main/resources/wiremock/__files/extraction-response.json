@@ -1,0 +1,50 @@
+{
+  "standard_fields": {
+    "cnp": {
+      "value": "2168121721008",
+      "display_label": "CNP",
+      "box_indices": [1],
+      "bboxes": [[[604.0, 278.0], [710.0, 278.0], [710.0, 298.0], [604.0, 298.0]]],
+      "confidence": 0.99,
+      "filled": true
+    },
+    "nume_prenume": {
+      "value": "HERBAI LILIANA - DANIELA",
+      "display_label": "Nume și Prenume",
+      "box_indices": [0],
+      "bboxes": [[[87.0, 219.0], [603.0, 210.0], [603.0, 236.0], [87.0, 245.0]]],
+      "confidence": 0.98,
+      "filled": true
+    },
+    "serie_buletin": null,
+    "nr_buletin": null,
+    "eliberat_de": null,
+    "judet": null,
+    "localitate": null,
+    "strada": null,
+    "numar": null,
+    "bloc": null,
+    "scara": null,
+    "etaj": null,
+    "apartament": null,
+    "cod_postal": null,
+    "telefon": null,
+    "email": null,
+    "nr_document": null,
+    "data_document": null,
+    "cui": null
+  },
+  "other_important_information": {
+    "obiectiv": {
+      "value": "ETAJARE CASA EXISTENTA DP+PTE",
+      "display_label": "Obiectiv",
+      "box_indices": [2],
+      "bboxes": [[[120.0, 533.0], [614.0, 525.0], [614.0, 548.0], [121.0, 556.0]]],
+      "confidence": 0.95,
+      "filled": true
+    }
+  },
+  "empty_fields": ["serie_buletin", "nr_buletin", "eliberat_de", "judet", "localitate", "strada", "numar", "bloc", "scara", "etaj", "apartament", "cod_postal", "telefon", "email", "nr_document", "data_document", "cui"],
+  "feedback": "Extraction successful but many standard fields are missing from the source document.",
+  "processing_time_ms": 1250.5
+}

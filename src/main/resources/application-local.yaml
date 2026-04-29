@@ -5,28 +5,50 @@ spring:
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
   jpa:
-    hibernate:
-      ddl-auto: create-drop
     properties:
       hibernate:
         format_sql: true
     show-sql: true
     open-in-view: true
-  threads:
-    virtual:
-      enabled: true
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 2525
+    username: ${MAILTRAP_USERNAME}
+    password: ${MAILTRAP_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 storage:
   s3:
     endpoint: http://localhost:9000
     access-key: ${MINIO_ACCESS_KEY}
     secret-key: ${MINIO_SECRET_KEY}
-    bucket: isdox-documents
+    docs-bucket: isdox-docs
     region: us-east-1
+    avatar-bucket: isdox-avatars
+    avatar-public-url: http://localhost:9000/isdox-avatars
 
 app:
   cors:
     allowed-origins: "http://localhost:4200"
+
+clients:
+  ocr:
+    base-url: http://isdox-ocr-1775239528.westeurope.azurecontainer.io:8001
+    mock-enabled: true
+  extraction:
+    base-url: http://localhost:8002
+    mock-enabled: true
+  segmentation:
+    base-url: http://localhost:8002
+    mock-enabled: true
+  llm:
+    base-url: http://localhost:8004
+    mock-enabled: true
 
 logging:
   level:

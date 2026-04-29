@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/segment/ocr"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "segmentation-response.json"
+  }
+}
