@@ -27,16 +27,8 @@ public class WebClientConfig {
             });
             
             builder.requestInterceptor((request, body, execution) -> {
+                // Force 'dev' environment header to use Google Gemini AI engine on both dev and production
                 String envHeader = "dev";
-                String[] activeProfiles = environment.getActiveProfiles();
-                if (activeProfiles != null && activeProfiles.length > 0) {
-                    for (String profile : activeProfiles) {
-                        if ("prod".equalsIgnoreCase(profile)) {
-                            envHeader = "prod";
-                            break;
-                        }
-                    }
-                }
                 
                 log.debug("Injecting X-Environment: {} into client request to: {}", envHeader, request.getURI());
                 request.getHeaders().add("X-Environment", envHeader);
