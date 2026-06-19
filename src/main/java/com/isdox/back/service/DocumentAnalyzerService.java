@@ -15,13 +15,25 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @Primary
-@RequiredArgsConstructor
 @Slf4j
 public class DocumentAnalyzerService {
 
     private final OcrServiceClient ocrServiceClient;
     private final ExtractionServiceClient extractionServiceClient;
     private final SegmentationServiceClient segmentationServiceClient;
+    private final java.util.concurrent.Executor executor;
+
+    public DocumentAnalyzerService(
+            OcrServiceClient ocrServiceClient,
+            ExtractionServiceClient extractionServiceClient,
+            SegmentationServiceClient segmentationServiceClient,
+            @org.springframework.beans.factory.annotation.Qualifier("taskExecutor") java.util.concurrent.Executor executor
+    ) {
+        this.ocrServiceClient = ocrServiceClient;
+        this.extractionServiceClient = extractionServiceClient;
+        this.segmentationServiceClient = segmentationServiceClient;
+        this.executor = executor;
+    }
 
     public DocumentProcessingResult processDocumentAndExtractData(MultipartFile file) {
         String filename = file.getOriginalFilename();
@@ -33,11 +45,19 @@ public class DocumentAnalyzerService {
         String fullText = ocrResponse.text();
         Integer pageCount = ocrResponse.metadata() != null ? ocrResponse.metadata().totalPages() : 1;
 
-        log.info("Executing Segmentation");
-        SegmentationResponseDTO segmentation = segmentationServiceClient.segmentDocument(ocrResponse);
+        log.info("Executing Segmentation and Metadata Extraction in parallel on Virtual Threads");
+        
+        java.util.concurrent.CompletableFuture<SegmentationResponseDTO> segmentationFuture = 
+                java.util.concurrent.CompletableFuture.supplyAsync(() -> segmentationServiceClient.segmentDocument(ocrResponse), executor);
 
-        log.info("Executing Metadata Extraction");
-        ExtractionResponseDTO extractionResponse = extractionServiceClient.extractMetadata(ocrResponse);
+        java.util.concurrent.CompletableFuture<ExtractionResponseDTO> extractionFuture = 
+                java.util.concurrent.CompletableFuture.supplyAsync(() -> extractionServiceClient.extractMetadata(ocrResponse), executor);
+
+        // Join parallel execution concurrently
+        java.util.concurrent.CompletableFuture.allOf(segmentationFuture, extractionFuture).join();
+
+        SegmentationResponseDTO segmentation = segmentationFuture.join();
+        ExtractionResponseDTO extractionResponse = extractionFuture.join();
 
         log.info("Executing Fraud Detection");
         com.isdox.back.clients.ocr.dto.FraudAnalysisRequestDTO fraudRequest = buildFraudRequest(ocrResponse, extractionResponse, segmentation, filename);

@@ -261,8 +261,22 @@ public class DocumentService {
             documentType = documentTypeRepository.findById(explicitlyProvidedTypeId)
                     .orElseThrow(() -> new BusinessValidationException("DocumentType not found with ID: " + explicitlyProvidedTypeId));
         } else if (aiResult.documentType() != null) {
-            String normalizedDocType = formatSnakeToTitleCase(aiResult.documentType());
-            documentType = documentTypeRepository.findByName(normalizedDocType).orElse(null);
+            String rawType = aiResult.documentType();
+            String normalizedDocType = formatSnakeToTitleCase(rawType);
+            documentType = documentTypeRepository.findByNameIgnoreCase(rawType)
+                    .or(() -> documentTypeRepository.findByNameIgnoreCase(normalizedDocType))
+                    .or(() -> documentTypeRepository.findByNameIgnoreCase(rawType.replace("_", " ")))
+                    .or(() -> documentTypeRepository.findByNameIgnoreCase(rawType.replace(" ", "_")))
+                    .orElse(null);
+
+            if (documentType == null) {
+                documentType = documentTypeRepository.findAll().stream()
+                        .filter(dt -> dt.getName().toLowerCase().startsWith(rawType.toLowerCase()) || 
+                                      rawType.toLowerCase().startsWith(dt.getName().toLowerCase()) ||
+                                      dt.getName().toLowerCase().replace("_", " ").startsWith(rawType.toLowerCase().replace("_", " ")))
+                        .findFirst()
+                        .orElse(null);
+            }
         }
 
         FraudRiskLevel riskLevel = FraudRiskLevel.LOW;

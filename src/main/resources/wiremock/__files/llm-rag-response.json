@@ -1,7 +1,20 @@
 {
-  "text": "Acesta este un răspuns generat de AI pentru întrebarea ta. Conform procedurilor, dosarele de acest tip sunt păstrate pentru o perioadă determinată.",
-  "referencedDossierIds": [
-    "00000000-0000-0000-0000-000000000001",
-    "00000000-0000-0000-0000-000000000002"
-  ]
+  "query": "Găsește toate autorizațiile din 2023",
+  "results": [
+    {
+      "document_id": "00000000-0000-0000-0000-000000000001",
+      "chunk_index": 0,
+      "score": 0.95,
+      "preview": "Test chunk 1",
+      "metadata": {}
+    },
+    {
+      "document_id": "00000000-0000-0000-0000-000000000002",
+      "chunk_index": 0,
+      "score": 0.88,
+      "preview": "Test chunk 2",
+      "metadata": {}
+    }
+  ],
+  "total": 2
 }

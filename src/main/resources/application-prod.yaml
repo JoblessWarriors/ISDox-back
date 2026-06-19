@@ -38,16 +38,16 @@ app:
 
 clients:
   ocr:
-    base-url: http://isdox-ocr.polandcentral.azurecontainer.io:8001
+    base-url: http://isdox-vision-test-260619.polandcentral.azurecontainer.io:8001
     mock-enabled: false
   extraction:
-    base-url: http://isdox-extraction.westeurope.azurecontainer.io:8002
+    base-url: http://isdox-nlp-260619131709.polandcentral.azurecontainer.io:8002
     mock-enabled: false
   segmentation:
-    base-url: http://isdox-segmentation.westeurope.azurecontainer.io:8004
+    base-url: http://isdox-nlp-260619131709.polandcentral.azurecontainer.io:8002
     mock-enabled: false
   llm:
-    base-url: http://isdox-rag-v2.polandcentral.azurecontainer.io:8006
+    base-url: http://isdox-nlp-260619131709.polandcentral.azurecontainer.io:8002
     mock-enabled: false
 
 logging:

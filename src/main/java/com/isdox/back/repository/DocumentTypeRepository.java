@@ -13,6 +13,7 @@ import java.util.UUID;
 @Repository
 public interface DocumentTypeRepository extends JpaRepository<DocumentType, UUID> {
     Optional<DocumentType> findByName(String name);
+    Optional<DocumentType> findByNameIgnoreCase(String name);
 
     @EntityGraph(attributePaths = {"defaultDepartment", "requiredAttachmentTypes"})
     @Query("SELECT dt FROM DocumentType dt")

@@ -12,11 +12,15 @@ public record OcrMetadataDTO(
         String source,
         @JsonProperty("document_type") String documentType,
         @JsonProperty("total_pages") Integer totalPages,
-        List<OcrPageEnrichmentDTO> pages
+        List<OcrPageEnrichmentDTO> pages,
+        @JsonProperty("digital_fields") java.util.Map<String, String> digitalFields
 ) {
     public OcrMetadataDTO {
         if (pages == null) {
             pages = java.util.List.of();
+        }
+        if (digitalFields == null) {
+            digitalFields = java.util.Map.of();
         }
     }
 }
